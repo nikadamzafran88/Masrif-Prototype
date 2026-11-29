@@ -1,5 +1,6 @@
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib'
 import { receiptBrand, receiptDetails, receiptLogo, receiptNotice } from './receiptData'
+import { saveFile } from './saveFile'
 
 const teal=rgb(.043,.141,.431)
 const ink=rgb(.059,.09,.165)
@@ -98,18 +99,9 @@ export async function loadBrandLogo() {
  return response.arrayBuffer()
 }
 
-export function savePdf(bytes,filename) {
- const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}))
- const link=document.createElement('a')
- link.href=url
- link.download=filename
- document.body.append(link)
- link.click()
- link.remove()
- setTimeout(()=>URL.revokeObjectURL(url),1000)
-}
+export const savePdf=(bytes,filename)=>saveFile(bytes,filename,'application/pdf')
 
 export async function downloadReceipt(item) {
  const bytes=await makeReceiptPdf(item,await loadBrandLogo())
- savePdf(bytes,'skeb-pro-receipt-'+String(item.id).replace(/[^a-zA-Z0-9_-]/g,'-')+'.pdf')
+ await savePdf(bytes,'skeb-pro-receipt-'+String(item.id).replace(/[^a-zA-Z0-9_-]/g,'-')+'.pdf')
 }

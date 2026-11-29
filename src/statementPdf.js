@@ -76,5 +76,5 @@ export async function makeStatementPdf(statement,logoBytes) {
 
 export async function downloadStatement(statement) {
  const bytes=await makeStatementPdf(statement,await loadBrandLogo())
- savePdf(bytes,'skeb-pro-statement-'+statement.month+'.pdf')
+ await savePdf(bytes,'skeb-pro-statement-'+statement.month+'.pdf')
 }

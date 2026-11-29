@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ConfirmDialog } from './ConfirmDialog'
+import { openOutside } from './saveFile'
 
 export function ExternalLink({href,children,className='text-button',...props}) {
   const [confirm,setConfirm] = useState(false)
@@ -13,9 +14,7 @@ export function ExternalLink({href,children,className='text-button',...props}) {
   function open() {
     setConfirm(false)
     if (phone||email) window.location.assign(destination.href)
-    else if (destination.protocol==='https:'||destination.protocol==='http:') {
-      window.open(destination.href,'_blank','noopener,noreferrer')
-    }
+    else if (destination.protocol==='https:'||destination.protocol==='http:') openOutside(destination.href)
   }
 
   return <>

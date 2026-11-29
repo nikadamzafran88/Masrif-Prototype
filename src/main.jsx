@@ -5,6 +5,19 @@ import Root from './Root.jsx'
 import { isEmbed, embedScreen } from './embed.js'
 import { PublicPrivacyPage } from './PrivacyPages.jsx'
 import { signedInKey } from './demoAuth.js'
+import { Capacitor } from '@capacitor/core'
+
+// Inside the Android app the real system status bar is used, so the mock iPhone one is hidden.
+if (Capacitor.isNativePlatform()) {
+  document.documentElement.classList.add('native')
+  // Android back button: close an open dialog, else go back a screen, else leave the app.
+  import('@capacitor/app').then(({App}) => App.addListener('backButton', () => {
+    const dialog = document.querySelector('dialog[open]')
+    if (dialog) dialog.close()
+    else if ((history.state?.masrifIndex ?? 0) > 0) history.back()
+    else App.exitApp()
+  }))
+}
 
 const publicPath = location.pathname.replace(/\/$/,'')
 const hasPublicPage = !isEmbed && ['/privacy','/account-deletion','/support'].includes(publicPath)

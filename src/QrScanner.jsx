@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button, Icon } from './ui'
 import { decodeDemoPayment } from './paymentCodes'
+import { saveFile } from './saveFile'
 
 const samplePath = '/masrif/scan-sample.png'
 
@@ -164,7 +165,12 @@ export function QrScanner({onContinue, merchant}) {
         <Button kind="secondary" disabled={reading} onClick={()=>picker.current.click()}>Upload QR image</Button>
         <div className="row qr-sample-actions">
           <Button kind="secondary" disabled={reading} onClick={()=>scanImage()}>{reading ? 'Reading image…' : 'Scan sample QR'}</Button>
-          <a className="text-button" href={samplePath} download>Download sample</a>
+          <button type="button" className="text-button" onClick={async()=>{
+            try {
+              const response = await fetch(samplePath)
+              await saveFile(new Uint8Array(await response.arrayBuffer()),'skeb-pro-sample-qr.png','image/png')
+            } catch { setNotice('The sample QR could not be saved.') }
+          }}>Download sample</button>
         </div>
       </>}
     {notice&&<p className="notice" role="status">{notice}</p>}

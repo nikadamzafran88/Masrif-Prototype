@@ -7,6 +7,7 @@ import { ConfirmDialog } from './ConfirmDialog'
 import { AtlasSupport, PrivacyNoticeButton } from './PrivacyPages'
 
 import { readDemo } from './demoStorage'
+import { isNativeApp } from './saveFile'
 import { addDemoAlert, biometricKey } from './profileDemo'
 import { checkDemoCredentials, createDemoCredentials, credentialKey, sampleCredentials, savedCredentials, trustedDeviceKey } from './demoCredentials'
 
@@ -75,15 +76,19 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
    }
  }
  async function shareApp() {
-   const url = new URL('/',location.origin).href
+   const native = isNativeApp()
+   const url = native ? 'https://masrif-prototype.vercel.app/' : new URL('/',location.origin).href
    try {
-     if (navigator.share) await navigator.share({title:'SKEB-Pro',url})
+     if (native) {
+       const {Share} = await import('@capacitor/share')
+       await Share.share({title:'SKEB-Pro',url,dialogTitle:'Share SKEB-Pro'})
+     } else if (navigator.share) await navigator.share({title:'SKEB-Pro',url})
      else {
        await navigator.clipboard.writeText(url)
        setShareFeedback('SKEB-Pro app link copied.')
      }
    } catch (error) {
-     if (error.name!=='AbortError') setShareFeedback('Share this link with your guardian: '+url)
+     if (error.name!=='AbortError'&&!/cancel/i.test(String(error?.message||error))) setShareFeedback('Share this link with your guardian: '+url)
    }
  }
  function finishRegistration() {

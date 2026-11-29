@@ -225,6 +225,9 @@ html.embed .island { display: block; }
   transform: translateX(-50%);
   pointer-events: none;
 }
+/* Native app: hide the mock iPhone status bar and island; the bar's space stays for the real one. */
+html.native .island, html.native .view-gear { display: none !important; }
+html.native .status-time, html.native .status-icons { visibility: hidden; }
 .app[data-screen="home"] .screen-status {
   position: absolute;
   left: 0;
@@ -1411,6 +1414,8 @@ label.access-option { min-height: 52px; justify-content: flex-start; }
 }
 .payment-amount .keypad button { font-weight: 700; border-radius: 12px; }
 .payment-amount .keypad button:hover { border-color: var(--accent); }
+/* Amount screens (scan, transfer, add money): keep the main action visible below the keypad. */
+.stack:has(> .payment-amount) > .button.primary { position: sticky; bottom: 8px; z-index: 3; box-shadow: 0 0 0 6px var(--bg); }
 .payment-summary {
   display: grid;
   justify-items: center;

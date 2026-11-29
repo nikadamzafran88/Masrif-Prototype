@@ -4,6 +4,7 @@ import { Button, Icon } from './ui'
 import { BankLogo } from './BankLogo'
 import { Dropdown } from './Dropdown'
 import { QrScanner } from './QrScanner'
+import { dataUrlBytes, isNativeApp, saveFile } from './saveFile'
 import { cashierCode, receiveCode, usePaymentCode } from './paymentCodes'
 
 import { demoCode, storedDemoPin } from './demoAuth'
@@ -30,7 +31,7 @@ export function PayViews({path,go,balance,newTransfer,onPayment,dark=false}) {
 
 export function PaymentAmount({value,change,balance}) {
  return <div className="stack payment-amount">
-  <label className="payment-amount-entry"><span>Amount</span><span className="amount-value"><b aria-hidden="true">RM</b><input aria-label="Amount in MYR" inputMode="decimal" value={value} onChange={event=>{const next=event.target.value;if(/^\d{0,8}(\.\d{0,2})?$/.test(next)) change(next.startsWith(".")?"0"+next:next)}} placeholder="0.00"/></span></label>
+  <label className="payment-amount-entry"><span>Amount</span><span className="amount-value"><b aria-hidden="true">RM</b><input aria-label="Amount in MYR" inputMode="none" autoComplete="off" value={value} onChange={event=>{const next=event.target.value;if(/^\d{0,8}(\.\d{0,2})?$/.test(next)) change(next.startsWith(".")?"0"+next:next)}} placeholder="0.00"/></span></label>
   {balance!==undefined&&<div className="scan-available"><span>Available balance</span><strong>{money(balance)}</strong></div>}
   <div className="keypad" aria-label="Amount keypad">{['1','2','3','4','5','6','7','8','9','.','0','Del'].map(key=><button type="button" key={key} aria-label={key==='Del'?'Delete digit':key} onClick={()=>{
     if(key==='Del'){change(value.slice(0,-1));return}
@@ -129,7 +130,8 @@ function ReceiveMoney({dark}) {
  const card='SKEB-Pro demo receiving code\nFarah Amin · ATLAS •••• 4812\n'+(amount?money(amount):'Open amount')+'\nDemo only. No money will move.'
  async function share() {
    try {
-     const bytes=Uint8Array.from(atob(generated.image.split(',')[1]),character=>character.charCodeAt(0))
+     const bytes=dataUrlBytes(generated.image)
+     if(isNativeApp()) {await saveFile(bytes,'skeb-pro-demo-receive.png','image/png',{text:card});return}
      const file=new File([bytes],'skeb-pro-demo-receive.png',{type:'image/png'})
      if(navigator.canShare?.({files:[file]})) await navigator.share({title:'SKEB-Pro demo receiving QR',text:card,files:[file]})
      else {
@@ -157,7 +159,9 @@ function ReceiveMoney({dark}) {
  </div>
  if(view==='share') return <div className="stack payment-code-layout"><h2>Share demo QR</h2>{code}
   <Button onClick={share} disabled={!generated?.image}>Share QR</Button>
-  {generated?.image&&<a className="button secondary pay-download" href={generated.image} download="skeb-pro-demo-receive.png">Save demo QR</a>}
+  {generated?.image&&(isNativeApp()
+    ? <Button kind="secondary" onClick={()=>saveFile(dataUrlBytes(generated.image),'skeb-pro-demo-receive.png','image/png').catch(()=>setFeedback('The QR image could not be saved.'))}>Save demo QR</Button>
+    : <a className="button secondary pay-download" href={generated.image} download="skeb-pro-demo-receive.png">Save demo QR</a>)}
   <Button kind="secondary" onClick={()=>setView('code')}>Back to Receive</Button>{feedback&&<p className="notice" role="status">{feedback}</p>}
  </div>
  return <div className="stack payment-code-layout"><p>Share your QR to receive money.</p>{code}<Button onClick={()=>amount?change(0):setView('amount')}>{amount?'Clear amount':'Set amount'}</Button><Button kind="secondary" onClick={()=>setView('share')}>Save / share preview</Button></div>

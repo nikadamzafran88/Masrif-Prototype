@@ -3,6 +3,7 @@ import { Button } from './ui'
 import { Dropdown } from './Dropdown'
 import { DemoDocument, FlowDetails, FlowRow, FlowStep } from './FeatureFlow'
 import { readDemo } from './demoStorage'
+import { saveFile } from './saveFile'
 import { addDemoAlert } from './profileDemo'
 
 const key = 'masrif-demo-pintar-applications'
@@ -41,13 +42,7 @@ export function Pintar({dark}) {
     const event = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//SKEB-Pro//Pintar Demo//EN','BEGIN:VEVENT',
       'UID:pintar-demo-20261122@masrif.example','DTSTAMP:20261119T000000Z','DTSTART:20261122T010000Z',
       'DTEND:20261122T030000Z','SUMMARY:Pintar STEM session (demo)','END:VEVENT','END:VCALENDAR'].join('\r\n')
-    const url = URL.createObjectURL(new Blob([event],{type:'text/calendar'}))
-    const link=document.createElement('a')
-    link.href=url
-    link.download='pintar-demo-session.ics'
-    link.click()
-    setTimeout(()=>URL.revokeObjectURL(url),1000)
-    setPage('calendar')
+    saveFile(event,'pintar-demo-session.ics','text/calendar').catch(()=>{}).finally(()=>setPage('calendar'))
   }
 
   if (page==='home') return <div className="module-flow pintar-demo">
