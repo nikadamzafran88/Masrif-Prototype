@@ -4,6 +4,7 @@
 import { Button, Icon, Tile } from './ui'
 import { ModuleLanding } from './ModuleLanding'
 import { ComingSoon, comingSoon } from './ComingSoon'
+import { Cashback, Rewards } from './Rewards'
 import { CompanionTool } from './CompanionTools'
 import { CompanionPrayerHeader } from './CompanionPrayerHeader'
 
@@ -23,6 +24,8 @@ export function Extras({path,go,balance,newTransfer,onPayment,dark=false,onCompa
    <button className="module-row companion-reading" onClick={()=>go(companion+'/quran')}><span><strong>Continue reading</strong><small>{localStorage.getItem('masrif-reading') || 'Al-Fatihah'} · Verse 1</small></span><Icon name="arrow" size={18}/></button>
  </div>
  if(path.startsWith(companion+'/')) return <CompanionTool tool={path.split('/').at(-1)}/>
+ if(path==='/rewards/cashback') return <Cashback go={go}/>
+ if(path==='/rewards/cashback-rewards') return <Rewards go={go}/>
  if(Object.hasOwn(comingSoon,path)) return <ComingSoon path={path} go={go}/>
  const module = modules.find(([, , ,slug])=>path==='/modules/'+slug)
  if(module) return <ModuleLanding slug={module[3]} dark={dark}/>

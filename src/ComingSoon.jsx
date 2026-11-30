@@ -2,8 +2,6 @@ import { Button, Icon } from './ui'
 
 /** Placeholder page for quick actions whose feature is still being built. */
 export const comingSoon = {
-  '/rewards/cashback': ['Cashback', 'cashback', 'Earn cashback when you pay with SKEB-Pro. Your cashback balance and history will appear here.'],
-  '/rewards/cashback-rewards': ['Rewards', 'gift', 'Redeem rewards and offers from our partners.'],
   '/rewards/go-plus': ['Go+', 'rocket', 'Go+ brings extra benefits to your SKEB-Pro account. Details are coming soon.'],
 }
 
