@@ -1055,9 +1055,8 @@ label.access-option { min-height: 52px; justify-content: flex-start; }
 }
 .signed-in-brand h1 { font-size: 1.35rem; }
 .signed-in-logo {
-  width: min(224px, 72%);
+  width: min(190px, 62%);
   height: auto;
-  filter: brightness(0) invert(1);
 }
 .signed-in-attribution {
   grid-row: 3;
@@ -1529,11 +1528,13 @@ label.access-option { min-height: 52px; justify-content: flex-start; }
   position: absolute;
   left: 50%;
   top: 50%;
-  height: 40px;
-  width: auto;
+  width: 140px;
+  height: auto;
   transform: translate(-50%, -50%);
   pointer-events: none;
+  transition: width .2s ease;
 }
+.home-toolbar.compact .home-logo { width: 100px; }
 .home-profile-name { font-weight: 750; }
 .home-profile > svg { opacity: .78; }
 .home-toolbar:not(.compact) .home-profile > svg { display: none; }

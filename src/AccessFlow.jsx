@@ -197,7 +197,7 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
    case '/':
    case '/login/welcome': return <section className="signed-in-splash" aria-label={path==='/' ? 'Opening SKEB-Pro' : 'Welcome to SKEB-Pro'}>
      <div className="signed-in-brand">
-       <img className="signed-in-logo" src="/brand/logo-light.png" width="159" height="38" alt="SKEB-Pro"/>
+       <img className="signed-in-logo" src="/brand/skeb-white.png" width="640" height="276" alt="SKEB"/>
        {path==='/login/welcome'&&<h1>{firstSignIn?'Welcome to SKEB-Pro':'Welcome back'}, {(readDemo(demoContactKey,fixedValues).name||fixedValues.name).trim().split(/\s+/)[0]}</h1>}
      </div>
      <div className="signed-in-attribution"><small>Powered by</small><strong>Atlas from Bank Muamalat</strong></div>
