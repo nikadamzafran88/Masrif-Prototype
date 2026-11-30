@@ -123,7 +123,7 @@ export function PublicPrivacyPage({path}) {
   const title = path==='/privacy'?'Privacy notice':path==='/support'?'Support':'Delete account'
   return <div className={'public-privacy app'+(dark?' dark':'')}>
     <header className="public-privacy-header">
-      <a href="/" onClick={()=>sessionStorage.removeItem('masrif-deletion-complete')}><img src={'/brand/logo-'+(dark?'dark':'light')+'.png'} width="159" height="38" alt="SKEB-Pro home"/></a>
+      <a href="/" onClick={()=>sessionStorage.removeItem('masrif-deletion-complete')}><img src={dark?'/brand/skeb-white.png':'/brand/skeb-navy.png'} width="96" height="41" alt="SKEB-Pro home"/></a>
     </header>
     <main className="stack">
     <h1>{title}</h1>

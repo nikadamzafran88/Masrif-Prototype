@@ -284,7 +284,7 @@ export default function App({preview=false}) {
   const zakat = path === '/modules/zakat'
   return <div className="demo-stage">
     <aside className="demo-intro" aria-labelledby="demo-title">
-      <h2 id="demo-title"><img className="demo-brand" src="/brand/logo-dark.png" width="159" height="38" alt="SKEB-Pro"/></h2>
+      <h2 id="demo-title"><img className="demo-brand" src="/brand/skeb-white.png" width="130" height="56" alt="SKEB"/></h2>
       <p className="demo-attribution">Powered by Atlas from Bank Muamalat</p>
       <p className="demo-intro-note">Interactive prototype · No real money moves</p>
     </aside>
@@ -299,7 +299,7 @@ export default function App({preview=false}) {
         <button className="home-profile" aria-label={firstName+", open profile"} onClick={()=>go('/profile')}>
           <span className="avatar" aria-hidden="true">{nameInitials(profileName)}</span>
         </button>
-        <img className="home-logo" src="/brand/skeb-white.png" width="140" height="60" alt="SKEB"/>
+        <img className="home-logo" src="/brand/skeb-white.png" width="120" height="52" alt="SKEB"/>
         <button className="icon-button home-notifications" aria-label="Notifications" onClick={()=>go('/inbox')}><Icon name="bell" size={21}/></button>
       </header>
       <div className="hero">

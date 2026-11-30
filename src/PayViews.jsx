@@ -143,7 +143,7 @@ function ReceiveMoney({dark}) {
    }
  }
  const code=<div className="result-card demo-code receive-card">
-  <div className="receive-brand-box"><img className="receive-brand-logo" src={'/brand/logo-'+(dark?'dark':'light')+'.png'} width="159" height="38" alt="SKEB-Pro"/></div>
+  <div className="receive-brand-box"><img className="receive-brand-logo" src={dark?'/brand/skeb-white.png':'/brand/skeb-navy.png'} width="96" height="41" alt="SKEB-Pro"/></div>
   <div className="receive-account"><strong>Farah Amin</strong><small>{amount?'Requested amount · '+money(amount):'ATLAS account •••• 4812'}</small></div>
   <PaymentCodeDisplay result={generated} label="SKEB-Pro demo receiving QR code"/>
   <small>DEMO CODE · No money will move</small>

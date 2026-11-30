@@ -151,7 +151,7 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
    addDemoAlert('Security','Password reset','Your demo sign-in password was reset.')
    go('/login/password',true)
  }
- const logo = <img className="access-logo" src={'/brand/logo-'+(dark?'dark':'light')+'.png'} width="159" height="38" alt="SKEB-Pro"/>
+ const logo = <img className="access-logo" src={dark?'/brand/skeb-white.png':'/brand/skeb-navy.png'} width="96" height="41" alt="SKEB"/>
  useEffect(()=>{
    if(isEmbed) return // overview frames stay on their screen
    if(path==='/login/welcome') {

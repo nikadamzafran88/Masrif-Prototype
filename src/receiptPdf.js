@@ -26,7 +26,7 @@ export function wrap(text,font,size,maxWidth) {
 }
 
 export function drawLogo(page,logo,top,pageWidth=width) {
- const w=150,h=w*logo.height/logo.width
+ const w=96,h=w*logo.height/logo.width
  page.drawImage(logo,{x:(pageWidth-w)/2,y:top-h,width:w,height:h})
 }
 
@@ -95,7 +95,7 @@ async function drawUnicodeValue(pdf,page,canvas,lines,top) {
 
 export async function loadBrandLogo() {
  const response=await fetch(receiptLogo)
- if(!response.ok) throw new Error('Could not load the SKEB-Pro logo')
+ if(!response.ok) throw new Error('Could not load the SKEB logo')
  return response.arrayBuffer()
 }
 

@@ -120,7 +120,7 @@ label{display:grid;gap:7px;font-weight:650;font-size:.87rem}input,select{min-hei
   .demo-intro-note { margin-top: 14px; font-size: .78rem; color: #97aaca; }
   .demo-brand {
     display: block;
-    width: clamp(170px, 18vw, 225px);
+    width: clamp(110px, 12vw, 140px);
     height: auto;
     margin-bottom: 6px;
     object-fit: contain;
@@ -1106,7 +1106,7 @@ label.access-option { min-height: 52px; justify-content: flex-start; }
   grid-template-columns: 44px minmax(0,1fr) 44px;
   align-items: center;
 }
-.passcode-header .access-logo { grid-column: 2; width: min(145px,100%); height: auto; }
+.passcode-header .access-logo { grid-column: 2; width: min(96px,100%); height: auto; }
 .passcode-header .icon-button { grid-column: 3; width: 44px; height: 44px; border-radius: 50%; background: var(--tint); color: var(--accent); }
 .passcode-header .passcode-back { grid-column: 1; }
 .app:is([data-screen="login"],[data-screen="login/password"]):has(.password-signin) { --signin-header: #0a276a; }
@@ -1472,7 +1472,7 @@ label.access-option { min-height: 52px; justify-content: flex-start; }
   border-radius: 13px;
   background: var(--tint);
 }
-.payment-code-layout .receive-card .receive-brand-logo { width: 159px; max-width: 100%; height: auto; border-radius: 0; }
+.payment-code-layout .receive-card .receive-brand-logo { width: 96px; max-width: 100%; height: auto; border-radius: 0; }
 .receive-account { display: grid; gap: 4px; color: var(--ink); }
 .payment-code-frame {
   display: grid;
@@ -1528,13 +1528,13 @@ label.access-option { min-height: 52px; justify-content: flex-start; }
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 140px;
+  width: 120px;
   height: auto;
   transform: translate(-50%, -50%);
   pointer-events: none;
   transition: width .2s ease;
 }
-.home-toolbar.compact .home-logo { width: 100px; }
+.home-toolbar.compact .home-logo { width: 92px; }
 .home-profile-name { font-weight: 750; }
 .home-profile > svg { opacity: .78; }
 .home-toolbar:not(.compact) .home-profile > svg { display: none; }
@@ -1774,7 +1774,7 @@ label.access-option { min-height: 52px; justify-content: flex-start; }
     linear-gradient(155deg, #0c2767, #0a1e4d 68%, #081940);
   color: #fff;
 }
-.card-face-logo { display: block; width: min(106px, 79%); height: auto; }
+.card-face-logo { display: block; width: min(68px, 55%); height: auto; }
 .atlas-debit-card[data-card="virtual"] .card-face-logo { filter: brightness(0) invert(1); }
 .card-face-brand { display: grid; grid-column: 1 / -1; align-self: end; line-height: 1.05; }
 .card-face-brand strong { font-size: clamp(1.18rem, 6.5cqw, 1.9rem); letter-spacing: .07em; }
@@ -2214,7 +2214,7 @@ label.access-option { min-height: 52px; justify-content: flex-start; }
 .insight-detail-category-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; background: color-mix(in srgb,var(--category-color) 18%,var(--bg)); color: var(--chart-primary); }
 .insight-detail-category-amount { text-align: end; font-variant-numeric: tabular-nums; }
 .eskeb-panel { justify-items: center; text-align: center; }
-.eskeb-logo { display: block; width: min(230px, 80%); height: auto; margin-bottom: 4px; }
+.eskeb-logo { display: block; width: min(120px, 60%); height: auto; margin-bottom: 4px; }
 
 /* Profile: SKEB-Pro navy header band behind the status bar, title and account card. */
 .app[data-screen="profile"] { --profile-band: linear-gradient(90deg,#0a2e81,#0f3181); }
@@ -2242,3 +2242,4 @@ label.access-option { min-height: 52px; justify-content: flex-start; }
 .app[data-screen="profile"] .profile-card p { color: #c9d6f5; }
 .app[data-screen="profile"] .profile-card .avatar,
 .app.dark[data-screen="profile"] .profile-card .avatar { background: #dee5f6; color: #092159; }
+.access-brand .access-logo { width: 150px; height: auto; }
