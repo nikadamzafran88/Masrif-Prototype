@@ -1528,13 +1528,11 @@ label.access-option { min-height: 52px; justify-content: flex-start; }
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 120px;
-  height: auto;
+  height: 40px;
+  width: auto;
   transform: translate(-50%, -50%);
   pointer-events: none;
-  transition: width .2s ease;
 }
-.home-toolbar.compact .home-logo { width: 92px; }
 .home-profile-name { font-weight: 750; }
 .home-profile > svg { opacity: .78; }
 .home-toolbar:not(.compact) .home-profile > svg { display: none; }
