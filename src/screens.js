@@ -12,7 +12,6 @@ export const screenGroups = [
     ['/register/biometrics', 'Biometrics'], ['/register/funding', 'Activate account'],
     ['/register/complete', 'Registration success'], ['/register/tour', 'Quick tour'],
     ['/register/pending', 'Activation pending'],
-    ['/link-atlas', 'Link ATLAS'], ['/link-atlas/pending', 'Linking pending'], ['/link-atlas/confirmed', 'Atlas linked'], ['/link-atlas/already-linked', 'Already linked'],
   ]),
   t('Sign in', [
     ['/login', 'PIN sign in'], ['/login/welcome', 'Welcome back'], ['/login/locked', 'Account locked'],

@@ -16,7 +16,6 @@ const notices = [
   ['welcome','Updates','Welcome to SKEB','Your fictional demo account is ready to explore.','19 Nov'],
 ]
 const faq = [
- ['How do I link my Atlas account?','Open the welcome screen and choose Link existing ATLAS account to try the demo.'],
  ['How do I pay zakat?','Open Zakat in Features to preview the payment steps.'],
  ['What if I lose my phone?','Use Report fraud or lost phone in Help and support to preview the options.'],
  ['How do I report a payment I don’t recognise?','Open Report fraud or lost phone, choose an unfamiliar payment, then link the transaction to your demo support ticket.'],

@@ -234,7 +234,6 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
          <p>{copy('Continue where you left off in this browser tab.','Sambung dari langkah terakhir dalam tab pelayar ini.')}</p>
          <button type="button" className="text-button" onClick={()=>setShowRestart(true)}>{copy('Start over','Mula semula')}</button>
        </section>}
-       <AccessOption title={copy('Link existing ATLAS account','Pautkan akaun ATLAS sedia ada')} detail={copy('Connect your ATLAS by Muamalat account','Sambungkan akaun ATLAS by Muamalat anda')} onClick={next('/link-atlas')}/>
      </AccessStep>
    }
    case '/register': return <RegistrationMobile value={values.mobile} onChange={value=>edit('mobile',value)} onContinue={next('/register/otp')}/>
@@ -507,9 +506,6 @@ function AccessStep({heading,className='',children,footer,lang}) {
  </section>
 }
 
-function AccessOption({title,detail,onClick}) {
- return <button type="button" className="access-option" onClick={onClick}><span><strong>{title}</strong><small>{detail}</small></span><Icon name="arrow" size={18}/></button>
-}
 function StatusPanel({icon,text}) {
  return <div className="access-status"><span className="tile-icon"><Icon name={icon} size={28}/></span><p>{text}</p></div>
 }
