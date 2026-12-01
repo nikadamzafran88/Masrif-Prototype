@@ -200,7 +200,6 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
        <img className="signed-in-logo" src="/brand/skeb-white.png" width="640" height="276" alt="SKEB"/>
        {path==='/login/welcome'&&<h1>{firstSignIn?'Welcome to SKEB-Pro':'Welcome back'}, {(readDemo(demoContactKey,fixedValues).name||fixedValues.name).trim().split(/\s+/)[0]}</h1>}
      </div>
-     <div className="signed-in-attribution"><small>Powered by</small><strong>Atlas from Bank Muamalat</strong></div>
    </section>
    case '/language': return <AccessStep heading="Choose your language" className="access-language" footer={<Button onClick={next('/welcome')}>Continue</Button>}>
      <p>Select your preferred language.</p>
@@ -441,8 +440,8 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
 
 const welcomeSlides = [
   {
-    en:['Pay zakat, join programmes and bank in one app','Your Atlas account from Bank Muamalat, with SKEB-Pro services.'],
-    ms:['Bayar zakat, sertai program dan urus perbankan dalam satu aplikasi','Akaun Atlas anda daripada Bank Muamalat, dengan perkhidmatan SKEB-Pro.'],
+    en:['Pay zakat, join programmes and bank in one app','Everything you need, with SKEB-Pro services.'],
+    ms:['Bayar zakat, sertai program dan urus perbankan dalam satu aplikasi','Semua yang anda perlukan, dengan perkhidmatan SKEB-Pro.'],
   },
   {
     icon:'card',
@@ -475,7 +474,7 @@ function WelcomeCarousel({logo,language}) {
      if(Math.abs(delta)>45&&Math.abs(delta)>Math.abs(clientY-origin.clientY)) direction(delta<0?1:-1)
    }} onTouchCancel={()=>{start.current=null}}>
      <div className="access-brand">
-       {icon?<span className="welcome-feature-icon"><Icon name={icon} size={48}/></span>:<>{logo}<small>{malay?'oleh Atlas Muamalat':'by Atlas Muamalat'}</small></>}
+       {icon?<span className="welcome-feature-icon"><Icon name={icon} size={48}/></span>:logo}
      </div>
      <div className="welcome-slide-copy">
        <h1>{title}</h1><p>{description}</p>

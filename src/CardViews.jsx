@@ -136,7 +136,6 @@ export function CardViews({details, openDetails, done}) {
         <article className="atlas-debit-card" data-card={isVirtual(item) ? 'virtual' : 'physical'} aria-label={item.label+' ending '+item.last}>
           <img className="card-face-logo" src="/brand/skeb-navy.png" alt="SKEB"/>
           <div className="card-face-chip" aria-hidden="true"/>
-          <div className="card-face-brand"><strong>ATLAS</strong><small>Bank Muamalat</small></div>
           <div className="card-face-footer"><small>{item.holder ?? cardholder}</small><span className="card-face-number">•••• {item.last}</span></div>
         </article>
       </div>)}

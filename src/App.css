@@ -2243,3 +2243,4 @@ label.access-option { min-height: 52px; justify-content: flex-start; }
 .app[data-screen="profile"] .profile-card .avatar,
 .app.dark[data-screen="profile"] .profile-card .avatar { background: #dee5f6; color: #092159; }
 .access-brand .access-logo { width: 150px; height: auto; }
+.card-face-footer { grid-row: 3; }

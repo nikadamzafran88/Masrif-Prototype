@@ -285,7 +285,6 @@ export default function App({preview=false}) {
   return <div className="demo-stage">
     <aside className="demo-intro" aria-labelledby="demo-title">
       <h2 id="demo-title"><img className="demo-brand" src="/brand/skeb-white.png" width="130" height="56" alt="SKEB"/></h2>
-      <p className="demo-attribution">Powered by Atlas from Bank Muamalat</p>
       <p className="demo-intro-note">Interactive prototype · No real money moves</p>
     </aside>
     <div className="phone">
@@ -303,7 +302,7 @@ export default function App({preview=false}) {
         <button className="icon-button home-notifications" aria-label="Notifications" onClick={()=>go('/inbox')}><Icon name="bell" size={21}/></button>
       </header>
       <div className="hero">
-      <div className="hero-content"><div className="home-balance"><small>ATLAS by Bank Muamalat</small><span className="balance-number">{hidden?'RM ••••••':money(balance)}</span><div className="home-account-visibility"><small>Account 0000 0000 4812</small><BalanceToggle hidden={hidden} toggle={()=>setHidden(!hidden)}/></div></div></div>
+      <div className="hero-content"><div className="home-balance"><small>Available balance</small><span className="balance-number">{hidden?'RM ••••••':money(balance)}</span><div className="home-account-visibility"><small>Account 0000 0000 4812</small><BalanceToggle hidden={hidden} toggle={()=>setHidden(!hidden)}/></div></div></div>
       </div>
     </> : (path==='/'||path==='/welcome'||path==='/login'||path==='/login/password'||path==='/login/welcome')?null:<header className={'page-header '+(top?'hub':'')+(companionHome && compactHeader?' compact':'')}>{!top&&<button className="icon-button" aria-label="Back" onClick={back}><Icon name="back"/></button>}{companionHome&&compactHeader&&companionSummary?<div className="companion-compact-prayer" aria-label="Muslim Companion, next prayer">
       <span><b>{companionSummary.name}</b> <strong>{companionSummary.time}</strong></span>
