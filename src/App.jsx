@@ -18,6 +18,7 @@ import { transferHeading, extraTitles, profileLinks, profileDetailTitles, access
 import { isEmbed, seedDraft } from './embed'
 import { StatusBar } from './StatusBar'
 import { readDemo } from './demoStorage'
+import { homeBalances } from './rewardsData'
 import './App.css'
 
 const tabs = [['Home','home'],['Account','account'],['Pay','scan'],['Features','grid','modules'],['Rewards','gift']]
@@ -317,6 +318,7 @@ export default function App({preview=false}) {
     </>}
     {home && <>
 
+      <section className="home-balances" aria-label="Cashback, points and Go+ balances">{(()=>{const b=homeBalances();return [['Cashback',money(b.cashback),'/rewards/cashback'],['Points',b.points.toLocaleString('en-MY')+' pts','/rewards'],['Go+',money(b.goPlus),'/rewards/go-plus']].map(([label,value,target])=><button key={label} onClick={()=>go(target)}><small>{label}</small><strong>{value}</strong></button>)})()}</section>
       <section className="home-quick" aria-labelledby="home-quick-title"><h2 id="home-quick-title">Quick actions</h2><div className="tiles quick-actions">{[['cashback','Cashback','/rewards/cashback'],['gift','Rewards','/rewards'],['rocket','Go+','/rewards/go-plus'],['scan','Scan QR','/pay/scan']].map(([icon,label,target])=><Tile key={label} icon={icon} label={label} onClick={()=>go(target)}/>)}</div></section>
       {highlight&&<aside className="highlight"><span className="tile-icon"><Icon name="spark"/></span><div><h3>A moment for your day</h3><p>Prayer times and your daily companion</p><button className="text-button" onClick={()=>go('/modules/companion')}>Explore Muslim Companion <Icon name="arrow" size={16}/></button></div><button className="icon-button dismiss" aria-label="Dismiss highlight" onClick={()=>{sessionStorage.setItem('masrif-highlight','hidden');setHighlight(false)}}><Icon name="close" size={17}/></button></aside>}
       <section><h2>Highlights</h2><div className="explore" aria-label="Highlights" tabIndex={0}>

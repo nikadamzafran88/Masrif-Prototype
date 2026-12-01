@@ -4,10 +4,9 @@ import { FlowDetails, FlowStep } from './FeatureFlow'
 import { readDemo } from './demoStorage'
 import { addDemoAlert } from './profileDemo'
 import { money } from './demo'
+import { cashbackKey, cashbackStart, rewardsKey, rewardsStart } from './rewardsData'
 import './Rewards.css'
 
-const cashbackKey = 'masrif-demo-cashback'
-const rewardsKey = 'masrif-demo-rewards'
 const today = () => new Date().toLocaleDateString('en-MY',{day:'numeric',month:'short',year:'numeric'})
 const points = value => value.toLocaleString('en-MY')
 const alertsOn = () => localStorage.getItem('masrif-demo-programmes')!=='false'
@@ -15,15 +14,6 @@ const alertsOn = () => localStorage.getItem('masrif-demo-programmes')!=='false'
 /* ---------- Cashback ---------- */
 
 const monthlyCap = 3000
-const cashbackStart = {
-  balance: 1280, lifetime: 8640, earnedThisMonth: 1280,
-  activity: [
-    {id:'c1',title:'Campus Bookshop',detail:'19 Nov 2026 · 2% on shopping',amount:100,status:'Credited'},
-    {id:'c2',title:'Kedai Kopi Seri',detail:'17 Nov 2026 · 5% on food & drink',amount:80,status:'Credited'},
-    {id:'c3',title:'Rapid KL',detail:'14 Nov 2026 · 3% on transport',amount:40,status:'Pending'},
-    {id:'c4',title:'Segar Mart',detail:'12 Nov 2026 · 3% on groceries',amount:210,status:'Credited'},
-  ],
-}
 const offers = [
   ['Food & drink','5%','Up to RM 10 a month','cup'],
   ['Groceries','3%','Up to RM 8 a month','cart'],
@@ -101,17 +91,6 @@ const catalogue = [
   {id:'r8',title:'1 month streaming',brand:'Layar Plus',cost:1200,category:'Entertainment',icon:'ticket',terms:'For new subscribers only. Renews at the standard price.'},
 ]
 const categories = ['All','Food & drink','Shopping','Travel','Entertainment']
-const rewardsStart = {
-  balance: 1250,
-  expiring: 200,
-  mine: [],
-  history: [
-    {id:'h1',title:'Welcome bonus',detail:'1 Nov 2026',amount:500},
-    {id:'h2',title:'Payment to Campus Bookshop',detail:'19 Nov 2026',amount:48},
-    {id:'h3',title:'Transfer to Nur Aisyah',detail:'18 Nov 2026',amount:150},
-    {id:'h4',title:'Study allowance received',detail:'15 Nov 2026',amount:552},
-  ],
-}
 
 export function Rewards({go}) {
   const [tab,setTab] = useState('Discover')
