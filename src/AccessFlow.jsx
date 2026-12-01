@@ -229,6 +229,14 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
        }}>{resume?copy('Resume registration','Sambung pendaftaran'):copy('Register for SKEB account','Daftar akaun SKEB')}</Button>
      </>}>
        <h2>{copy('How would you like to start?','Bagaimanakah anda ingin bermula?')}</h2>
+       <p className="start-lead">{copy('Create your SKEB account in a few steps. Here is what you can do:','Cipta akaun SKEB anda dalam beberapa langkah. Inilah yang boleh anda lakukan:')}</p>
+       <ul className="start-benefits">
+         {[['heart',copy('Pay zakat','Bayar zakat'),copy('Give with a few taps and keep your receipts.','Beri dengan beberapa ketikan dan simpan resit anda.')],
+           ['gift',copy('Earn cashback and rewards','Dapatkan tunai balik dan ganjaran'),copy('Collect points and redeem vouchers.','Kumpul mata dan tebus baucar.')],
+           ['scan',copy('Pay and receive','Bayar dan terima'),copy('Scan a QR code or transfer to a friend.','Imbas kod QR atau pindah kepada rakan.')],
+           ['compass',copy('Muslim Companion','Muslim Companion'),copy('Prayer times, Quran and Qibla in one place.','Waktu solat, Al-Quran dan Kiblat di satu tempat.')]]
+          .map(([icon,title,text])=><li key={title}><span className="tile-icon"><Icon name={icon} size={20}/></span><span><strong>{title}</strong><small>{text}</small></span></li>)}
+       </ul>
        {resume&&<section className="module-panel registration-draft">
          <h3>{copy('Registration saved','Pendaftaran disimpan')}</h3>
          <p>{copy('Continue where you left off in this browser tab.','Sambung dari langkah terakhir dalam tab pelayar ini.')}</p>
