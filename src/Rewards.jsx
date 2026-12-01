@@ -84,7 +84,7 @@ export function Cashback({go}) {
         </div>)}</div>
       : <div className="rw-list">{howItWorks.map(([title,text],index)=><div className="rw-item" key={title}><span className="rw-step">{index+1}</span><span><strong>{title}</strong><small>{text}</small></span></div>)}
           <p className="rw-note">Rates, limits and merchants shown here are samples for this demo.</p></div>}
-    <Button kind="secondary" onClick={()=>go('/rewards/cashback-rewards')}>See rewards</Button>
+    <Button kind="secondary" onClick={()=>go('/rewards')}>See rewards</Button>
   </div>
 }
 

@@ -25,7 +25,7 @@ export function Extras({path,go,balance,newTransfer,onPayment,dark=false,onCompa
  </div>
  if(path.startsWith(companion+'/')) return <CompanionTool tool={path.split('/').at(-1)}/>
  if(path==='/rewards/cashback') return <Cashback go={go}/>
- if(path==='/rewards/cashback-rewards') return <Rewards go={go}/>
+ if(path==='/rewards'||path==='/rewards/cashback-rewards') return <Rewards go={go}/>
  if(Object.hasOwn(comingSoon,path)) return <ComingSoon path={path} go={go}/>
  const module = modules.find(([, , ,slug])=>path==='/modules/'+slug)
  if(module) return <ModuleLanding slug={module[3]} dark={dark}/>
