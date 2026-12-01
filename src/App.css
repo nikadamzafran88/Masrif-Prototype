@@ -2256,12 +2256,14 @@ label.access-option { min-height: 52px; justify-content: flex-start; }
 .start-benefits small { color: var(--muted); font-size: .8rem; line-height: 1.35; }
 
 .app[data-screen="home"] .hero { padding-bottom: 56px; }
-.home-balances { position: relative; z-index: 2; margin-top: -52px; display: grid; grid-template-columns: repeat(3, 1fr); padding: 6px 0; border-radius: 24px; background: #fff; box-shadow: 0 10px 28px -8px #0a1a4a40, 0 2px 6px #0a1a4a14; }
-.home-balances button { display: grid; gap: 4px; justify-items: center; align-content: center; min-height: 66px; padding: 8px 6px; border: 0; background: transparent; color: #0b246e; font: inherit; }
-.home-balances button + button { border-left: 1px solid #e3e8f4; }
-.home-balances small { color: #5a6784; font-size: .74rem; font-weight: 600; }
-.home-balances strong { font-size: .95rem; font-variant-numeric: tabular-nums; }
+.home-balances { position: relative; z-index: 2; margin-top: -52px; display: grid; grid-template-columns: repeat(2, 1fr); padding: 6px 0; border-radius: 24px; background: #fff; box-shadow: 0 10px 28px -8px #0a1a4a40, 0 2px 6px #0a1a4a14; }
 .dark .home-balances { background: #12234d; box-shadow: 0 10px 28px -8px #00000099; }
-.dark .home-balances button { color: #fff; }
-.dark .home-balances button + button { border-left-color: #ffffff1f; }
-.dark .home-balances small { color: #b7c3e2; }
+.hb-item { display: grid; gap: 4px; justify-items: center; align-content: center; min-height: 66px; padding: 8px 6px; cursor: pointer; }
+.hb-item + .hb-item { border-left: 1px solid #e3e8f4; }
+.hb-label { border: 0; background: transparent; color: #5a6784; font: inherit; font-size: .74rem; font-weight: 600; padding: 0; min-height: 0; }
+.hb-value { display: flex; align-items: center; gap: 6px; min-height: 28px; color: #0b246e; }
+.hb-value strong { font-size: 1.02rem; font-variant-numeric: tabular-nums; }
+.hb-eye { display: grid; place-items: center; width: 28px; height: 28px; min-height: 0; min-width: 0; border: 0; border-radius: 50%; background: transparent; color: #0b246e; padding: 0; }
+.dark .hb-item + .hb-item { border-left-color: #ffffff1f; }
+.dark .hb-label { color: #b7c3e2; }
+.dark .hb-value, .dark .hb-eye { color: #fff; }

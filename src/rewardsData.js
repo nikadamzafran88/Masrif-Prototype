@@ -23,11 +23,10 @@ export const rewardsStart = {
   ],
 }
 
-/* Balances shown in the home header card. Go+ has no data yet, so it starts at zero. */
+/* Balances shown in the home header card. Go+ is a sample figure for now (RM 13,250.00). */
 export function homeBalances() {
   return {
     cashback: readDemo(cashbackKey, cashbackStart).balance,
-    points: readDemo(rewardsKey, rewardsStart).balance,
-    goPlus: 0,
+    goPlus: 1325000,
   }
 }

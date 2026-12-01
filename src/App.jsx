@@ -93,6 +93,7 @@ export default function App({preview=false}) {
   const [records,setRecords] = useState(readRecords)
   const [draft,setDraft] = useState(()=>isEmbed||location.search.includes('seed=1')?seedDraft(path):{})
   const [hidden,setHidden] = useState(true)
+  const [goHidden,setGoHidden] = useState(false)
   const [highlight,setHighlight] = useState(()=>sessionStorage.getItem('masrif-highlight')!=='hidden')
   const [appearance,setAppearance] = useState(()=>localStorage.getItem('masrif-appearance')||'Light')
   const [systemDark,setSystemDark] = useState(()=>window.matchMedia('(prefers-color-scheme: dark)').matches)
@@ -318,7 +319,7 @@ export default function App({preview=false}) {
     </>}
     {home && <>
 
-      <section className="home-balances" aria-label="Cashback, points and Go+ balances">{(()=>{const b=homeBalances();return [['Cashback',money(b.cashback),'/rewards/cashback'],['Points',b.points.toLocaleString('en-MY')+' pts','/rewards'],['Go+',money(b.goPlus),'/rewards/go-plus']].map(([label,value,target])=><button key={label} onClick={()=>go(target)}><small>{label}</small><strong>{value}</strong></button>)})()}</section>
+      <section className="home-balances" aria-label="Cashback and Go+ balances">{(()=>{const b=homeBalances();return [['Cashback',money(b.cashback),'/rewards/cashback',false],['Go+',goHidden?'RM ••••••':money(b.goPlus),'/rewards/go-plus',true]].map(([label,value,target,canHide])=><div className="hb-item" key={label} onClick={()=>go(target)}><button className="hb-label" onClick={event=>{event.stopPropagation();go(target)}}>{label}</button><span className="hb-value"><strong>{value}</strong>{canHide&&<button className="hb-eye" aria-label={goHidden?'Show Go+ balance':'Hide Go+ balance'} aria-pressed={goHidden} onClick={event=>{event.stopPropagation();setGoHidden(!goHidden)}}><Icon name={goHidden?'eye':'eyeOff'} size={18}/></button>}</span></div>)})()}</section>
       <section className="home-quick" aria-labelledby="home-quick-title"><h2 id="home-quick-title">Quick actions</h2><div className="tiles quick-actions">{[['cashback','Cashback','/rewards/cashback'],['gift','Rewards','/rewards'],['rocket','Go+','/rewards/go-plus'],['scan','Scan QR','/pay/scan']].map(([icon,label,target])=><Tile key={label} icon={icon} label={label} onClick={()=>go(target)}/>)}</div></section>
       {highlight&&<aside className="highlight"><span className="tile-icon"><Icon name="spark"/></span><div><h3>A moment for your day</h3><p>Prayer times and your daily companion</p><button className="text-button" onClick={()=>go('/modules/companion')}>Explore Muslim Companion <Icon name="arrow" size={16}/></button></div><button className="icon-button dismiss" aria-label="Dismiss highlight" onClick={()=>{sessionStorage.setItem('masrif-highlight','hidden');setHighlight(false)}}><Icon name="close" size={17}/></button></aside>}
       <section><h2>Highlights</h2><div className="explore" aria-label="Highlights" tabIndex={0}>
