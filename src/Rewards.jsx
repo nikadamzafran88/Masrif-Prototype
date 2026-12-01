@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
+import { Dropdown } from './Dropdown'
 import { Button, Icon } from './ui'
 import { FlowDetails, FlowStep } from './FeatureFlow'
 import { readDemo } from './demoStorage'
 import { addDemoAlert } from './profileDemo'
 import { money } from './demo'
-import { cashbackKey, cashbackStart, drawProgress, loyaltyLevels, luckyDraw, rewardsKey, rewardsStart } from './rewardsData'
+import { cashbackKey, cashbackStart, drawProgress, loyaltyLevels, luckyDraw, memberStatus, rewardsKey, rewardsStart, unlockStatus } from './rewardsData'
 import { usePaymentCode } from './paymentCodes'
 import './Rewards.css'
 
@@ -16,7 +17,6 @@ const alertsOn = () => localStorage.getItem('masrif-demo-programmes')!=='false'
 
 /* ---------- Cashback ---------- */
 
-const monthlyCap = 3000
 const offers = [
   ['Food & drink','5%','Up to RM 10 a month','cup'],
   ['Groceries','3%','Up to RM 8 a month','cart'],
@@ -26,31 +26,31 @@ const offers = [
 const howItWorks = [
   ['Pay with SKEB','Scan to pay or pay a participating merchant to earn cashback.'],
   ['Cashback is tracked','Each qualifying payment shows as pending, then credited the next day.'],
-  ['Move it to your account','Transfer your cashback balance to your Atlas account any time.'],
+  ['Transfer it to your current account','Move your cashback balance into your current account any time.'],
 ]
 
-export function Cashback({go}) {
+export function Cashback({go,onTransfer}) {
   const [page,setPage] = useState('home')
   const [tab,setTab] = useState('Activity')
   const [data,setData] = useState(()=>readDemo(cashbackKey,cashbackStart))
   const save = next => { localStorage.setItem(cashbackKey,JSON.stringify(next)); setData(next) }
-  const capUsed = Math.min(100,Math.round(data.earnedThisMonth/monthlyCap*100))
 
   function transfer() {
-    const entry = {id:'c'+crypto.randomUUID().slice(0,8),title:'Moved to Atlas account',detail:today()+' · Cashback transfer',amount:-data.balance,status:'Credited'}
+    const entry = {id:'c'+crypto.randomUUID().slice(0,8),title:'Transferred to current account',detail:today()+' · Cashback transfer',amount:-data.balance,status:'Credited'}
+    onTransfer?.(data.balance)
     save({...data,balance:0,activity:[entry,...data.activity]})
-    if (alertsOn()) addDemoAlert('Updates','Cashback transferred',money(data.balance)+' moved to your account')
+    if (alertsOn()) addDemoAlert('Updates','Cashback transferred',money(data.balance)+' added to your current account')
     setPage('done')
   }
 
-  if (page==='transfer') return <FlowStep title="Move cashback" back={()=>setPage('home')} backLabel="Cancel">
-    <FlowDetails rows={[['Amount',money(data.balance)],['To','ATLAS Savings Account-i'],['Fee','No fee']]}/>
-    <p className="rw-note">This is a demo. No money moves.</p>
+  if (page==='transfer') return <FlowStep title="Transfer cashback" back={()=>setPage('home')} backLabel="Cancel">
+    <FlowDetails rows={[['Amount',money(data.balance)],['To','Current account •••• 4812'],['Fee','No fee']]}/>
+    <p className="rw-note">Your cashback is added to your current account balance straight away.</p>
     <Button onClick={transfer}>Confirm transfer</Button>
   </FlowStep>
 
-  if (page==='done') return <FlowStep title="Cashback moved">
-    <div className="module-panel rw-done"><span className="rw-done-icon"><Icon name="check" size={28}/></span><h3>Transfer complete</h3><p>Your cashback balance is now {money(data.balance)}.</p></div>
+  if (page==='done') return <FlowStep title="Cashback transferred">
+    <div className="module-panel rw-done"><span className="rw-done-icon"><Icon name="check" size={28}/></span><h3>Transfer complete</h3><p>It has been added to your current account. Your cashback balance is now {money(data.balance)}.</p></div>
     <Button onClick={()=>setPage('home')}>Done</Button>
   </FlowStep>
 
@@ -59,12 +59,7 @@ export function Cashback({go}) {
       <small>Cashback balance</small>
       <strong className="rw-hero-value">{money(data.balance)}</strong>
       <span className="rw-hero-sub">Earned so far {money(data.lifetime)}</span>
-      <Button disabled={data.balance<=0} onClick={()=>setPage('transfer')}>Move to my account</Button>
-    </section>
-    <section className="rw-card" aria-label="Monthly cashback limit">
-      <div className="rw-row"><strong>This month</strong><span>{money(data.earnedThisMonth)} of {money(monthlyCap)}</span></div>
-      <div className="rw-bar" role="progressbar" aria-valuenow={capUsed} aria-valuemin="0" aria-valuemax="100" aria-label="Monthly cashback limit used"><i style={{width:capUsed+'%'}}/></div>
-      <small>Your monthly limit resets on the 1st.</small>
+      <Button disabled={data.balance<=0} onClick={()=>setPage('transfer')}>Transfer to current account</Button>
     </section>
     <section className="rw-section"><h2>Ways to earn</h2>
       <div className="rw-offers">{offers.map(([name,rate,limit,icon])=><div className="rw-offer" key={name}><span className="tile-icon"><Icon name={icon} size={20}/></span><strong>{rate}</strong><span>{name}</span><small>{limit}</small></div>)}</div>
@@ -77,7 +72,7 @@ export function Cashback({go}) {
         </div>)}</div>
       : <div className="rw-list">{howItWorks.map(([title,text],index)=><div className="rw-item" key={title}><span className="rw-step">{index+1}</span><span><strong>{title}</strong><small>{text}</small></span></div>)}
           <p className="rw-note">Rates, limits and merchants shown here are samples for this demo.</p></div>}
-    <Button kind="secondary" onClick={()=>go('/rewards')}>See rewards</Button>
+    <Button kind="secondary" onClick={()=>go('/home')}>Back to home</Button>
   </div>
 }
 
@@ -90,24 +85,25 @@ const catalogue = [
   {id:'r3',title:'Thermos flask',brand:'SKEB Rewards',note:'Stainless steel, 500 ml',level:'Gold',category:'Drinkware',hot:true,icon:'cup',terms:'Double-wall vacuum flask. Keeps drinks hot or cold for 12 hours.'},
   {id:'r4',title:'Lunch box set',brand:'SKEB Rewards',note:'Leak-proof, two compartments',level:'Gold',category:'Everyday',icon:'bag',terms:'Microwave-safe lunch box with cutlery set.'},
   {id:'r7',title:'Weekender bag',brand:'SKEB Rewards',note:'Water-resistant travel bag',level:'Diamond',category:'Gadgets',icon:'bag',terms:'35-litre duffel with shoe compartment. Colour may vary.'},
+  {id:'v1',kind:'voucher',title:'RM 5 coffee voucher',brand:'Kedai Kopi Seri',note:'Any hot or cold drink',level:'Bronze',category:'Voucher',hot:true,icon:'cup',terms:'Valid for any hot or cold drink. One voucher per order.'},
+  {id:'v2',kind:'voucher',title:'RM 5 transit credit',brand:'Rapid KL',note:'Added to your travel card',level:'Bronze',category:'Voucher',icon:'bus',terms:'Credit is added to a linked travel card within 24 hours.'},
+  {id:'v3',kind:'voucher',title:'RM 10 meal voucher',brand:'Warung Nusantara',note:'Dine-in and takeaway',level:'Silver',category:'Voucher',icon:'cup',terms:'Valid for dine-in and takeaway. Not valid with other offers.'},
+  {id:'v4',kind:'voucher',title:'RM 10 bookshop voucher',brand:'Campus Bookshop',note:'Books and stationery',level:'Silver',category:'Voucher',icon:'book',terms:'Valid on books and stationery in store and online.'},
+  {id:'v5',kind:'voucher',title:'1 month streaming',brand:'Layar Plus',note:'For new subscribers',level:'Silver',category:'Voucher',icon:'ticket',terms:'For new subscribers only. Renews at the standard price.'},
+  {id:'v6',kind:'voucher',title:'RM 15 grocery voucher',brand:'Segar Mart',note:'Minimum spend RM 40',level:'Gold',category:'Voucher',icon:'cart',terms:'Minimum spend RM 40. Not valid on selected items.'},
+  {id:'v7',kind:'voucher',title:'Cinema ticket',brand:'Panggung Bintang',note:'One standard ticket',level:'Gold',category:'Voucher',icon:'ticket',terms:'One standard ticket, Monday to Thursday.'},
+  {id:'v8',kind:'voucher',title:'RM 20 fuel voucher',brand:'Petro Jaya',note:'At participating stations',level:'Platinum',category:'Voucher',icon:'bolt',terms:'Valid at participating stations. Cannot be exchanged for cash.'},
   {id:'r6',title:'Power bank',brand:'SKEB Rewards',note:'10,000 mAh, fast charging',level:'Platinum',category:'Gadgets',icon:'bolt',terms:'Comes with a charging cable. One-year warranty from the supplier.'},
 ]
-const categories = ['All','Drinkware','Everyday','Gadgets']
-const levelRank = name => loyaltyLevels.findIndex(([level])=>level===name)
+const categories = ['All','Voucher','Drinkware','Everyday','Gadgets']
+const isVoucher = item => item.kind==='voucher'
+const states = ['Johor','Kedah','Kelantan','Melaka','Negeri Sembilan','Pahang','Penang','Perak','Perlis','Sabah','Sarawak','Selangor','Terengganu','W.P. Kuala Lumpur','W.P. Labuan','W.P. Putrajaya']
 const plural = (count,word) => count+' '+word+(count===1?'':'s')
 const tierColours = {Bronze:['#8a5a2b','#c98b4e'],Silver:['#6c7889','#aab4c3'],Gold:['#a87b0a','#e0b73a'],Platinum:['#3f5f86','#86a6cf'],Diamond:['#1f6fae','#59b8f0']}
-function addMonths(iso,count) {
-  const date = new Date(iso)
-  date.setMonth(date.getMonth()+count)
-  return date.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}).replace('Sept','Sep')
-}
-function monthsSince(iso) {
-  const start = new Date(iso), now = new Date()
-  return Math.max(0,(now.getFullYear()-start.getFullYear())*12+now.getMonth()-start.getMonth()-(now.getDate()<start.getDate()?1:0))
-}
+const rm = sen => 'RM '+(sen/100).toLocaleString('en-MY',{maximumFractionDigits:0})
 
 export function Rewards({go,records=[]}) {
-  const [tab,setTab] = useState('Discover')
+  const [tab,setTab] = useState(()=>{const wanted = sessionStorage.getItem('rw-tab'); sessionStorage.removeItem('rw-tab'); return wanted||'Discover'})
   const [category,setCategory] = useState('All')
   const [mineTab,setMineTab] = useState('Active')
   const [search,setSearch] = useState('')
@@ -115,11 +111,11 @@ export function Rewards({go,records=[]}) {
   const [previewTier,setPreviewTier] = useState(null)
   const [data,setData] = useState(()=>readDemo(rewardsKey,rewardsStart))
   const save = next => { localStorage.setItem(rewardsKey,JSON.stringify(next)); setData(next) }
-  const months = monthsSince(data.memberSince)
-  const levelIndex = loyaltyLevels.reduce((found,[,needed],index)=>months>=needed?index:found,0)
+  const status = memberStatus(data,records)
+  const {months,spend:totalSpend,levelIndex} = status
   const level = loyaltyLevels[levelIndex][0]
   const nextLevel = loyaltyLevels[levelIndex+1]
-  const levelProgress = nextLevel?Math.round((months-loyaltyLevels[levelIndex][1])/(nextLevel[1]-loyaltyLevels[levelIndex][1])*100):100
+  const levelProgress = nextLevel?Math.round((totalSpend-loyaltyLevels[levelIndex][1])/(nextLevel[1]-loyaltyLevels[levelIndex][1])*100):100
   const draw = drawProgress(records)
   const entries = (draw.spend>=luckyDraw.spendTarget?1:0)+(draw.transactions>=luckyDraw.transactionTarget?1:0)
   const entryNumbers = data.draws?.[draw.key]||[]
@@ -132,9 +128,9 @@ export function Rewards({go,records=[]}) {
   const query = search.trim().toLowerCase()
   const shown = catalogue.filter(item=>(category==='All'||item.category===category)&&(!query||(item.title+' '+item.note).toLowerCase().includes(query)))
   const hot = catalogue.filter(item=>item.hot)
-  const isLocked = item => levelRank(item.level)>levelIndex
+  const unlock = item => unlockStatus(item.level,status)
+  const isLocked = item => unlock(item).locked
   const isClaimed = item => data.mine.some(entry=>entry.rewardId===item.id&&voucherStatus(entry)!=='Expired')
-  const monthsToUnlock = item => Math.max(0,loyaltyLevels[levelRank(item.level)][1]-months)
 
   function claim() {
     if (!active || isLocked(active) || isClaimed(active)) return
@@ -156,23 +152,36 @@ export function Rewards({go,records=[]}) {
   const openReward = id => setSheet({kind:'reward',id})
   const openVoucher = id => setSheet({kind:'voucher',id})
   const closeSheet = () => setSheet(null)
-  const itemTag = item => isClaimed(item)?'Claimed':isLocked(item)?'Needs '+item.level:'Available'
+  const itemTag = item => {
+    if (isClaimed(item)) return 'Claimed'
+    const state = unlock(item)
+    return state.levelLocked?'Needs '+item.level:state.waitMonths>0?'Claim in '+plural(state.waitMonths,'month'):'Available'
+  }
+  const lockNote = item => {
+    const state = unlock(item)
+    if (state.levelLocked) return 'Spend '+rm(state.spendLeft)+' more in transactions to reach '+item.level+'.'+(state.waitMonths>0?' You can claim it after '+plural(loyaltyLevels[state.rank][2],'month')+' as a member.':'')
+    return state.waitMonths>0?item.level+' rewards can be claimed after '+plural(loyaltyLevels[state.rank][2],'month')+' as a member. '+plural(state.waitMonths,'more month')+' to go.':''
+  }
+  const lockLabel = item => {
+    const state = unlock(item)
+    return state.levelLocked?'Reach '+item.level+' to unlock':'Claim in '+plural(state.waitMonths,'month')
+  }
 
   return <div className="module-flow rw">
     <section className="rw-hero" aria-label="Loyalty level">
       <small>Your loyalty level</small>
       <strong className="rw-hero-value"><span className="rw-level-pill" style={{background:`linear-gradient(135deg,${tierColours[level][0]},${tierColours[level][1]})`}}>{level}</span> <span>member</span></strong>
-      <span className="rw-hero-sub">With SKEB for {plural(months,'month')}</span>
+      <span className="rw-hero-sub">Total transactions {money(totalSpend)} · member for {plural(months,'month')}</span>
       <div className="rw-bar rw-bar-light" role="progressbar" aria-valuenow={levelProgress} aria-valuemin="0" aria-valuemax="100" aria-label="Progress to next level"><i style={{width:levelProgress+'%'}}/></div>
-      <span className="rw-hero-sub">{nextLevel?plural(Math.max(0,nextLevel[1]-months),'more month')+' to reach '+nextLevel[0]:'You have reached the top level.'}</span>
+      <span className="rw-hero-sub">{nextLevel?money(Math.max(0,nextLevel[1]-totalSpend))+' more in transactions to reach '+nextLevel[0]:'You have reached the top level.'}</span>
       <Button onClick={()=>{setTab('Discover');document.getElementById('rw-catalogue')?.scrollIntoView({behavior:'smooth'})}}>Claim a reward</Button>
     </section>
     <section className="rw-section" aria-label="Loyalty levels"><h2>Your milestones</h2>
-      <div className="rw-tiers" role="group" aria-label="Preview a level">{loyaltyLevels.map(([name,needed],index)=>{
+      <div className="rw-tiers" role="group" aria-label="Preview a level">{loyaltyLevels.map(([name,minimum],index)=>{
         const [from,to] = tierColours[name]
         const state = index<levelIndex?'Reached':index===levelIndex?'Current':'Locked'
         return <button key={name} className="rw-tier" data-state={state} aria-haspopup="dialog" style={{background:`linear-gradient(145deg,${from},${to})`}} onClick={()=>setPreviewTier(index)}>
-          <small>{needed===0?'Start':plural(needed,'month')}</small><strong>{name}</strong><span>{state}</span>
+          <small>{minimum===0?'Start':rm(minimum)}</small><strong>{name}</strong><span>{state}</span>
         </button>})}</div>
     </section>
     <label className="rw-search"><Icon name="search" size={18}/><input type="search" value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search rewards" aria-label="Search rewards"/></label>
@@ -180,7 +189,7 @@ export function Rewards({go,records=[]}) {
     {tab==='Discover'&&<>
       {!query&&category==='All'&&<section className="rw-card rw-draw" aria-label="Lucky draw">
         <img className="rw-draw-image" src="/masrif/lucky-draw.svg" width="390" height="150" alt={draw.name+' prizes'}/>
-        <div className="rw-draw-head"><strong>Prize reward of the month</strong><small>Draw on {draw.date}</small></div>
+        <div className="rw-draw-head"><strong>Prize reward of the month</strong><small>Draw on {draw.date}</small><ul className="rw-prize-list" aria-label="Prizes">{luckyDraw.prizes.map(prize=><li key={prize}>{prize}</li>)}</ul></div>
         <h3 className="rw-prereq-title">Pre-requirements to participate</h3>
         <small>Reach either target this month. Each target you reach earns one entry.</small>
         {[['Spending',money(Math.min(draw.spend,luckyDraw.spendTarget))+' of '+money(luckyDraw.spendTarget),draw.spend/luckyDraw.spendTarget],
@@ -215,22 +224,21 @@ export function Rewards({go,records=[]}) {
         return <div className="rw-list">{items.map(item=>{
           const status = voucherStatus(item)
           return <button className="rw-item rw-item-button" key={item.id} onClick={()=>openVoucher(item.id)}>
-            <span><strong>{item.title}</strong><small>{status==='Used'?'Used on '+item.used:status==='Expired'?'Expired on '+item.expires:item.brand+' · Valid until '+item.expires}</small></span>
-            <span className={status==='Active'?'rw-code-small':'rw-code-small rw-used'}>{status==='Active'?'View':status}</span>
+            <span><strong>{item.title}</strong><small>{item.delivery?'Delivery to '+item.delivery.city+' · Processing':status==='Used'?'Used on '+item.used:status==='Expired'?'Expired on '+item.expires:item.brand+' · Valid until '+item.expires}</small></span>
+            <span className={status==='Active'?'rw-code-small':'rw-code-small rw-used'}>{status==='Active'?(item.delivery?'Delivery':'View'):status}</span>
           </button>})}</div>
       })()}
     </>}
     {tab==='History'&&<div className="rw-list">{data.history.map(item=><div className="rw-item" key={item.id}><span><strong>{item.title}</strong><small>{item.detail}</small></span><span className="rw-code-small rw-used">{item.tag}</span></div>)}</div>}
-    <Button kind="secondary" onClick={()=>go('/rewards/cashback')}>See cashback</Button>
-    {previewTier!==null&&<TierSheet index={previewTier} levelIndex={levelIndex} months={months} memberSince={data.memberSince} items={catalogue.filter(item=>item.level===loyaltyLevels[previewTier][0])} onClose={()=>setPreviewTier(null)}/>}
-    {(active||voucher)&&<RewardSheet reward={active||voucherReward} voucher={voucher} status={voucher?voucherStatus(voucher):'Active'} fresh={sheet.fresh} level={level} locked={active?isLocked(active):false} claimed={active?isClaimed(active):false} monthsToUnlock={active?monthsToUnlock(active):0} onClose={closeSheet} onClaim={claim} onMine={()=>{setTab('My rewards');setMineTab('Active');closeSheet()}}/>}
+    {previewTier!==null&&<TierSheet index={previewTier} levelIndex={levelIndex} spend={totalSpend} items={catalogue.filter(item=>item.level===loyaltyLevels[previewTier][0])} onClose={()=>setPreviewTier(null)}/>}
+    {(active||voucher)&&<RewardSheet reward={active||voucherReward} voucher={voucher} status={voucher?voucherStatus(voucher):'Active'} fresh={sheet.fresh} level={level} locked={active?isLocked(active):false} lockNote={active?lockNote(active):''} lockLabel={active?lockLabel(active):''} claimed={active?isClaimed(active):false} onClose={closeSheet} onClaim={claim} onDeliver={()=>go('/rewards/delivery/'+active.id)} onMine={()=>{setTab('My rewards');setMineTab('Active');closeSheet()}}/>}
   </div>
 }
 
-const bannerTone = {Drinkware:['#7a3b00','#c76a12'],Everyday:['#0b4a3a','#1b8a6b'],Gadgets:['#0b3a6e','#2a79c4']}
+const bannerTone = {Voucher:['#4a1b6e','#8a4fc4'],Drinkware:['#7a3b00','#c76a12'],Everyday:['#0b4a3a','#1b8a6b'],Gadgets:['#0b3a6e','#2a79c4']}
 
-function RewardSheet({reward,voucher,status,fresh,level,locked,claimed,monthsToUnlock,onClose,onClaim,onMine}) {
-  const codes = usePaymentCode(voucher?.code||'',voucher?.code||'')
+function RewardSheet({reward,voucher,status,fresh,level,locked,lockNote,lockLabel,claimed,onClose,onClaim,onDeliver,onMine}) {
+  const codes = usePaymentCode(voucher&&!voucher.delivery?voucher.code:'',voucher&&!voucher.delivery?voucher.code:'')
   useEffect(()=>{
     const onKey = event => { if (event.key==='Escape') onClose() }
     document.addEventListener('keydown',onKey)
@@ -238,7 +246,11 @@ function RewardSheet({reward,voucher,status,fresh,level,locked,claimed,monthsToU
   },[onClose])
   if (!reward) return null
   const [from,to] = bannerTone[reward.category]||bannerTone.Everyday
-  const terms = [reward.terms,'Collect at the SKEB rewards counter. Valid until '+(voucher?.expires||'31 Mar 2027')+'.','One claim per member for each item, while stocks last.','Cannot be exchanged for cash.']
+  const merchant = isVoucher(reward)
+  const terms = merchant
+    ? [reward.terms,'Use at '+reward.brand+'. Valid until '+(voucher?.expires||'31 Mar 2027')+'.','One claim per member for each voucher.','Cannot be exchanged for cash.']
+    : [reward.terms,'Collect at the SKEB rewards counter, or choose delivery to your address.','One claim per member for each item, while stocks last.','Cannot be exchanged for cash.']
+  const where = merchant?'at '+reward.brand:'at the SKEB rewards counter'
   return <div className="rw-backdrop" onClick={onClose}>
     <div className="rw-sheet" role="dialog" aria-modal="true" aria-label={reward.title} onClick={event=>event.stopPropagation()}>
       <button className="rw-sheet-close" onClick={onClose} aria-label="Close">×</button>
@@ -250,9 +262,17 @@ function RewardSheet({reward,voucher,status,fresh,level,locked,claimed,monthsToU
       <div className="rw-sheet-body">
         <h2>{reward.title}</h2>
         <p className="rw-note">{reward.category} · {reward.level} level reward</p>
-        {voucher
+        {voucher&&voucher.delivery
+          ? <div className="rw-voucher">
+              <small>{fresh?'Delivery confirmed. We will send it to this address.':'Delivery order'}</small>
+              <strong className="rw-code">{voucher.code}</strong>
+              <span className="rw-status-badge">Processing</span>
+              <small>Arrives in 5 to 7 working days</small>
+              <div className="rw-address"><strong>{voucher.delivery.name}</strong><span>{voucher.delivery.phone}</span><span>{[voucher.delivery.line1,voucher.delivery.line2].filter(Boolean).join(', ')}</span><span>{voucher.delivery.postcode} {voucher.delivery.city}, {voucher.delivery.state}</span></div>
+            </div>
+          : voucher
           ? <div className={status==='Active'?'rw-voucher':'rw-voucher rw-voucher-off'}>
-              <small>{status==='Used'?'Used on '+voucher.used+'. This voucher can no longer be scanned.':status==='Expired'?'Expired on '+voucher.expires+'. This voucher can no longer be scanned.':fresh?'Reward claimed. Show these codes to the cashier at the SKEB rewards counter.':'Show these codes to the cashier at the SKEB rewards counter.'}</small>
+              <small>{status==='Used'?'Used on '+voucher.used+'. This voucher can no longer be scanned.':status==='Expired'?'Expired on '+voucher.expires+'. This voucher can no longer be scanned.':fresh?'Reward claimed. Show these codes to the cashier '+where+'.':'Show these codes to the cashier '+where+'.'}</small>
               <div className="rw-codes" aria-label={status==='Active'?'Voucher codes for the cashier to scan':'Voucher codes, no longer valid'}>
                 {codes?.image&&<img className="rw-qr" src={codes.image} width="168" height="168" alt={status==='Active'?'QR code for the cashier to scan':'QR code, no longer valid'}/>}
                 {codes?.bars&&<img className="rw-barcode" src={codes.bars} alt={status==='Active'?'Barcode for the cashier to scan':'Barcode, no longer valid'}/>}
@@ -264,9 +284,10 @@ function RewardSheet({reward,voucher,status,fresh,level,locked,claimed,monthsToU
           : <div className="rw-row"><strong>{reward.level} level</strong><span>You are {level}</span></div>}
         <h3>Terms and conditions</h3>
         <ul className="rw-terms">{terms.map(term=><li key={term}>{term}</li>)}</ul>
-        {!voucher&&locked&&<p className="rw-note" role="alert">Keep using SKEB for {plural(monthsToUnlock,'more month')} to reach {reward.level} and unlock this reward.</p>}
+        {!voucher&&locked&&<p className="rw-note" role="alert">{lockNote}</p>}
         {!voucher&&claimed&&<p className="rw-note">You have already claimed this reward. Find it in My rewards.</p>}
-        {!voucher&&<Button disabled={locked||claimed} onClick={onClaim}>{claimed?'Already claimed':locked?'Reach '+reward.level+' to unlock':'Claim this reward'}</Button>}
+        {!voucher&&<Button disabled={locked||claimed} onClick={onClaim}>{claimed?'Already claimed':locked?lockLabel:merchant?'Claim this voucher':'Collect at the counter'}</Button>}
+        {!voucher&&!merchant&&<Button kind="secondary" disabled={locked||claimed} onClick={onDeliver}>Deliver to my address</Button>}
         {voucher&&fresh&&<Button kind="secondary" onClick={onMine}>View my rewards</Button>}
         {voucher&&!fresh&&<Button kind="secondary" onClick={onClose}>Close</Button>}
       </div>
@@ -274,26 +295,26 @@ function RewardSheet({reward,voucher,status,fresh,level,locked,claimed,monthsToU
   </div>
 }
 
-function TierSheet({index,levelIndex,months,memberSince,items,onClose}) {
+function TierSheet({index,levelIndex,spend,items,onClose}) {
   useEffect(()=>{
     const onKey = event => { if (event.key==='Escape') onClose() }
     document.addEventListener('keydown',onKey)
     return ()=>document.removeEventListener('keydown',onKey)
   },[onClose])
-  const [name,needed] = loyaltyLevels[index]
+  const [name,minimum,claimMonths] = loyaltyLevels[index]
   const [from,to] = tierColours[name]
   const state = index<levelIndex?'Reached':index===levelIndex?'Your level':'Locked'
-  const date = addMonths(memberSince,needed)
   return <div className="rw-backdrop" onClick={onClose}>
     <div className="rw-sheet rw-tier-sheet" role="dialog" aria-modal="true" aria-label={name+' level'} onClick={event=>event.stopPropagation()}>
       <button className="rw-sheet-close" onClick={onClose} aria-label="Close">×</button>
       <div className="rw-banner" style={{background:`linear-gradient(135deg,${from},${to})`}}>
-        <small>{needed===0?'Starting level':plural(needed,'month')+' with SKEB'}</small>
+        <small>{minimum===0?'Starting level':rm(minimum)+' in total transactions'}</small>
         <strong>{name}</strong>
         <span className="rw-tier-state">{state}</span>
       </div>
       <div className="rw-sheet-body">
-        <p className="rw-note">{index<=levelIndex?(index===levelIndex?'You are here. You reached '+name+' on '+date+'.':'You reached '+name+' on '+date+'.'):plural(needed-months,'more month')+' of using SKEB to unlock, around '+date+'.'}</p>
+        <p className="rw-note">{index<=levelIndex?(index===levelIndex?'You are here. ':'')+'Your total transactions of '+money(spend)+' have passed '+(minimum===0?'the starting level.':rm(minimum)+'.'):'Spend '+money(minimum-spend)+' more in transactions to reach '+name+'.'}</p>
+        <p className="rw-note">{claimMonths===0?'You can claim these rewards right away.':'You can claim these rewards after being a member for '+plural(claimMonths,'month')+'.'}</p>
         <h3>Rewards unlocked</h3>
         <ul className="rw-tier-items">{items.length===0?<li>All rewards from the levels before it.</li>:items.map(item=><li key={item.id}><span className="tile-icon"><Icon name={item.icon} size={16}/></span>{item.title}</li>)}</ul>
         <p className="rw-note">Each level keeps every reward from the levels before it.</p>
@@ -301,4 +322,62 @@ function TierSheet({index,levelIndex,months,memberSince,items,onClose}) {
       </div>
     </div>
   </div>
+}
+
+const blankDelivery = {name:'',phone:'',line1:'',line2:'',postcode:'',city:'',state:''}
+const phoneOk = value => /^\+?60?1\d{8,9}$|^01\d{8,9}$/.test(value.replace(/[\s-]/g,''))
+
+/* Form shown when a member chooses delivery for a physical reward. */
+export function RewardDelivery({id,go,records=[]}) {
+  const item = catalogue.find(entry=>entry.id===id)
+  const [form,setForm] = useState(blankDelivery)
+  const [attempted,setAttempted] = useState(false)
+  const [done,setDone] = useState(null)
+  const data = readDemo(rewardsKey,rewardsStart)
+  const edit = (field,value) => setForm({...form,[field]:value})
+  const valid = form.name.trim()&&phoneOk(form.phone)&&form.line1.trim()&&/^\d{5}$/.test(form.postcode)&&form.city.trim()&&states.includes(form.state)
+  const back = () => { sessionStorage.setItem('rw-tab','Discover'); go('/rewards') }
+
+  if (!item || isVoucher(item)) return <FlowStep title="Delivery" back={back} backLabel="Back to rewards"><p className="rw-note">This reward cannot be delivered.</p></FlowStep>
+  const unlockState = unlockStatus(item.level,memberStatus(data,records))
+  const locked = unlockState.locked
+  const claimedAlready = data.mine.some(entry=>entry.rewardId===item.id&&voucherStatus(entry)!=='Expired')
+  if (!done&&(locked||claimedAlready)) return <FlowStep title="Delivery" back={back} backLabel="Back to rewards"><p className="rw-note" role="alert">{locked?(unlockState.levelLocked?'Spend '+rm(unlockState.spendLeft)+' more in transactions to reach '+item.level+'.':item.level+' rewards can be claimed in '+plural(unlockState.waitMonths,'more month')+'.'):'You have already claimed this reward.'}</p></FlowStep>
+
+  function submit(event) {
+    event.preventDefault()
+    setAttempted(true)
+    if (!valid) return
+    const code = 'SKEB-'+crypto.randomUUID().slice(0,8).toUpperCase()
+    const fresh = readDemo(rewardsKey,rewardsStart)
+    const entry = {id:code,rewardId:item.id,title:item.title,brand:item.brand,code,expires:'',redeemed:today(),delivery:{...form,name:form.name.trim(),line1:form.line1.trim(),line2:form.line2.trim(),city:form.city.trim()}}
+    localStorage.setItem(rewardsKey,JSON.stringify({...fresh,mine:[entry,...fresh.mine],
+      history:[{id:'h'+crypto.randomUUID().slice(0,8),title:'Claimed '+item.title+' for delivery',detail:today(),tag:'Delivery'},...fresh.history]}))
+    if (alertsOn()) addDemoAlert('Updates','Reward delivery confirmed',item.title+' · '+code)
+    setDone(entry)
+  }
+
+  if (done) return <FlowStep title="Delivery confirmed">
+    <div className="module-panel rw-done"><span className="rw-done-icon"><Icon name="check" size={28}/></span><h3>{item.title}</h3><p>We will deliver it in 5 to 7 working days.</p><strong className="rw-code">{done.code}</strong></div>
+    <FlowDetails rows={[['Name',done.delivery.name],['Phone',done.delivery.phone],['Address',[done.delivery.line1,done.delivery.line2].filter(Boolean).join(', ')+', '+done.delivery.postcode+' '+done.delivery.city+', '+done.delivery.state]]}/>
+    <Button onClick={()=>{sessionStorage.setItem('rw-tab','My rewards');go('/rewards')}}>View my rewards</Button>
+  </FlowStep>
+
+  return <FlowStep title="Delivery address" back={back} backLabel="Cancel">
+    <div className="module-panel rw-delivery-item"><span className="tile-icon"><Icon name={item.icon} size={20}/></span><span><strong>{item.title}</strong><small>{item.note}</small></span></div>
+    <p className="rw-note">Free delivery within Malaysia. It arrives in 5 to 7 working days.</p>
+    <form id="rw-delivery" className="module-panel registration-form-card" onSubmit={submit} noValidate>
+      <label>Full name<input autoComplete="name" maxLength={80} value={form.name} onChange={event=>edit('name',event.target.value)}/></label>
+      <label>Mobile number<input type="tel" inputMode="tel" autoComplete="tel" maxLength={16} placeholder="012 345 6789" value={form.phone} onChange={event=>edit('phone',event.target.value)}/></label>
+      <label>Address line 1<input autoComplete="address-line1" maxLength={100} value={form.line1} onChange={event=>edit('line1',event.target.value)}/></label>
+      <label>Address line 2 <small>Optional</small><input autoComplete="address-line2" maxLength={100} value={form.line2} onChange={event=>edit('line2',event.target.value)}/></label>
+      <div className="registration-address-locality">
+        <label>Postcode<input inputMode="numeric" autoComplete="postal-code" maxLength={5} value={form.postcode} onChange={event=>edit('postcode',event.target.value.replace(/\D/g,''))}/></label>
+        <label>City or town<input autoComplete="address-level2" maxLength={60} value={form.city} onChange={event=>edit('city',event.target.value)}/></label>
+      </div>
+      <Dropdown label="State or federal territory" value={form.state} options={states} onChange={value=>edit('state',value)}/>
+      {attempted&&!valid&&<p className="notice passcode-error" role="alert">Enter your name, a Malaysian mobile number, the address, a five-digit postcode, city or town, and state.</p>}
+    </form>
+    <Button type="submit" form="rw-delivery">Confirm delivery</Button>
+  </FlowStep>
 }

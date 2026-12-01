@@ -104,3 +104,11 @@
 .rw-prereq-title { font-size: .95rem; margin: 2px 0 -4px; }
 .rw-draw-head { display: grid; gap: 2px; }
 .rw-draw-head strong { font-size: 1.05rem; }
+.rw-address { display: grid; gap: 2px; justify-items: center; padding: 10px 12px; border-radius: 12px; background: var(--soft); border: 1px solid var(--line); font-size: .85rem; color: var(--muted); }
+.rw-address strong { color: var(--ink); }
+.rw-delivery-item { display: flex; align-items: center; gap: 12px; }
+.rw-delivery-item > span:last-child { display: grid; gap: 2px; }
+.rw-delivery-item small { color: var(--muted); }
+.rw-prize-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+.rw-prize-list li { position: relative; padding-left: 18px; font-size: .85rem; font-weight: 600; }
+.rw-prize-list li::before { content: ""; position: absolute; left: 2px; top: .45em; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }

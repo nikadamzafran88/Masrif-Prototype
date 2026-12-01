@@ -12,10 +12,13 @@ export const cashbackStart = {
   ],
 }
 /* Loyalty rewards: levels come from how long the member has used SKEB. */
-export const loyaltyLevels = [['Bronze',0],['Silver',3],['Gold',6],['Platinum',12],['Diamond',24]]
-export const luckyDraw = {spendTarget:50000,transactionTarget:10}
+/* A level is [name, total transaction amount in sen needed to reach it, months as a member before its rewards can be claimed]. */
+export const loyaltyLevels = [['Bronze',0,0],['Silver',100000,3],['Gold',500000,6],['Platinum',1500000,12],['Diamond',3000000,24]]
+export const luckyDraw = {spendTarget:50000,transactionTarget:10,
+  prizes:['Grand prize: RM 1,000 cash','2 winners: RM 200 shopping voucher each','10 winners: SKEB tote bag set']}
 export const rewardsStart = {
   memberSince: '2026-04-01',
+  baselineSpend: 622500,
   drawNext: 412,
   draws: {},
   mine: [
@@ -53,4 +56,34 @@ export function drawProgress(records, now = new Date()) {
   const month = now.toLocaleDateString('en-GB', {month:'long'})
   const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
   return {spend, transactions, key: now.getFullYear() + '-' + (now.getMonth() + 1), name: month + ' lucky draw', date: lastDay + ' ' + month.slice(0, 3) + ' ' + now.getFullYear(), month}
+}
+
+export function monthsSince(iso, now = new Date()) {
+  const start = new Date(iso)
+  return Math.max(0, (now.getFullYear() - start.getFullYear()) * 12 + now.getMonth() - start.getMonth() - (now.getDate() < start.getDate() ? 1 : 0))
+}
+
+/* Every successful payment or transfer out, any month. Money coming in does not count. */
+export function outgoingTotal(records) {
+  let total = 0
+  for (const item of records) {
+    if (item.amount >= 0 || (item.status && item.status !== 'Successful')) continue
+    total += -item.amount
+  }
+  return total
+}
+
+/* Level comes from the total transaction amount. Months only decide when rewards can be claimed. */
+export function memberStatus(data, records) {
+  const months = monthsSince(data.memberSince)
+  const spend = (data.baselineSpend ?? 0) + outgoingTotal(records)
+  const levelIndex = loyaltyLevels.reduce((found, [, minimum], index) => spend >= minimum ? index : found, 0)
+  return {months, spend, levelIndex}
+}
+
+export function unlockStatus(levelName, status) {
+  const rank = loyaltyLevels.findIndex(([name]) => name === levelName)
+  const levelLocked = rank > status.levelIndex
+  const waitMonths = Math.max(0, loyaltyLevels[rank][2] - status.months)
+  return {rank, levelLocked, waitMonths, spendLeft: levelLocked ? loyaltyLevels[rank][1] - status.spend : 0, locked: levelLocked || waitMonths > 0}
 }

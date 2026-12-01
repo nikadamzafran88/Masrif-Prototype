@@ -1500,7 +1500,7 @@ label.access-option { min-height: 52px; justify-content: flex-start; }
 .home-toolbar {
   position: sticky;
   top: 48px;
-  z-index: 2;
+  z-index: 6;
   min-height: 60px;
   margin-top: calc(48px + env(safe-area-inset-top));
   padding: 6px 22px;
