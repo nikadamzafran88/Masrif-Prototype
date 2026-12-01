@@ -378,8 +378,7 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
        onIncorrect={()=>failSignIn('password')} onSuccess={()=>trustedDevice?complete(true):startPasswordCheck('device')}/>
      return <CodeScreen key={path} heading="Welcome back" description="Enter your app PIN" logo={logo} action="Sign in" expected={pin} onIncorrect={failSignIn} onSuccess={()=>complete()}
      attemptsLeft={3-failedAttempts} notice={recoveryNotice?'PIN reset. Sign in with your new demo PIN.':''}
-     onBack={onSignInBack} onHelp={next('/profile/help')} onRecovery={next('/login/recovery')} onBiometric={()=>complete()}
-     footer={<Scenarios><button type="button" className="text-button" onClick={next('/login/locked')}>Account locked</button></Scenarios>}/>
+     onBack={onSignInBack} onHelp={next('/profile/help')} onRecovery={next('/login/recovery')} onBiometric={()=>complete()}/>
    case '/login/locked': return <AccessStep heading="Account locked" footer={<Button onClick={next('/login/recovery')}>Unlock with identity check</Button>}>
      <StatusPanel icon="account" text="Verify your identity and reset your demo PIN to unlock access."/>
      <Button kind="secondary" onClick={next('/profile/help/contact')}>Contact support</Button>
