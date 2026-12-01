@@ -253,7 +253,7 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
        event.preventDefault()
        if(!values.name.trim()||(!mykad&&!values.maskedMykad)||mykad&&mykad.length!==12) {
          const input=event.currentTarget.elements.namedItem(!values.name.trim()?'full-name':'mykad')
-         input.setCustomValidity(!values.name.trim()?'Enter the name shown on the demo MyKad.':'Enter a 12-digit demo MyKad number.')
+         input.setCustomValidity(!values.name.trim()?'Enter the name shown on your MyKad.':'Enter a 12-digit MyKad number.')
          input.reportValidity()
          return
        }
@@ -285,19 +285,18 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
        </div>
        <label>Email address<input type="email" required inputMode="email" autoComplete="off" maxLength={120} value={values.email} onChange={event=>edit('email',event.target.value)}/></label>
      </section>
-     <small>Use demo details.</small>
      </form>
    </AccessStep>
    case '/register/mykad': return <CaptureStep heading="Scan your MyKad" text="Get your original MyKad ready."
      tips={['Fit all four corners inside the guide.','Use even lighting and keep the details clear.']}
-     action="Take demo photo" onClick={next('/register/selfie')}/>
+     action="Take photo" onClick={next('/register/selfie')}/>
    case '/register/selfie': return <CaptureStep selfie heading="Take a selfie" text="Centre your face inside the guide."
      tips={['Face the light and hold your phone steady.','Keep your face visible and follow the prompts.']}
-     prompts={['Blink','Turn your head','Smile']} action="Start demo check" onClick={()=>{setVerified(false);go('/register/verification')}}/>
+     prompts={['Blink','Turn your head','Smile']} action="Start check" onClick={()=>{setVerified(false);go('/register/verification')}}/>
    case '/register/verification': return <AccessStep className="verification-result" footer={<Button disabled={!verified} onClick={next('/register/identity-review')}>Continue</Button>}>
      <section className="module-panel identity-result" data-verified={verified} role="status">
        <div className="verification-symbol"><Icon name={verified?'shield':'scan'} size={34}/></div>
-       <h2>{verified?'Demo identity verified':'Checking your demo identity'}</h2>
+       <h2>{verified?'Identity verified':'Checking your identity'}</h2>
        <p>{verified?'Review the sample identity details before continuing.':'Checking the sample MyKad and selfie.'}</p>
      </section>
      <ul className="identity-check-results" aria-label="Verification checks">
@@ -306,13 +305,12 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
          <small>{verified?'Complete':'Checking'}</small>
        </li>)}
      </ul>
-     <small>Demo verification uses sample data.</small>
      <Button kind="secondary" onClick={next('/profile/help')}>Contact support</Button>
    </AccessStep>
    case '/register/identity-review': return <AccessStep heading="Review your identity" footer={<Button onClick={next('/register/address')}>Confirm details</Button>}>
-     <p>Check the sample details from the demo MyKad scan.</p>
+     <p>Check the details from your MyKad scan.</p>
      <dl className="details"><dt>Full name</dt><dd>{values.name}</dd><dt>MyKad</dt><dd>{values.maskedMykad||'••••••-••-0123'}</dd><dt>Date of birth</dt><dd>15 May 1998</dd><dt>Nationality</dt><dd>Malaysian</dd></dl>
-     <Button kind="secondary" onClick={next('/register/mykad')}>Retake demo scan</Button>
+     <Button kind="secondary" onClick={next('/register/mykad')}>Retake scan</Button>
    </AccessStep>
    case '/register/address': return <RegistrationAddress address={values.address||blankAddress} onChange={address=>edit('address',address)} onContinue={next('/register/consent')}/>
    case '/register/attention': return <AccessStep heading="Check your verification" footer={<Button onClick={next('/register/mykad')}>Retake document</Button>}>
@@ -324,10 +322,10 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
      <Button kind="secondary" onClick={next('/register/details')}>Back to profile details</Button>
    </AccessStep>
    case '/register/consent': return <AccessStep heading="Review terms and consent" footer={<Button disabled={!accepted||!dataConsent} onClick={next('/register/credentials')}>Agree and continue</Button>}>
-     <details className="module-panel"><summary>Demo terms and privacy notice</summary><p>SKEB’s prototype uses demo information to demonstrate account setup and verification. No bank application or identity check is submitted.</p></details>
+     <details className="module-panel"><summary>Terms and privacy notice</summary><p>SKEB’s prototype uses sample information to demonstrate account setup and verification. No bank application or identity check is submitted.</p></details>
      <PrivacyNoticeButton>Read the full Privacy Notice</PrivacyNoticeButton>
-     <label className="check"><input type="checkbox" checked={accepted} onChange={event=>setAccepted(event.target.checked)}/> I accept the demo Terms of Use (required)</label>
-     <label className="check"><input type="checkbox" checked={dataConsent} onChange={event=>setDataConsent(event.target.checked)}/> I consent to processing the demo details (required)</label>
+     <label className="check"><input type="checkbox" checked={accepted} onChange={event=>setAccepted(event.target.checked)}/> I accept the Terms of Use (required)</label>
+     <label className="check"><input type="checkbox" checked={dataConsent} onChange={event=>setDataConsent(event.target.checked)}/> I consent to processing my details (required)</label>
      <label className="check"><input type="checkbox" checked={marketing} onChange={event=>setMarketing(event.target.checked)}/> Send me offers (optional)</label>
    </AccessStep>
    case '/register/credentials': return <PasswordStep mode="create" username={newCredentials?.username} onSuccess={record=>{setNewCredentials(record);go('/register/pin')}}/>
@@ -337,33 +335,33 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
      <Button kind="secondary" onClick={()=>{setNewBiometric(false);go('/register/funding')}}>Skip for now</Button>
    </AccessStep>
    case '/register/funding': return <AccessStep heading="Activate your Atlas account" footer={<Button onClick={()=>setShowDeposit(true)}>Review initial deposit</Button>}>
-     <StatusPanel icon="account" text="Your demo account is open. Preview the initial deposit to activate it."/>
+     <StatusPanel icon="account" text="Your account is open. Preview the initial deposit to activate it."/>
      <dl className="details"><dt>Atlas account</dt><dd>•••• 4812</dd><dt>Initial deposit</dt><dd>RM 0.01</dd></dl>
-     <p className="notice">No money will move and the demo balance stays the same.</p>
+     <p className="notice">No money will move and your balance stays the same.</p>
    </AccessStep>
    case '/register/complete': return <AccessStep heading="Registration successful" footer={<Button onClick={next('/login')}>Continue to sign in</Button>}>
-     <StatusPanel icon="user" text="Your demo SKEB account is ready."/>
+     <StatusPanel icon="user" text="Your SKEB account is ready."/>
      <dl className="details"><dt>SKEB ID</dt><dd>SKB-000125</dd><dt>Device</dt><dd>This device</dd><dt>Linked account</dt><dd>Atlas •••• 4812</dd></dl>
      <Button kind="secondary" onClick={next('/register/tour')}>Take a quick tour</Button>
    </AccessStep>
    case '/register/tour': return <AccessStep heading="Explore SKEB" footer={<Button onClick={next('/login')}>Continue to sign in</Button>}>
      <div className="module-panel"><h3>Account</h3><p>See your balance, spending, statements, and planning tools.</p></div>
-     <div className="module-panel"><h3>Pay &amp; Receive</h3><p>Try a demo transfer, scan a QR code, or view receiving details.</p></div>
+     <div className="module-panel"><h3>Pay &amp; Receive</h3><p>Try a transfer, scan a QR code, or view receiving details.</p></div>
      <div className="module-panel"><h3>Features</h3><p>Explore Zakat and Muslim Companion.</p></div>
    </AccessStep>
-   case '/register/pending': return <AccessStep heading="Activation pending" footer={<Button onClick={next('/register/identity-review')}>Resume account setup</Button>}><StatusPanel icon="account" text="Finish reviewing your details and setting up your PIN before activating the demo account."/></AccessStep>
-   case '/link-atlas': return <AccessStep heading="Link your ATLAS account" footer={<Button disabled={link.account.length!==12||link.mykad.length!==12} onClick={next('/link-atlas/pending')}>Link demo account</Button>}>
-     <div className="module-panel">{logo}<p>Use demo details to preview account ownership verification.</p></div>
+   case '/register/pending': return <AccessStep heading="Activation pending" footer={<Button onClick={next('/register/identity-review')}>Resume account setup</Button>}><StatusPanel icon="account" text="Finish reviewing your details and setting up your PIN before activating your account."/></AccessStep>
+   case '/link-atlas': return <AccessStep heading="Link your ATLAS account" footer={<Button disabled={link.account.length!==12||link.mykad.length!==12} onClick={next('/link-atlas/pending')}>Link account</Button>}>
+     <div className="module-panel">{logo}<p>Preview account ownership verification.</p></div>
      <label>ATLAS account number<input inputMode="numeric" autoComplete="off" value={link.account} onChange={event=>setLink({...link,account:event.target.value.replace(/\D/g,'').slice(0,12)})}/></label>
      <label>MyKad number<input inputMode="numeric" autoComplete="off" value={link.mykad} onChange={event=>setLink({...link,mykad:event.target.value.replace(/\D/g,'').slice(0,12)})}/></label>
      <button className="text-button" onClick={()=>setLink({account:'000000004812',mykad:'000000000000'})}>Use sample details</button>
    </AccessStep>
    case '/link-atlas/pending': return <AccessStep heading="Account linking pending" footer={<Button onClick={next('/link-atlas/confirmed')}>Resume linking</Button>}>
-     <StatusPanel icon="account" text="We’re checking the demo account connection."/>
+     <StatusPanel icon="account" text="We’re checking the account connection."/>
      <div className="module-panel"><h3>What happens next</h3><p>Resume linking to check the result. You can continue with the same account details.</p></div>
    </AccessStep>
-   case '/link-atlas/confirmed': return <AccessStep heading="Atlas account linked" footer={<Button onClick={next('/login')}>Continue to sign in</Button>}><StatusPanel icon="account" text="Your demo Atlas account has been linked."/></AccessStep>
-   case '/link-atlas/already-linked': return <AccessStep heading="Account already linked" footer={<Button onClick={next('/login')}>Go to sign in</Button>}><StatusPanel icon="account" text="This demo ATLAS account is already connected to SKEB."/></AccessStep>
+   case '/link-atlas/confirmed': return <AccessStep heading="Atlas account linked" footer={<Button onClick={next('/login')}>Continue to sign in</Button>}><StatusPanel icon="account" text="Your Atlas account has been linked."/></AccessStep>
+   case '/link-atlas/already-linked': return <AccessStep heading="Account already linked" footer={<Button onClick={next('/login')}>Go to sign in</Button>}><StatusPanel icon="account" text="This ATLAS account is already connected to SKEB."/></AccessStep>
    case '/login': if (locked) return <AccessStep heading="Account locked" footer={<Button onClick={next('/login/recovery')}>Start PIN recovery</Button>}>
        <StatusPanel icon="account" text="Verify your identity to recover access to your demo account."/>
        <button className="text-button" onClick={()=>startPasswordCheck('reset')}>Forgot password?</button>
@@ -436,7 +434,7 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
    </dialog>
    {exitRequested&&checkpoints.has(path)&&<ConfirmDialog title="Leave registration?" action="Save and exit" onConfirm={saveAndExit} onCancel={onCancelExit}><p>Your place is saved in this browser tab so you can resume later.</p></ConfirmDialog>}
    {showRestart&&<ConfirmDialog title={copy('Start over?','Mula semula?')} action={copy('Discard draft','Padam draf')} cancelLabel={copy('Cancel','Batal')} onConfirm={restart} onCancel={()=>setShowRestart(false)}><p>{copy('This clears your saved registration progress in this tab.','Kemajuan pendaftaran yang disimpan dalam tab ini akan dipadamkan.')}</p></ConfirmDialog>}
-   {showDeposit&&<ConfirmDialog title="Confirm demo deposit" action="Simulate deposit" onConfirm={finishRegistration} onCancel={()=>setShowDeposit(false)}><dl className="details"><dt>Amount</dt><dd>RM 0.01</dd><dt>Atlas account</dt><dd>•••• 4812</dd></dl><p>Your demo balance stays the same.</p></ConfirmDialog>}
+   {showDeposit&&<ConfirmDialog title="Confirm deposit" action="Simulate deposit" onConfirm={finishRegistration} onCancel={()=>setShowDeposit(false)}><dl className="details"><dt>Amount</dt><dd>RM 0.01</dd><dt>Atlas account</dt><dd>•••• 4812</dd></dl><p>Your balance stays the same.</p></ConfirmDialog>}
  </>
 }
 
@@ -573,7 +571,7 @@ function CaptureStep({selfie=false,heading,text,action,onClick,tips,prompts}) {
      <ul>{tips.map(tip=><li key={tip}><Icon name="check" size={16}/>{tip}</li>)}</ul>
    </section>
    <div className="identity-privacy">
-     <small>Your camera stays off in this demo.</small>
+     <small>Your camera stays off.</small>
      <PrivacyNoticeButton/>
    </div>
  </AccessStep>
@@ -604,7 +602,7 @@ function PasswordStep({mode,username:initialUsername='',stored,locked,logo,onBac
    setError('')
    if(!signin) {
      if(!/^[a-z0-9._-]{4,40}$/i.test(username.trim())) {setError('Use 4–40 letters, numbers, dots, hyphens or underscores for your username.');return}
-     if(password.length<15) {setError('Use at least 15 characters for your demo password.');return}
+     if(password.length<15) {setError('Use at least 15 characters for your password.');return}
      if(password!==confirmation) {setError('The passwords don’t match.');return}
    }
    pending.current=true
@@ -620,7 +618,7 @@ function PasswordStep({mode,username:initialUsername='',stored,locked,logo,onBac
        if(form.isConnected) onSuccess(record)
      }
    } catch {
-     if(form.isConnected) setError('Couldn’t verify the demo credentials. Try again in a secure browser window.')
+     if(form.isConnected) setError('Couldn’t verify the credentials. Try again in a secure browser window.')
    } finally {
      pending.current=false
      if(form.isConnected) setBusy(false)
@@ -632,7 +630,7 @@ function PasswordStep({mode,username:initialUsername='',stored,locked,logo,onBac
      <div className="password-signin-hero">
        <h1>Sign in to your <span>SKEB account</span></h1><p>Enter your demo username and password.</p>
      </div>
-   </>:<p>Use demo credentials.</p>}
+   </>:null}
    <form id="masrif-password-form" className="module-panel registration-form-card" onSubmit={submit}>
      <label>Username<input autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={40} required readOnly={resetting}
        value={username} onChange={event=>{setUsername(event.target.value);setError('')}}/></label>
@@ -690,7 +688,7 @@ function RegistrationMobile({value,onChange,onContinue}) {
  const invalid = touched&&!normalized
  const display = value.startsWith('+60')&&normalized ? formatMobileDigits(normalized) : value
  return <AccessStep heading="Enter your mobile number" footer={<Button type="submit" form="registration-mobile">Continue</Button>}>
-   <p>Use a Malaysian mobile number to try verification with a demo code.</p>
+   <p>Enter your Malaysian mobile number to start verification.</p>
    <form id="registration-mobile" className="stack" onSubmit={event=>{
      event.preventDefault()
      setTouched(true)
@@ -741,7 +739,7 @@ function OtpScreen({mobile,onSuccess,onChangeNumber,onHelp}) {
    setNow(time)
    setDigits('')
    setError('')
-   setStatus('A fresh demo code is ready. No SMS was sent.')
+   setStatus('A fresh code is ready. No SMS was sent.')
  }
  return <form className="access-step otp-screen" onSubmit={event=>{
    event.preventDefault()
@@ -763,15 +761,15 @@ function OtpScreen({mobile,onSuccess,onChangeNumber,onHelp}) {
        <p>Verifying <strong>{normalized?'+60 '+formatMobileDigits(normalized):mobile}</strong></p>
        {onChangeNumber&&<button type="button" className="text-button" onClick={onChangeNumber}>Change number</button>}
      </div>
-     <p>This demo doesn’t send an SMS. Select <strong>Use demo code</strong> to try verification.</p>
-     <label className="otp-entry" aria-label="Six-digit demo code">
-       <input ref={input} aria-label="Six-digit demo code" type="text" inputMode="numeric" autoComplete="one-time-code" value={digits}
+     <p>No SMS is sent. Select <strong>Use code</strong> to continue.</p>
+     <label className="otp-entry" aria-label="Six-digit code">
+       <input ref={input} aria-label="Six-digit code" type="text" inputMode="numeric" autoComplete="one-time-code" value={digits}
          aria-invalid={Boolean(error)||expired} aria-describedby={error||expired?'otp-error':undefined}
          onChange={event=>{setDigits(event.target.value.replace(/\D/g,'').slice(0,6));setError('');setStatus('')}}/>
        <span className="otp-boxes" aria-hidden="true">{Array.from({length:6},(_,index)=><span key={index} data-current={digits.length===index}>{digits[index]||''}</span>)}</span>
      </label>
-     <div className="row"><button className="text-button" type="button" disabled={expired} onClick={()=>{setDigits(demoCode);setError('');setStatus('')}}>Use demo code</button><button type="button" className="text-button" disabled={remaining>0} onClick={resend}>{remaining>0?'Resend in '+remaining+'s':'Resend demo code'}</button></div>
-     {(expired||error)&&<p id="otp-error" role="alert" className="notice passcode-error">{expired?'This demo code has expired. Resend the code to continue.':error}</p>}
+     <div className="row"><button className="text-button" type="button" disabled={expired} onClick={()=>{setDigits(demoCode);setError('');setStatus('')}}>Use code</button><button type="button" className="text-button" disabled={remaining>0} onClick={resend}>{remaining>0?'Resend in '+remaining+'s':'Resend demo code'}</button></div>
+     {(expired||error)&&<p id="otp-error" role="alert" className="notice passcode-error">{expired?'This code has expired. Resend the code to continue.':error}</p>}
      {!expired&&status&&<p role="status" className="notice">{status}</p>}
      <button type="button" className="text-button registration-phone-sample" onClick={onHelp}>Need help with verification?</button>
    </div>
@@ -830,9 +828,9 @@ function CodeScreen({heading,description,action,onSuccess,onIncorrect,expected=d
      {footer}
    </div>
    <div className="access-actions passcode-keyboard">
-     <div className="keypad access-keypad" role="group" aria-label="Demo keypad">
+     <div className="keypad access-keypad" role="group" aria-label="Keypad">
        {'123456789'.split('').map(digit=><button type="button" key={digit} onClick={()=>press(digit)}>{digit}</button>)}
-       {onBiometric?<button type="button" aria-label="Use Face ID (demo)" onClick={()=>{
+       {onBiometric?<button type="button" aria-label="Use Face ID" onClick={()=>{
          if(localStorage.getItem(biometricKey)==='true') setBiometricPrompt(true)
          else setBiometricNotice(true)
        }}><Icon name="face" size={23}/></button>:<span aria-hidden="true"/>}
@@ -847,9 +845,7 @@ function CodeScreen({heading,description,action,onSuccess,onIncorrect,expected=d
    if(localStorage.getItem(biometricKey)==='true') onBiometric()
    else setBiometricNotice(true)
  }}>
-   <p>Preview biometric sign-in for this demo account.</p>
+   <p>Preview biometric sign-in for your account.</p>
  </ConfirmDialog>}
  </>
 }
-
-// Demo-only shortcuts to alternate outcomes, kept out of the main path.
