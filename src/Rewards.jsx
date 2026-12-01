@@ -177,11 +177,11 @@ export function Rewards({go,records=[]}) {
       <Button onClick={()=>{setTab('Discover');document.getElementById('rw-catalogue')?.scrollIntoView({behavior:'smooth'})}}>Claim a reward</Button>
     </section>
     <section className="rw-section" aria-label="Loyalty levels"><h2>Your milestones</h2>
-      <div className="rw-tiers" role="group" aria-label="Preview a level">{loyaltyLevels.map(([name,minimum],index)=>{
+      <div className="rw-tiers" role="group" aria-label="Preview a level">{loyaltyLevels.map(([name,minimum,claimMonths],index)=>{
         const [from,to] = tierColours[name]
         const state = index<levelIndex?'Reached':index===levelIndex?'Current':'Locked'
         return <button key={name} className="rw-tier" data-state={state} aria-haspopup="dialog" style={{background:`linear-gradient(145deg,${from},${to})`}} onClick={()=>setPreviewTier(index)}>
-          <small>{minimum===0?'Start':rm(minimum)}</small><strong>{name}</strong><span>{state}</span>
+          <small>{minimum===0?'Start':rm(minimum)+'+'}</small><strong>{name}</strong><small>{claimMonths===0?'No waiting':plural(claimMonths,'month')+' member'}</small><span>{state}</span>
         </button>})}</div>
     </section>
     <label className="rw-search"><Icon name="search" size={18}/><input type="search" value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search rewards" aria-label="Search rewards"/></label>
@@ -308,13 +308,13 @@ function TierSheet({index,levelIndex,spend,items,onClose}) {
     <div className="rw-sheet rw-tier-sheet" role="dialog" aria-modal="true" aria-label={name+' level'} onClick={event=>event.stopPropagation()}>
       <button className="rw-sheet-close" onClick={onClose} aria-label="Close">×</button>
       <div className="rw-banner" style={{background:`linear-gradient(135deg,${from},${to})`}}>
-        <small>{minimum===0?'Starting level':rm(minimum)+' in total transactions'}</small>
+        <small>{minimum===0?'Starting level':rm(minimum)+'+ in total transactions'}</small>
         <strong>{name}</strong>
         <span className="rw-tier-state">{state}</span>
       </div>
       <div className="rw-sheet-body">
         <p className="rw-note">{index<=levelIndex?(index===levelIndex?'You are here. ':'')+'Your total transactions of '+money(spend)+' have passed '+(minimum===0?'the starting level.':rm(minimum)+'.'):'Spend '+money(minimum-spend)+' more in transactions to reach '+name+'.'}</p>
-        <p className="rw-note">{claimMonths===0?'You can claim these rewards right away.':'You can claim these rewards after being a member for '+plural(claimMonths,'month')+'.'}</p>
+        <div className="rw-row rw-tier-duration"><span>Membership needed to claim</span><strong>{claimMonths===0?'None':plural(claimMonths,'month')}</strong></div>
         <h3>Rewards unlocked</h3>
         <ul className="rw-tier-items">{items.length===0?<li>All rewards from the levels before it.</li>:items.map(item=><li key={item.id}><span className="tile-icon"><Icon name={item.icon} size={16}/></span>{item.title}</li>)}</ul>
         <p className="rw-note">Each level keeps every reward from the levels before it.</p>

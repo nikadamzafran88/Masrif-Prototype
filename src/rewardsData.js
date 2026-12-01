@@ -14,7 +14,7 @@ export const cashbackStart = {
 }
 /* Loyalty rewards: levels come from how long the member has used SKEB. */
 /* A level is [name, total transaction amount in sen needed to reach it, months as a member before its rewards can be claimed]. */
-export const loyaltyLevels = [['Bronze',0,0],['Silver',100000,3],['Gold',500000,6],['Platinum',1500000,12],['Diamond',3000000,24]]
+export const loyaltyLevels = [['Bronze',0,0],['Silver',200000,3],['Gold',1000000,6],['Platinum',5000000,12],['Diamond',10000000,24]]
 export const luckyDraw = {spendTarget:50000,transactionTarget:10,
   prizes:['Grand prize: RM 1,000 cash','2 winners: RM 200 shopping voucher each','10 winners: SKEB tote bag set']}
 export const rewardsStart = {
@@ -30,7 +30,6 @@ export const rewardsStart = {
     {id:'h1',title:'Joined SKEB',detail:'1 Apr 2026',tag:'Member'},
     {id:'h2',title:'Reached Silver level',detail:'1 Jul 2026',tag:'Level up'},
     {id:'h3',title:'Claimed Compact umbrella',detail:'5 Sep 2026',tag:'Claimed'},
-    {id:'h4',title:'Reached Gold level',detail:'1 Oct 2026',tag:'Level up'},
     {id:'h5',title:'Claimed Tote bag',detail:'12 Nov 2026',tag:'Claimed'},
   ],
 }

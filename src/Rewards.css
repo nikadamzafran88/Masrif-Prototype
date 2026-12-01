@@ -84,7 +84,7 @@
 .rw-entered { margin: 0; padding: 8px 10px; border-radius: 10px; background: var(--green-bg); color: var(--green); font-size: .85rem; font-weight: 700; }
 .rw-tiers { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 2px; scroll-snap-type: x proximity; scrollbar-width: none; }
 .rw-tiers::-webkit-scrollbar { display: none; }
-.rw-tier { flex: 0 0 104px; scroll-snap-align: start; display: grid; gap: 2px; justify-items: start; align-content: end; min-height: 96px; padding: 12px; border: 2px solid transparent; border-radius: 16px; color: #fff; text-align: left; }
+.rw-tier { flex: 0 0 112px; scroll-snap-align: start; display: grid; gap: 2px; justify-items: start; align-content: end; min-height: 96px; padding: 12px; border: 2px solid transparent; border-radius: 16px; color: #fff; text-align: left; }
 .rw-tier small { color: #ffffffd9; font-size: .72rem; }
 .rw-tier strong { font-size: 1rem; }
 .rw-tier span { margin-top: 4px; padding: 2px 8px; border-radius: 99px; background: #00000030; font-size: .68rem; font-weight: 700; }
@@ -116,3 +116,4 @@
 .saving-actions { display: grid; gap: 8px; margin-top: 4px; }
 .saving-actions .button.secondary { background: transparent; color: #fff; border-color: #ffffff80; }
 .rw-item > b { white-space: nowrap; flex: none; }
+.rw-tier-duration { padding: 10px 12px; border-radius: 12px; background: var(--soft); border: 1px solid var(--line); }
