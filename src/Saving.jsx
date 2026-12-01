@@ -9,25 +9,20 @@ import './Rewards.css'
 
 const alertsOn = () => localStorage.getItem('masrif-demo-programmes')!=='false'
 
-const modes = {
-  transfer: {title:'Transfer to current account', to:'Current account •••• 4812', label:'Transfer to current account', detail:'Current account •••• 4812', note:'The money is added to your current account balance straight away.'},
-  withdraw: {title:'Withdraw', to:'Linked bank account •••• 3345', label:'Withdrawal to bank account', detail:'Linked bank account •••• 3345', note:'Withdrawals to your linked bank account arrive within one working day.'},
-}
+const withdraw = {title:'Withdraw', to:'Linked bank account •••• 3345', label:'Withdrawal to bank account', detail:'Linked bank account •••• 3345', note:'Withdrawals to your linked bank account arrive within one working day.'}
 
 /* Saving account: balance, move money out, and recent activity. */
-export function Saving({go,onTransfer}) {
+export function Saving({go}) {
   const [page,setPage] = useState('home')
-  const [mode,setMode] = useState('transfer')
   const [text,setText] = useState('')
   const [error,setError] = useState('')
   const [hidden,setHidden] = useState(false)
   const [data,setData] = useState(()=>readDemo(savingKey,savingStart))
   const save = next => { localStorage.setItem(savingKey,JSON.stringify(next)); setData(next) }
   const amount = parseAmount(text.trim())
-  const current = modes[mode]
+  const current = withdraw
 
-  function start(next) {
-    setMode(next)
+  function start() {
     setText('')
     setError('')
     setPage('form')
@@ -43,9 +38,8 @@ export function Saving({go,onTransfer}) {
 
   function confirm() {
     const entry = {id:'s'+crypto.randomUUID().slice(0,8),title:current.label,detail:today()+' · '+current.detail,amount:-amount}
-    if (mode==='transfer') onTransfer?.(amount,'Transfer from saving')
     save({...data,balance:data.balance-amount,activity:[entry,...data.activity]})
-    if (alertsOn()) addDemoAlert('Updates',mode==='transfer'?'Saving transferred':'Saving withdrawn',money(amount)+' · '+current.detail)
+    if (alertsOn()) addDemoAlert('Updates','Saving withdrawn',money(amount)+' · '+current.detail)
     setPage('done')
   }
 
@@ -63,11 +57,11 @@ export function Saving({go,onTransfer}) {
   if (page==='confirm') return <FlowStep title="Check the details" back={()=>setPage('form')} backLabel="Back">
     <FlowDetails rows={[['Amount',money(amount)],['From','Saving account'],['To',current.to],['Fee','No fee'],['Saving balance after',money(data.balance-amount)]]}/>
     <p className="rw-note">{current.note}</p>
-    <Button onClick={confirm}>{mode==='transfer'?'Confirm transfer':'Confirm withdrawal'}</Button>
+    <Button onClick={confirm}>Confirm withdrawal</Button>
   </FlowStep>
 
-  if (page==='done') return <FlowStep title={mode==='transfer'?'Transfer complete':'Withdrawal complete'}>
-    <div className="module-panel rw-done"><span className="rw-done-icon"><Icon name="check" size={28}/></span><h3>{mode==='transfer'?'Moved to your current account':'Withdrawal requested'}</h3><p>{money(amount)} to {current.to}. Your saving balance is now {money(data.balance)}.</p></div>
+  if (page==='done') return <FlowStep title="Withdrawal complete">
+    <div className="module-panel rw-done"><span className="rw-done-icon"><Icon name="check" size={28}/></span><h3>Withdrawal requested</h3><p>{money(amount)} to {current.to}. Your saving balance is now {money(data.balance)}.</p></div>
     <Button onClick={()=>setPage('home')}>Done</Button>
   </FlowStep>
 
@@ -79,8 +73,7 @@ export function Saving({go,onTransfer}) {
       </strong>
       <span className="rw-hero-sub">Account •••• 7788</span>
       <div className="saving-actions">
-        <Button onClick={()=>start('transfer')} disabled={data.balance<=0}>Transfer to current account</Button>
-        <Button kind="secondary" onClick={()=>start('withdraw')} disabled={data.balance<=0}>Withdraw</Button>
+        <Button onClick={start} disabled={data.balance<=0}>Withdraw</Button>
       </div>
     </section>
     <section className="rw-section"><h2>Recent activity</h2>

@@ -26,7 +26,7 @@ export function Extras({path,go,balance,newTransfer,onPayment,dark=false,onCompa
  </div>
  if(path.startsWith(companion+'/')) return <CompanionTool tool={path.split('/').at(-1)}/>
  if(path==='/cashback') return <Cashback go={go} onTransfer={onCredit}/>
- if(path==='/saving') return <Saving go={go} onTransfer={onCredit}/>
+ if(path==='/saving') return <Saving go={go}/>
  if(path.startsWith('/rewards/delivery/')) return <RewardDelivery key={path} id={path.split('/').pop()} go={go} records={records}/>
  if(path==='/rewards'||path==='/rewards/cashback-rewards') return <Rewards go={go} records={records}/>
  if(Object.hasOwn(comingSoon,path)) return <ComingSoon path={path} go={go}/>
