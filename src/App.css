@@ -2220,7 +2220,9 @@ label.access-option { min-height: 52px; justify-content: flex-start; }
 .app[data-screen="profile"] .status-spacer { visibility: visible; background: var(--profile-band); color: transparent; }
 .app[data-screen="profile"] > .screen-status.status-fixed { color: #fff; }
 .app[data-screen="profile"][data-scrolled] > .screen-status.status-fixed { background: #0a2e81; }
-.app[data-screen="profile"] .page-header.hub { background: var(--profile-band); color: #fff; padding-bottom: 6px; }
+.app[data-screen="profile"] .page-header { background: var(--profile-band); color: #fff; padding-bottom: 6px; }
+.app[data-screen="profile"] .page-header :is(h1,h2) { color: #fff; }
+.app[data-screen="profile"] .page-header .icon-button { background: #ffffff24; color: #fff; border-color: transparent; }
 .app[data-screen="profile"] main { padding-top: 0; }
 .app[data-screen="profile"] .profile-menu .profile-card {
   margin: 0 -21px 0;
