@@ -228,13 +228,14 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
          } else go(draft.path==='/register/consent'&&!validAddress(values.address)?'/register/address':draft.path)
        }}>{resume?copy('Resume registration','Sambung pendaftaran'):copy('Register for SKEB account','Daftar akaun SKEB')}</Button>
      </>}>
-       <h2>{copy('How would you like to start?','Bagaimanakah anda ingin bermula?')}</h2>
-       <p className="start-lead">{copy('Create your SKEB account in a few steps. Here is what you can do:','Cipta akaun SKEB anda dalam beberapa langkah. Inilah yang boleh anda lakukan:')}</p>
+       <h2>{copy('Before you register','Sebelum anda mendaftar')}</h2>
+       <p className="start-lead">{copy('Have these ready. Registration takes about 5 minutes.','Sediakan perkara ini. Pendaftaran mengambil masa kira-kira 5 minit.')}</p>
        <ul className="start-benefits">
-         {[['heart',copy('Pay zakat','Bayar zakat'),copy('Give with a few taps and keep your receipts.','Beri dengan beberapa ketikan dan simpan resit anda.')],
-           ['gift',copy('Earn cashback and rewards','Dapatkan tunai balik dan ganjaran'),copy('Collect points and redeem vouchers.','Kumpul mata dan tebus baucar.')],
-           ['scan',copy('Pay and receive','Bayar dan terima'),copy('Scan a QR code or transfer to a friend.','Imbas kod QR atau pindah kepada rakan.')],
-           ['compass',copy('Muslim Companion','Muslim Companion'),copy('Prayer times, Quran and Qibla in one place.','Waktu solat, Al-Quran dan Kiblat di satu tempat.')]]
+         {[['phone',copy('Malaysian mobile number','Nombor telefon bimbit Malaysia'),copy('We send a code by SMS to verify it.','Kami hantar kod melalui SMS untuk mengesahkannya.')],
+           ['card',copy('Your original MyKad','MyKad asal anda'),copy('You will scan the front and back.','Anda akan mengimbas bahagian depan dan belakang.')],
+           ['user',copy('A phone camera','Kamera telefon'),copy('Needed for the MyKad scan and a quick selfie check.','Diperlukan untuk imbasan MyKad dan semakan swafoto.')],
+           ['pin',copy('Your residential address','Alamat kediaman anda'),copy('Use the address you gave your bank.','Gunakan alamat yang anda beri kepada bank.')],
+           ['check',copy('Age 18 or above','Berumur 18 tahun ke atas'),copy('Younger customers need a guardian to register.','Pelanggan yang lebih muda memerlukan penjaga untuk mendaftar.')]]
           .map(([icon,title,text])=><li key={title}><span className="tile-icon"><Icon name={icon} size={20}/></span><span><strong>{title}</strong><small>{text}</small></span></li>)}
        </ul>
        {resume&&<section className="module-panel registration-draft">
