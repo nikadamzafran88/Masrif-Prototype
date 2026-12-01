@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button, Icon } from './ui'
 import { FlowDetails, FlowStep } from './FeatureFlow'
 import { readDemo } from './demoStorage'
@@ -114,14 +114,15 @@ const rewardsStart = {
 }
 
 export function Rewards({go}) {
-  const [page,setPage] = useState('home')
   const [tab,setTab] = useState('Discover')
   const [category,setCategory] = useState('All')
   const [search,setSearch] = useState('')
-  const [activeId,setActiveId] = useState('')
+  const [sheet,setSheet] = useState(null)
   const [data,setData] = useState(()=>readDemo(rewardsKey,rewardsStart))
   const save = next => { localStorage.setItem(rewardsKey,JSON.stringify(next)); setData(next) }
-  const active = catalogue.find(item=>item.id===activeId)
+  const active = sheet?.kind==='reward'?catalogue.find(item=>item.id===sheet.id):null
+  const voucher = sheet?.kind==='voucher'?data.mine.find(item=>item.id===sheet.id):null
+  const voucherReward = voucher?catalogue.find(item=>item.id===voucher.rewardId):null
   const query = search.trim().toLowerCase()
   const shown = catalogue.filter(item=>(category==='All'||item.category===category)&&(!query||(item.title+' '+item.brand).toLowerCase().includes(query)))
   const hot = catalogue.filter(item=>item.hot)
@@ -135,26 +136,13 @@ export function Rewards({go}) {
       mine:[voucher,...data.mine],
       history:[{id:'h'+crypto.randomUUID().slice(0,8),title:'Redeemed '+active.title,detail:today(),amount:-active.cost},...data.history]})
     if (alertsOn()) addDemoAlert('Updates','Reward redeemed',active.title+' · '+code)
-    setActiveId(code)
-    setPage('redeemed')
+    setSheet({kind:'voucher',id:code,fresh:true})
   }
-  const openReward = id => { setActiveId(id); setPage('detail') }
-
-  if (page==='detail' && active) return <FlowStep title={active.title} back={()=>setPage('home')}>
-    <div className="module-panel rw-detail"><span className="tile-icon rw-detail-icon"><Icon name={active.icon} size={28}/></span><h3>{active.brand}</h3><p>{active.terms}</p></div>
-    <FlowDetails rows={[['Cost',points(active.cost)+' points'],['Your points',points(data.balance)],['Valid until','31 Mar 2027']]}/>
-    {data.balance<active.cost&&<p className="rw-note" role="alert">You need {points(active.cost-data.balance)} more points for this reward.</p>}
-    <Button disabled={data.balance<active.cost} onClick={redeem}>Redeem for {points(active.cost)} points</Button>
-  </FlowStep>
-
-  if (page==='redeemed') {
-    const voucher = data.mine.find(item=>item.id===activeId)
-    return <FlowStep title="Reward redeemed">
-      <div className="module-panel rw-done"><span className="rw-done-icon"><Icon name="check" size={28}/></span><h3>{voucher?.title}</h3><p>Show this code at {voucher?.brand}.</p><strong className="rw-code">{voucher?.code}</strong></div>
-      <FlowDetails rows={[['Points left',points(data.balance)],['Valid until',voucher?.expires||'31 Mar 2027']]}/>
-      <Button onClick={()=>{setTab('My rewards');setPage('home')}}>View my rewards</Button>
-      <Button kind="secondary" onClick={()=>{setTab('Discover');setPage('home')}}>Keep browsing</Button>
-    </FlowStep>
+  const openReward = id => setSheet({kind:'reward',id})
+  const openVoucher = id => setSheet({kind:'voucher',id})
+  const closeSheet = () => setSheet(null)
+  function markUsed(id) {
+    save({...data,mine:data.mine.map(item=>item.id===id?{...item,used:today()}:item)})
   }
 
   return <div className="module-flow rw">
@@ -181,8 +169,51 @@ export function Rewards({go}) {
     </>}
     {tab==='My rewards'&&(data.mine.length===0
       ? <div className="module-panel rw-empty"><h3>No rewards yet</h3><p>Rewards you redeem will appear here with their codes.</p><Button onClick={()=>setTab('Discover')}>Browse rewards</Button></div>
-      : <div className="rw-list">{data.mine.map(item=><div className="rw-item" key={item.id}><span><strong>{item.title}</strong><small>{item.brand} · Valid until {item.expires}</small></span><span className="rw-code-small">{item.code}</span></div>)}</div>)}
+      : <div className="rw-list">{data.mine.map(item=><button className="rw-item rw-item-button" key={item.id} onClick={()=>openVoucher(item.id)}><span><strong>{item.title}</strong><small>{item.used?'Used on '+item.used:item.brand+' · Valid until '+item.expires}</small></span><span className={item.used?'rw-code-small rw-used':'rw-code-small'}>{item.used?'Used':'View'}</span></button>)}</div>)}
     {tab==='History'&&<div className="rw-list">{data.history.map(item=><div className="rw-item" key={item.id}><span><strong>{item.title}</strong><small>{item.detail}</small></span><b className={item.amount<0?'rw-neg':'rw-pos'}>{item.amount<0?'-':'+'}{points(Math.abs(item.amount))} pts</b></div>)}</div>}
     <Button kind="secondary" onClick={()=>go('/rewards/cashback')}>See cashback</Button>
+    {(active||voucher)&&<RewardSheet reward={active||voucherReward} voucher={voucher} fresh={sheet.fresh} balance={data.balance} onClose={closeSheet} onRedeem={redeem} onUse={()=>markUsed(voucher.id)} onMine={()=>{setTab('My rewards');closeSheet()}}/>}
+  </div>
+}
+
+const bannerTone = {'Food & drink':['#7a3b00','#c76a12'],Shopping:['#0b4a3a','#1b8a6b'],Travel:['#0b3a6e','#2a79c4'],Entertainment:['#4a1b6e','#8a4fc4']}
+
+function RewardSheet({reward,voucher,fresh,balance,onClose,onRedeem,onUse,onMine}) {
+  useEffect(()=>{
+    const onKey = event => { if (event.key==='Escape') onClose() }
+    document.addEventListener('keydown',onKey)
+    return ()=>document.removeEventListener('keydown',onKey)
+  },[onClose])
+  if (!reward) return null
+  const [from,to] = bannerTone[reward.category]||bannerTone.Shopping
+  const terms = [reward.terms,'Valid until 31 Mar 2027.','Cannot be exchanged for cash or combined with other offers.','One voucher code can be used once only.']
+  const enough = balance>=reward.cost
+  return <div className="rw-backdrop" onClick={onClose}>
+    <div className="rw-sheet" role="dialog" aria-modal="true" aria-label={reward.title} onClick={event=>event.stopPropagation()}>
+      <button className="rw-sheet-close" onClick={onClose} aria-label="Close">×</button>
+      <div className="rw-banner" style={{background:`linear-gradient(135deg,${from},${to})`}} role="img" aria-label={reward.brand+' promotional image'}>
+        <span className="rw-banner-icon"><Icon name={reward.icon} size={34}/></span>
+        <strong>{reward.brand}</strong>
+        <small>{reward.title}</small>
+      </div>
+      <div className="rw-sheet-body">
+        <h2>{reward.title}</h2>
+        <p className="rw-note">{reward.brand} · {reward.category}</p>
+        {voucher
+          ? <div className={voucher.used?'rw-voucher rw-voucher-used':'rw-voucher'}>
+              <small>{fresh?'Reward redeemed. Show this code at '+reward.brand+'.':voucher.used?'Used on '+voucher.used:'Show this code at '+reward.brand+'.'}</small>
+              <strong className="rw-code">{voucher.code}</strong>
+              <small>Valid until {voucher.expires}</small>
+            </div>
+          : <div className="rw-row"><strong>{points(reward.cost)} points</strong><span>You have {points(balance)}</span></div>}
+        <h3>Terms and conditions</h3>
+        <ul className="rw-terms">{terms.map(term=><li key={term}>{term}</li>)}</ul>
+        {!voucher&&!enough&&<p className="rw-note" role="alert">You need {points(reward.cost-balance)} more points for this reward.</p>}
+        {!voucher&&<Button disabled={!enough} onClick={onRedeem}>Redeem for {points(reward.cost)} points</Button>}
+        {voucher&&!voucher.used&&<Button onClick={onUse}>Mark as used</Button>}
+        {voucher&&fresh&&<Button kind="secondary" onClick={onMine}>View my rewards</Button>}
+        {voucher&&!fresh&&<Button kind="secondary" onClick={onClose}>Close</Button>}
+      </div>
+    </div>
   </div>
 }
