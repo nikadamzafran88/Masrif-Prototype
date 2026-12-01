@@ -287,7 +287,6 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
      </section>
      <small>Use demo details.</small>
      </form>
-     <Scenarios><button className="text-button" onClick={next('/register/guardian')}>Guardian required</button></Scenarios>
    </AccessStep>
    case '/register/mykad': return <CaptureStep heading="Scan your MyKad" text="Get your original MyKad ready."
      tips={['Fit all four corners inside the guide.','Use even lighting and keep the details clear.']}
@@ -309,10 +308,6 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
      </ul>
      <small>Demo verification uses sample data.</small>
      <Button kind="secondary" onClick={next('/profile/help')}>Contact support</Button>
-     <Scenarios>
-       <button className="text-button" onClick={next('/register/attention')}>Document issue</button>
-       <button className="text-button" onClick={next('/register/pending')}>Activation pending</button>
-     </Scenarios>
    </AccessStep>
    case '/register/identity-review': return <AccessStep heading="Review your identity" footer={<Button onClick={next('/register/address')}>Confirm details</Button>}>
      <p>Check the sample details from the demo MyKad scan.</p>
@@ -362,7 +357,6 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
      <label>ATLAS account number<input inputMode="numeric" autoComplete="off" value={link.account} onChange={event=>setLink({...link,account:event.target.value.replace(/\D/g,'').slice(0,12)})}/></label>
      <label>MyKad number<input inputMode="numeric" autoComplete="off" value={link.mykad} onChange={event=>setLink({...link,mykad:event.target.value.replace(/\D/g,'').slice(0,12)})}/></label>
      <button className="text-button" onClick={()=>setLink({account:'000000004812',mykad:'000000000000'})}>Use sample details</button>
-     <Scenarios><button className="text-button" onClick={next('/link-atlas/already-linked')}>Already linked</button></Scenarios>
    </AccessStep>
    case '/link-atlas/pending': return <AccessStep heading="Account linking pending" footer={<Button onClick={next('/link-atlas/confirmed')}>Resume linking</Button>}>
      <StatusPanel icon="account" text="We’re checking the demo account connection."/>
@@ -859,6 +853,3 @@ function CodeScreen({heading,description,action,onSuccess,onIncorrect,expected=d
 }
 
 // Demo-only shortcuts to alternate outcomes, kept out of the main path.
-function Scenarios({children}) {
- return <details className="access-scenarios"><summary>Demo scenarios</summary><div>{children}</div></details>
-}

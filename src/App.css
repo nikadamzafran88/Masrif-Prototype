@@ -1848,11 +1848,6 @@ label.access-option { min-height: 52px; justify-content: flex-start; }
 .generated-code { display: grid; place-items: center; gap: 6px; }
 .generated-qr, .generated-barcode { display: block; width: min(200px,100%); height: auto; }
 
-.access-scenarios { margin-top: 6px; font-size: .85rem; color: var(--muted); }
-.access-scenarios summary { cursor: pointer; text-align: center; padding: 6px; list-style: none; }
-.access-scenarios summary::-webkit-details-marker { display: none; }
-.access-scenarios[open] summary { color: var(--accent); }
-.access-scenarios > div { display: grid; gap: 2px; justify-items: center; }
 
 .registration-progress {
   display: grid;
