@@ -2,7 +2,9 @@
 const headings = ['Transfer','Transfer','Check recipient','Amount','Review payment','Approve payment']
 export function transferHeading(step) { return headings[steps.indexOf(step)] || 'Transfer' }
 
-export const modules = [['Zakat','Giving services','heart','zakat'],['Pintar','Education services','book','pintar'],['e-SKEB','e-procurement services','grid','e-procurement'],['Muslim Companion','Prayer and reading tools','compass','companion']]
+/* Modules switched off for now. Remove a slug here to show it again (links, cards and page). */
+export const hiddenModules = ['pintar','e-procurement']
+export const modules = [['Zakat','Giving services','heart','zakat'],['Pintar','Education services','book','pintar'],['e-SKEB','e-procurement services','grid','e-procurement'],['Muslim Companion','Prayer and reading tools','compass','companion']].filter(([, , ,slug])=>!hiddenModules.includes(slug))
 export const tools = [['Quran','book','quran'],['Yasin','book'],['Tahlil','book'],['Duas','heart','duas'],['99 Names','book'],['Tasbih','heart','tasbih'],['Qibla','compass','qibla'],['Mosques','pin','mosques']]
 export const companion = '/modules/companion'
 export const extraTitles = {'/modules/companion/prayer-times':'Prayer times','/modules/companion/quran':'Al-Quran','/modules/companion/qibla':'Qibla direction','/modules/companion/mosques':'Mosques & Prayer Rooms','/profile/settings/appearance':'Appearance','/pay/scan':'Scan QR','/rewards/cashback':'Cashback','/rewards/cashback-rewards':'Rewards','/rewards/go-plus':'Go+','/pay/receive':'Receive money','/pay/code':'Show to pay','/pay/recipients':'Saved recipients','/account/planning':'Planning',...Object.fromEntries(modules.map(([name,,,slug])=>['/modules/'+slug,name])),...Object.fromEntries(tools.filter(([, ,slug])=>slug).map(([name,,slug])=>[companion+'/'+slug,({quran:'Al-Quran',qibla:'Qibla direction',mosques:'Mosques & Prayer Rooms'})[slug]||name]))}

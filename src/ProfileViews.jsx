@@ -12,14 +12,12 @@ const appearanceLabels = {System:'Use device settings',Light:'Light',Dark:'Dark'
 const notices = [
   ['payment','Payments','Payment successful','RM 150.00 to Ahmad Rahman','10:12'],
   ['device','Security','New device added','Was this you?','Yesterday'],
-  ['pintar','Updates','Pintar update','Your application is under review','Mon'],
   ['zakat','Payments','Zakat receipt ready','MUIP, RM 300.00','12 Mar'],
   ['welcome','Updates','Welcome to SKEB','Your fictional demo account is ready to explore.','19 Nov'],
 ]
 const faq = [
  ['How do I link my Atlas account?','Open the welcome screen and choose Link existing ATLAS account to try the demo.'],
  ['How do I pay zakat?','Open Zakat in Features to preview the payment steps.'],
- ['How do I register my child for Pintar?','Open Pintar in Features and select Register to preview the application.'],
  ['What if I lose my phone?','Use Report fraud or lost phone in Help and support to preview the options.'],
  ['How do I report a payment I don’t recognise?','Open Report fraud or lost phone, choose an unfamiliar payment, then link the transaction to your demo support ticket.'],
  ['How do I track a support request?','Open Contact support and select a ticket under My support tickets to see its status, replies and activity.'],

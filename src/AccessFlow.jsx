@@ -345,7 +345,7 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
    case '/register/tour': return <AccessStep heading="Explore SKEB" footer={<Button onClick={next('/login')}>Continue to sign in</Button>}>
      <div className="module-panel"><h3>Account</h3><p>See your balance, spending, statements, and planning tools.</p></div>
      <div className="module-panel"><h3>Pay &amp; Receive</h3><p>Try a demo transfer, scan a QR code, or view receiving details.</p></div>
-     <div className="module-panel"><h3>Features</h3><p>Explore Zakat, Pintar, e-SKEB, and Muslim Companion.</p></div>
+     <div className="module-panel"><h3>Features</h3><p>Explore Zakat and Muslim Companion.</p></div>
    </AccessStep>
    case '/register/pending': return <AccessStep heading="Activation pending" footer={<Button onClick={next('/register/identity-review')}>Resume account setup</Button>}><StatusPanel icon="account" text="Finish reviewing your details and setting up your PIN before activating the demo account."/></AccessStep>
    case '/link-atlas': return <AccessStep heading="Link your ATLAS account" footer={<Button disabled={link.account.length!==12||link.mykad.length!==12} onClick={next('/link-atlas/pending')}>Link demo account</Button>}>
@@ -450,8 +450,8 @@ const welcomeSlides = [
   },
   {
     icon:'heart',
-    en:['Make room for what matters','Pay zakat, explore Pintar and find prayer times in Muslim Companion.'],
-    ms:['Utamakan perkara yang bermakna','Bayar zakat, terokai Pintar dan semak waktu solat dalam Muslim Companion.'],
+    en:['Make room for what matters','Pay zakat and find prayer times in Muslim Companion.'],
+    ms:['Utamakan perkara yang bermakna','Bayar zakat dan semak waktu solat dalam Muslim Companion.'],
   },
 ]
 

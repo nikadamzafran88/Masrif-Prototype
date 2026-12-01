@@ -21,7 +21,7 @@ export const screenGroups = [
   ]),
   t('Home & inbox', [
     ['/home', 'Home'], ['/inbox', 'Inbox'], ['/inbox/payment', 'Payment notice'], ['/inbox/device', 'Security notice'],
-    ['/inbox/pintar', 'Pintar update'], ['/inbox/zakat', 'Zakat receipt'], ['/inbox/welcome', 'Welcome notice'],
+    ['/inbox/zakat', 'Zakat receipt'], ['/inbox/welcome', 'Welcome notice'],
   ]),
   t('Account', [
     ['/account', 'Overview'], ['/account/spending', 'Spending'], ['/account/spending/trends', 'Spending trends'],
@@ -40,8 +40,8 @@ export const screenGroups = [
     ['/transfer/result/M1001', 'Transfer result'],
   ]),
   t('Features', [
-    ['/modules', 'Features'], ['/modules/zakat', 'Zakat'], ['/modules/pintar', 'Pintar'],
-    ['/modules/e-procurement', 'e-SKEB'], ['/modules/companion', 'Muslim Companion'],
+    ['/modules', 'Features'], ['/modules/zakat', 'Zakat'], 
+    ['/modules/companion', 'Muslim Companion'],
     ['/modules/companion/prayer-times', 'Prayer times'], ['/modules/companion/quran', 'Al-Quran'],
     ['/modules/companion/duas', 'Duas'], ['/modules/companion/tasbih', 'Tasbih'],
     ['/modules/companion/qibla', 'Qibla'], ['/modules/companion/mosques', 'Mosques'],
