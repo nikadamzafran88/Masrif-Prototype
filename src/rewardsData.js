@@ -2,6 +2,7 @@ import { readDemo } from './demoStorage'
 
 export const cashbackKey = 'masrif-demo-cashback'
 export const rewardsKey = 'masrif-demo-rewards-v2'
+export const savingKey = 'masrif-demo-saving'
 export const cashbackStart = {
   balance: 1280, lifetime: 8640, earnedThisMonth: 1280,
   activity: [
@@ -34,11 +35,22 @@ export const rewardsStart = {
   ],
 }
 
+export const savingStart = {
+  balance: 1325000,
+  activity: [
+    {id:'s1',title:'Monthly profit credited',detail:'30 Nov 2026 · Saving account',amount:2850},
+    {id:'s2',title:'Deposit from current account',detail:'15 Nov 2026 · Current account •••• 4812',amount:200000},
+    {id:'s3',title:'Withdrawal to bank account',detail:'2 Nov 2026 · Linked bank account •••• 3345',amount:-50000},
+    {id:'s4',title:'Monthly profit credited',detail:'31 Oct 2026 · Saving account',amount:2640},
+    {id:'s5',title:'Deposit from current account',detail:'10 Oct 2026 · Current account •••• 4812',amount:300000},
+  ],
+}
+
 /* Balances shown in the home header card. Saving is a sample figure for now (RM 13,250.00). */
 export function homeBalances() {
   return {
     cashback: readDemo(cashbackKey, cashbackStart).balance,
-    goPlus: 1325000,
+    saving: readDemo(savingKey, savingStart).balance,
   }
 }
 

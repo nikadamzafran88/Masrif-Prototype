@@ -5,12 +5,13 @@ import { Button, Icon, Tile } from './ui'
 import { ModuleLanding } from './ModuleLanding'
 import { ComingSoon, comingSoon } from './ComingSoon'
 import { Cashback, RewardDelivery, Rewards } from './Rewards'
+import { Saving } from './Saving'
 import { CompanionTool } from './CompanionTools'
 import { CompanionPrayerHeader } from './CompanionPrayerHeader'
 
 import { modules, tools, companion } from './routes'
 
-export function Extras({path,go,balance,newTransfer,onPayment,dark=false,onCompanionSummary,records=[],onCashbackTransfer}) {
+export function Extras({path,go,balance,newTransfer,onPayment,dark=false,onCompanionSummary,records=[],onCredit}) {
  if(path==='/modules') return <div className="two module-grid">{modules.map(([name,description,,slug])=><button className="feature-card" key={slug} onClick={()=>go('/modules/'+slug)}>
    <span className="feature-card-top">
      <img className="module-tile-art" src={'/masrif/module-'+slug+'-light.svg'} width="48" height="48" alt=""/>
@@ -24,7 +25,8 @@ export function Extras({path,go,balance,newTransfer,onPayment,dark=false,onCompa
    <button className="module-row companion-reading" onClick={()=>go(companion+'/quran')}><span><strong>Continue reading</strong><small>{localStorage.getItem('masrif-reading') || 'Al-Fatihah'} · Verse 1</small></span><Icon name="arrow" size={18}/></button>
  </div>
  if(path.startsWith(companion+'/')) return <CompanionTool tool={path.split('/').at(-1)}/>
- if(path==='/cashback') return <Cashback go={go} onTransfer={onCashbackTransfer}/>
+ if(path==='/cashback') return <Cashback go={go} onTransfer={onCredit}/>
+ if(path==='/saving') return <Saving go={go} onTransfer={onCredit}/>
  if(path.startsWith('/rewards/delivery/')) return <RewardDelivery key={path} id={path.split('/').pop()} go={go} records={records}/>
  if(path==='/rewards'||path==='/rewards/cashback-rewards') return <Rewards go={go} records={records}/>
  if(Object.hasOwn(comingSoon,path)) return <ComingSoon path={path} go={go}/>

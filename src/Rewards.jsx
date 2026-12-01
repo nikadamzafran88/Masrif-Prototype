@@ -37,7 +37,7 @@ export function Cashback({go,onTransfer}) {
 
   function transfer() {
     const entry = {id:'c'+crypto.randomUUID().slice(0,8),title:'Transferred to current account',detail:today()+' · Cashback transfer',amount:-data.balance,status:'Credited'}
-    onTransfer?.(data.balance)
+    onTransfer?.(data.balance,'Cashback')
     save({...data,balance:0,activity:[entry,...data.activity]})
     if (alertsOn()) addDemoAlert('Updates','Cashback transferred',money(data.balance)+' added to your current account')
     setPage('done')
