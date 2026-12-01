@@ -238,6 +238,7 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
            ['check',copy('Age 18 or above','Berumur 18 tahun ke atas'),copy('Younger customers need a guardian to register.','Pelanggan yang lebih muda memerlukan penjaga untuk mendaftar.')]]
           .map(([icon,title,text])=><li key={title}><span className="tile-icon"><Icon name={icon} size={20}/></span><span><strong>{title}</strong><small>{text}</small></span></li>)}
        </ul>
+       <AccessOption title={copy('Link existing ATLAS account','Pautkan akaun ATLAS sedia ada')} detail={copy('Connect your ATLAS by Muamalat account','Sambungkan akaun ATLAS by Muamalat anda')} onClick={next('/link-atlas')}/>
        {resume&&<section className="module-panel registration-draft">
          <h3>{copy('Registration saved','Pendaftaran disimpan')}</h3>
          <p>{copy('Continue where you left off in this browser tab.','Sambung dari langkah terakhir dalam tab pelayar ini.')}</p>
@@ -515,6 +516,9 @@ function AccessStep({heading,className='',children,footer,lang}) {
  </section>
 }
 
+function AccessOption({title,detail,onClick}) {
+ return <button type="button" className="access-option" onClick={onClick}><span><strong>{title}</strong><small>{detail}</small></span><Icon name="arrow" size={18}/></button>
+}
 function StatusPanel({icon,text}) {
  return <div className="access-status"><span className="tile-icon"><Icon name={icon} size={28}/></span><p>{text}</p></div>
 }

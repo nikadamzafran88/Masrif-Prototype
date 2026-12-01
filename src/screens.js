@@ -10,6 +10,7 @@ export const screenGroups = [
     ['/register/attention', 'Document issue'], ['/register/guardian', 'Guardian required'],
     ['/register/consent', 'Terms and consent'], ['/register/pin', 'Create PIN'],
     ['/register/biometrics', 'Biometrics'], ['/register/funding', 'Activate account'],
+    ['/link-atlas', 'Link ATLAS'], ['/link-atlas/pending', 'Linking pending'], ['/link-atlas/confirmed', 'Atlas linked'], ['/link-atlas/already-linked', 'Already linked'],
     ['/register/complete', 'Registration success'], ['/register/tour', 'Quick tour'],
     ['/register/pending', 'Activation pending'],
   ]),
