@@ -238,7 +238,7 @@ html.native .status-time, html.native .status-icons { visibility: hidden; }
 .app[data-screen="home"] .hero {
   min-height: calc(300px + env(safe-area-inset-top));
   padding: calc(54px + env(safe-area-inset-top)) 22px 20px;
-  background: url("/masrif/home-header.svg") center bottom / 100% 100% no-repeat;
+  background: url("/masrif/home-header.svg") center bottom / cover no-repeat;
 }
 .hero .glass { background: transparent; }
 .home-profile {
