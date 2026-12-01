@@ -26,7 +26,7 @@ export const rewardsStart = {
   ],
 }
 
-/* Balances shown in the home header card. Go+ is a sample figure for now (RM 13,250.00). */
+/* Balances shown in the home header card. Saving is a sample figure for now (RM 13,250.00). */
 export function homeBalances() {
   return {
     cashback: readDemo(cashbackKey, cashbackStart).balance,
