@@ -1607,7 +1607,7 @@ label.access-option { min-height: 52px; justify-content: flex-start; }
 @media (max-width: 350px) { .home-toolbar { padding-inline: 15px; } }
 
 .app[data-screen="home"] .hero { min-height: calc(290px + env(safe-area-inset-top)); }
-.app[data-screen="home"] .hero-content { margin-top: 30px; }
+.app[data-screen="home"] .hero-content { margin-top: 14px; }
 .home-quick { gap: 12px; }
 .home-quick .quick-actions {
   gap: clamp(6px, 2vw, 12px);
