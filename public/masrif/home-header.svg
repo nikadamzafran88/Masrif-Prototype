@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="390" height="300" viewBox="0 0 390 300" preserveAspectRatio="xMidYMid slice">
 <defs>
 <clipPath id="shape"><path d="M0 0H390V272C390 287.464 377.464 300 362 300H28C12.536 300 0 287.464 0 272V0Z"/></clipPath>
-<radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="195" cy="150" r="172" gradientTransform="translate(195 150) scale(1 .78) translate(-195 -150)">
+<radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="195" cy="150" r="145" gradientTransform="translate(195 150) scale(1 .78) translate(-195 -150)">
 <stop offset="0" stop-color="#1c4f78"/><stop offset=".18" stop-color="#1a4a73"/><stop offset=".4" stop-color="#143a69"/><stop offset=".7" stop-color="#0a1a45"/><stop offset="1" stop-color="#070a24"/>
 </radialGradient>
 <linearGradient id="cell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".26"/><stop offset="1" stop-color="#fff" stop-opacity=".02"/></linearGradient>
@@ -11,7 +11,7 @@
 <rect x="10" y="0" width="10" height="6" fill="#02051a" fill-opacity=".34"/>
 <rect x="0" y="6" width="10" height="6" fill="#02051a" fill-opacity=".34"/>
 </pattern>
-<radialGradient id="fade" gradientUnits="userSpaceOnUse" cx="195" cy="150" r="172" gradientTransform="translate(195 150) scale(1 .78) translate(-195 -150)">
+<radialGradient id="fade" gradientUnits="userSpaceOnUse" cx="195" cy="150" r="145" gradientTransform="translate(195 150) scale(1 .78) translate(-195 -150)">
 <stop offset="0" stop-color="#fff"/><stop offset=".75" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
 </radialGradient>
 <mask id="weaveMask"><rect width="390" height="300" fill="url(#fade)"/></mask>
