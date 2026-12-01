@@ -20,7 +20,7 @@ export function Receipt({item}) {
    }
  }
  return <div className="stack">
-   <article className="branded-receipt" aria-label="SKEB-Pro transaction receipt">
+   <article className="branded-receipt" aria-label="SKEB transaction receipt">
      <header><img src={receiptLogo} width="96" height="41" alt="SKEB"/><small>{receiptBrand}</small><h2>Transaction receipt</h2></header>
      <div className="receipt-amount"><small>Total amount</small><strong>{amount}</strong></div>
      <dl>{rows.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>

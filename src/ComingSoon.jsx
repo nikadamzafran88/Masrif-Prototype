@@ -2,7 +2,7 @@ import { Button, Icon } from './ui'
 
 /** Placeholder page for quick actions whose feature is still being built. */
 export const comingSoon = {
-  '/rewards/go-plus': ['Go+', 'rocket', 'Go+ brings extra benefits to your SKEB-Pro account. Details are coming soon.'],
+  '/rewards/go-plus': ['Go+', 'rocket', 'Go+ brings extra benefits to your SKEB account. Details are coming soon.'],
 }
 
 export function ComingSoon({path,go}) {

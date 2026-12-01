@@ -31,7 +31,7 @@ const offers = [
   ['Shopping','2%','Up to RM 6 a month','bag'],
 ]
 const howItWorks = [
-  ['Pay with SKEB-Pro','Scan to pay or pay a participating merchant to earn cashback.'],
+  ['Pay with SKEB','Scan to pay or pay a participating merchant to earn cashback.'],
   ['Cashback is tracked','Each qualifying payment shows as pending, then credited the next day.'],
   ['Move it to your account','Transfer your cashback balance to your Atlas account any time.'],
 ]

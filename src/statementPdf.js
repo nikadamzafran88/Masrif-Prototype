@@ -22,7 +22,7 @@ export async function makeStatementPdf(statement,logoBytes) {
  const glyphs=new Set(regular.getCharacterSet())
  const printable=value=>[...String(value)].map(char=>glyphs.has(char.codePointAt(0))?char:'?').join('')
  let page,y
- pdf.setTitle('SKEB-Pro Account Statement - '+statement.label)
+ pdf.setTitle('SKEB Account Statement - '+statement.label)
  function startPage(first) {
    page=pdf.addPage([width,height])
    drawLogo(page,logo,height-32,width)
@@ -76,5 +76,5 @@ export async function makeStatementPdf(statement,logoBytes) {
 
 export async function downloadStatement(statement) {
  const bytes=await makeStatementPdf(statement,await loadBrandLogo())
- await savePdf(bytes,'skeb-pro-statement-'+statement.month+'.pdf')
+ await savePdf(bytes,'skeb-statement-'+statement.month+'.pdf')
 }

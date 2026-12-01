@@ -127,13 +127,13 @@ function ReceiveMoney({dark}) {
  const [custom,setCustom]=useState('')
  const generated=usePaymentCode(receiveCode(amount))
  function change(value) {setAmount(value);setView('code')}
- const card='SKEB-Pro demo receiving code\nFarah Amin · ATLAS •••• 4812\n'+(amount?money(amount):'Open amount')+'\nDemo only. No money will move.'
+ const card='SKEB demo receiving code\nFarah Amin · ATLAS •••• 4812\n'+(amount?money(amount):'Open amount')+'\nDemo only. No money will move.'
  async function share() {
    try {
      const bytes=dataUrlBytes(generated.image)
-     if(isNativeApp()) {await saveFile(bytes,'skeb-pro-demo-receive.png','image/png',{text:card});return}
-     const file=new File([bytes],'skeb-pro-demo-receive.png',{type:'image/png'})
-     if(navigator.canShare?.({files:[file]})) await navigator.share({title:'SKEB-Pro demo receiving QR',text:card,files:[file]})
+     if(isNativeApp()) {await saveFile(bytes,'skeb-demo-receive.png','image/png',{text:card});return}
+     const file=new File([bytes],'skeb-demo-receive.png',{type:'image/png'})
+     if(navigator.canShare?.({files:[file]})) await navigator.share({title:'SKEB demo receiving QR',text:card,files:[file]})
      else {
        await navigator.clipboard.writeText(card)
        setFeedback('Demo details copied. Use Save demo QR for the scannable image.')
@@ -143,9 +143,9 @@ function ReceiveMoney({dark}) {
    }
  }
  const code=<div className="result-card demo-code receive-card">
-  <div className="receive-brand-box"><img className="receive-brand-logo" src={dark?'/brand/skeb-white.png':'/brand/skeb-navy.png'} width="96" height="41" alt="SKEB-Pro"/></div>
+  <div className="receive-brand-box"><img className="receive-brand-logo" src={dark?'/brand/skeb-white.png':'/brand/skeb-navy.png'} width="96" height="41" alt="SKEB"/></div>
   <div className="receive-account"><strong>Farah Amin</strong><small>{amount?'Requested amount · '+money(amount):'ATLAS account •••• 4812'}</small></div>
-  <PaymentCodeDisplay result={generated} label="SKEB-Pro demo receiving QR code"/>
+  <PaymentCodeDisplay result={generated} label="SKEB demo receiving QR code"/>
   <small>DEMO CODE · No money will move</small>
  </div>
  if(view==='amount') return <div className="stack pay-amount-presets"><h2>Set amount</h2>
@@ -160,8 +160,8 @@ function ReceiveMoney({dark}) {
  if(view==='share') return <div className="stack payment-code-layout"><h2>Share demo QR</h2>{code}
   <Button onClick={share} disabled={!generated?.image}>Share QR</Button>
   {generated?.image&&(isNativeApp()
-    ? <Button kind="secondary" onClick={()=>saveFile(dataUrlBytes(generated.image),'skeb-pro-demo-receive.png','image/png').catch(()=>setFeedback('The QR image could not be saved.'))}>Save demo QR</Button>
-    : <a className="button secondary pay-download" href={generated.image} download="skeb-pro-demo-receive.png">Save demo QR</a>)}
+    ? <Button kind="secondary" onClick={()=>saveFile(dataUrlBytes(generated.image),'skeb-demo-receive.png','image/png').catch(()=>setFeedback('The QR image could not be saved.'))}>Save demo QR</Button>
+    : <a className="button secondary pay-download" href={generated.image} download="skeb-demo-receive.png">Save demo QR</a>)}
   <Button kind="secondary" onClick={()=>setView('code')}>Back to Receive</Button>{feedback&&<p className="notice" role="status">{feedback}</p>}
  </div>
  return <div className="stack payment-code-layout"><p>Share your QR to receive money.</p>{code}<Button onClick={()=>amount?change(0):setView('amount')}>{amount?'Clear amount':'Set amount'}</Button><Button kind="secondary" onClick={()=>setView('share')}>Save / share preview</Button></div>

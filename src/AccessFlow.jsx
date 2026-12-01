@@ -81,11 +81,11 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
    try {
      if (native) {
        const {Share} = await import('@capacitor/share')
-       await Share.share({title:'SKEB-Pro',url,dialogTitle:'Share SKEB-Pro'})
-     } else if (navigator.share) await navigator.share({title:'SKEB-Pro',url})
+       await Share.share({title:'SKEB',url,dialogTitle:'Share SKEB'})
+     } else if (navigator.share) await navigator.share({title:'SKEB',url})
      else {
        await navigator.clipboard.writeText(url)
-       setShareFeedback('SKEB-Pro app link copied.')
+       setShareFeedback('SKEB app link copied.')
      }
    } catch (error) {
      if (error.name!=='AbortError'&&!/cancel/i.test(String(error?.message||error))) setShareFeedback('Share this link with your guardian: '+url)
@@ -195,10 +195,10 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
  function renderScreen() {
  switch(path) {
    case '/':
-   case '/login/welcome': return <section className="signed-in-splash" aria-label={path==='/' ? 'Opening SKEB-Pro' : 'Welcome to SKEB-Pro'}>
+   case '/login/welcome': return <section className="signed-in-splash" aria-label={path==='/' ? 'Opening SKEB' : 'Welcome to SKEB'}>
      <div className="signed-in-brand">
        <img className="signed-in-logo" src="/brand/skeb-white.png" width="640" height="276" alt="SKEB"/>
-       {path==='/login/welcome'&&<h1>{firstSignIn?'Welcome to SKEB-Pro':'Welcome back'}, {(readDemo(demoContactKey,fixedValues).name||fixedValues.name).trim().split(/\s+/)[0]}</h1>}
+       {path==='/login/welcome'&&<h1>{firstSignIn?'Welcome to SKEB':'Welcome back'}, {(readDemo(demoContactKey,fixedValues).name||fixedValues.name).trim().split(/\s+/)[0]}</h1>}
      </div>
    </section>
    case '/language': return <AccessStep heading="Choose your language" className="access-language" footer={<Button onClick={next('/welcome')}>Continue</Button>}>
@@ -207,7 +207,7 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
    </AccessStep>
    case '/welcome': return <AccessStep lang={language} className="access-welcome" footer={<>
      <Button kind="secondary" onClick={next('/login')}>{copy('Sign in','Log masuk')}</Button>
-     <Button onClick={next('/start')}>{copy('Register SKEB-Pro','Daftar SKEB-Pro')}</Button>
+     <Button onClick={next('/start')}>{copy('Register SKEB','Daftar SKEB')}</Button>
    </>}>
      <LanguageToggle value={language} onChange={changeLanguage}/>
      <WelcomeCarousel logo={logo} language={language}/>
@@ -226,7 +226,7 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
            setNewCredentials(null)
            go('/register')
          } else go(draft.path==='/register/consent'&&!validAddress(values.address)?'/register/address':draft.path)
-       }}>{resume?copy('Resume registration','Sambung pendaftaran'):copy('Register for SKEB-Pro account','Daftar akaun SKEB-Pro')}</Button>
+       }}>{resume?copy('Resume registration','Sambung pendaftaran'):copy('Register for SKEB account','Daftar akaun SKEB')}</Button>
      </>}>
        <h2>{copy('How would you like to start?','Bagaimanakah anda ingin bermula?')}</h2>
        {resume&&<section className="module-panel registration-draft">
@@ -315,12 +315,12 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
      <p>Some verification details need your attention.</p><div className="module-panel"><h2>What happens next</h2><p>Review the requested information and submit it again. This preview does not perform a real identity check.</p></div>
    </AccessStep>
    case '/register/guardian': return <AccessStep heading="A guardian needs to register" footer={<Button onClick={shareApp}>Share app link</Button>}>
-     <StatusPanel icon="user" text="Ask a parent or guardian to open SKEB-Pro and review the registration flow."/>
+     <StatusPanel icon="user" text="Ask a parent or guardian to open SKEB and review the registration flow."/>
      {shareFeedback&&<p className="notice" role="status">{shareFeedback}</p>}
      <Button kind="secondary" onClick={next('/register/details')}>Back to profile details</Button>
    </AccessStep>
    case '/register/consent': return <AccessStep heading="Review terms and consent" footer={<Button disabled={!accepted||!dataConsent} onClick={next('/register/credentials')}>Agree and continue</Button>}>
-     <details className="module-panel"><summary>Demo terms and privacy notice</summary><p>SKEB-Pro’s prototype uses fictional information to demonstrate account setup and verification. No bank application or identity check is submitted.</p></details>
+     <details className="module-panel"><summary>Demo terms and privacy notice</summary><p>SKEB’s prototype uses fictional information to demonstrate account setup and verification. No bank application or identity check is submitted.</p></details>
      <PrivacyNoticeButton>Read the full Privacy Notice</PrivacyNoticeButton>
      <label className="check"><input type="checkbox" checked={accepted} onChange={event=>setAccepted(event.target.checked)}/> I accept the demo Terms of Use (required)</label>
      <label className="check"><input type="checkbox" checked={dataConsent} onChange={event=>setDataConsent(event.target.checked)}/> I consent to processing the demo details (required)</label>
@@ -338,11 +338,11 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
      <p className="notice">No money will move and the demo balance stays the same.</p>
    </AccessStep>
    case '/register/complete': return <AccessStep heading="Registration successful" footer={<Button onClick={next('/login')}>Continue to sign in</Button>}>
-     <StatusPanel icon="user" text="Your demo SKEB-Pro account is ready."/>
-     <dl className="details"><dt>SKEB-Pro ID</dt><dd>SKB-000125</dd><dt>Device</dt><dd>This device</dd><dt>Linked account</dt><dd>Atlas •••• 4812</dd></dl>
+     <StatusPanel icon="user" text="Your demo SKEB account is ready."/>
+     <dl className="details"><dt>SKEB ID</dt><dd>SKB-000125</dd><dt>Device</dt><dd>This device</dd><dt>Linked account</dt><dd>Atlas •••• 4812</dd></dl>
      <Button kind="secondary" onClick={next('/register/tour')}>Take a quick tour</Button>
    </AccessStep>
-   case '/register/tour': return <AccessStep heading="Explore SKEB-Pro" footer={<Button onClick={next('/login')}>Continue to sign in</Button>}>
+   case '/register/tour': return <AccessStep heading="Explore SKEB" footer={<Button onClick={next('/login')}>Continue to sign in</Button>}>
      <div className="module-panel"><h3>Account</h3><p>See your balance, spending, statements, and planning tools.</p></div>
      <div className="module-panel"><h3>Pay &amp; Receive</h3><p>Try a demo transfer, scan a QR code, or view receiving details.</p></div>
      <div className="module-panel"><h3>Features</h3><p>Explore Zakat, Pintar, e-SKEB, and Muslim Companion.</p></div>
@@ -360,7 +360,7 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
      <div className="module-panel"><h3>What happens next</h3><p>Resume linking to check the result. You can continue with the same account details.</p></div>
    </AccessStep>
    case '/link-atlas/confirmed': return <AccessStep heading="Atlas account linked" footer={<Button onClick={next('/login')}>Continue to sign in</Button>}><StatusPanel icon="account" text="Your demo Atlas account has been linked."/></AccessStep>
-   case '/link-atlas/already-linked': return <AccessStep heading="Account already linked" footer={<Button onClick={next('/login')}>Go to sign in</Button>}><StatusPanel icon="account" text="This demo ATLAS account is already connected to SKEB-Pro."/></AccessStep>
+   case '/link-atlas/already-linked': return <AccessStep heading="Account already linked" footer={<Button onClick={next('/login')}>Go to sign in</Button>}><StatusPanel icon="account" text="This demo ATLAS account is already connected to SKEB."/></AccessStep>
    case '/login': if (locked) return <AccessStep heading="Account locked" footer={<Button onClick={next('/login/recovery')}>Start PIN recovery</Button>}>
        <StatusPanel icon="account" text="Verify your identity to recover access to your demo account."/>
        <button className="text-button" onClick={()=>startPasswordCheck('reset')}>Forgot password?</button>
@@ -440,8 +440,8 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
 
 const welcomeSlides = [
   {
-    en:['Pay zakat, join programmes and bank in one app','Everything you need, with SKEB-Pro services.'],
-    ms:['Bayar zakat, sertai program dan urus perbankan dalam satu aplikasi','Semua yang anda perlukan, dengan perkhidmatan SKEB-Pro.'],
+    en:['Pay zakat, join programmes and bank in one app','Everything you need, with SKEB services.'],
+    ms:['Bayar zakat, sertai program dan urus perbankan dalam satu aplikasi','Semua yang anda perlukan, dengan perkhidmatan SKEB.'],
   },
   {
     icon:'card',
@@ -461,7 +461,7 @@ function WelcomeCarousel({logo,language}) {
  const {icon,[language]:[title,description]} = welcomeSlides[active]
  const malay = language==='ms'
  const direction = change => setActive(current=>Math.max(0,Math.min(welcomeSlides.length-1,current+change)))
- return <section className="welcome-carousel" aria-label={malay?'Pengenalan SKEB-Pro':'Introduction to SKEB-Pro'}>
+ return <section className="welcome-carousel" aria-label={malay?'Pengenalan SKEB':'Introduction to SKEB'}>
    <div className="welcome-slide" aria-live="polite" onTouchStart={event=>{
      const {clientX,clientY} = event.touches[0]
      start.current = {clientX,clientY}
@@ -579,7 +579,7 @@ function CaptureStep({selfie=false,heading,text,action,onClick,tips,prompts}) {
 function RegisterPrompt({onRegister}) {
  return <div className="access-signin-link">
    <span>Don’t have an account?</span>
-   <button type="button" className="text-button" onClick={onRegister}>Register SKEB-Pro</button>
+   <button type="button" className="text-button" onClick={onRegister}>Register SKEB</button>
  </div>
 }
 
@@ -628,7 +628,7 @@ function PasswordStep({mode,username:initialUsername='',stored,locked,logo,onBac
    footer={!signin&&<Button form="masrif-password-form" type="submit" disabled={busy||locked}>{busy?'Please wait…':submitLabel}</Button>}>
    {signin?<><SignInHeader logo={logo} onBack={onBack} onHelp={onHelp}/>
      <div className="password-signin-hero">
-       <h1>Sign in to your <span>SKEB-Pro account</span></h1><p>Enter your demo username and password.</p>
+       <h1>Sign in to your <span>SKEB account</span></h1><p>Enter your demo username and password.</p>
      </div>
    </>:<p>Use fictional credentials for this demo.</p>}
    <form id="masrif-password-form" className="module-panel registration-form-card" onSubmit={submit}>

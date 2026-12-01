@@ -54,7 +54,7 @@ export async function makeReceiptPdf(item,logoBytes) {
  function center(value,y,size,font=regular,color=ink) {
    page.drawText(value,{x:(width-font.widthOfTextAtSize(value,size))/2,y,size,font,color})
  }
- pdf.setTitle('SKEB-Pro Receipt '+item.id)
+ pdf.setTitle('SKEB Receipt '+item.id)
  drawLogo(page,logo,height-34)
  center(receiptBrand,height-92,11,regular,teal)
  center('Transaction receipt',height-126,20,bold)
@@ -103,5 +103,5 @@ export const savePdf=(bytes,filename)=>saveFile(bytes,filename,'application/pdf'
 
 export async function downloadReceipt(item) {
  const bytes=await makeReceiptPdf(item,await loadBrandLogo())
- await savePdf(bytes,'skeb-pro-receipt-'+String(item.id).replace(/[^a-zA-Z0-9_-]/g,'-')+'.pdf')
+ await savePdf(bytes,'skeb-receipt-'+String(item.id).replace(/[^a-zA-Z0-9_-]/g,'-')+'.pdf')
 }

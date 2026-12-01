@@ -168,7 +168,7 @@ export function QrScanner({onContinue, merchant}) {
           <button type="button" className="text-button" onClick={async()=>{
             try {
               const response = await fetch(samplePath)
-              await saveFile(new Uint8Array(await response.arrayBuffer()),'skeb-pro-sample-qr.png','image/png')
+              await saveFile(new Uint8Array(await response.arrayBuffer()),'skeb-sample-qr.png','image/png')
             } catch { setNotice('The sample QR could not be saved.') }
           }}>Download sample</button>
         </div>

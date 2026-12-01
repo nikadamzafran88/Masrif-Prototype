@@ -18,8 +18,8 @@ export const profileLinks = [
 
 
 export const accessTitles = {
- '/': 'SKEB-Pro', '/language': 'Choose your language', '/welcome': 'Welcome to SKEB-Pro',
- '/start': 'SKEB-Pro', '/register': 'Register', '/register/otp': 'Verify',
+ '/': 'SKEB', '/language': 'Choose your language', '/welcome': 'Welcome to SKEB',
+ '/start': 'SKEB', '/register': 'Register', '/register/otp': 'Verify',
  '/register/details': 'Your details', '/register/mykad': 'Verify identity', '/register/selfie': 'Verify identity',
  '/register/verification': 'Verification result', '/register/attention': 'Verification needs attention',
  '/register/identity-review': 'Identity review', '/register/address': 'Address',
@@ -28,7 +28,7 @@ export const accessTitles = {
  '/register/pin': 'Create PIN', '/register/biometrics': 'Enable biometrics', '/register/funding': 'Activate account', '/register/tour': 'Quick tour',
  '/register/complete': 'Registration success', '/register/pending': 'Activation pending',
  '/link-atlas': 'Link ATLAS account', '/link-atlas/pending': 'Account linking pending', '/link-atlas/confirmed': 'Atlas account linked',
- '/link-atlas/already-linked': 'Already linked', '/login': 'Sign in', '/login/welcome': 'Welcome to SKEB-Pro', '/login/locked': 'Account locked',
+ '/link-atlas/already-linked': 'Already linked', '/login': 'Sign in', '/login/welcome': 'Welcome to SKEB', '/login/locked': 'Account locked',
  '/login/identity': 'Verify your identity', '/login/recovery': 'Forgot PIN',
  '/login/recovery/code': 'Verify code', '/login/recovery/identity': 'Verify identity', '/login/recovery/pin': 'Create new PIN',
  '/login/password': 'Sign in with password', '/login/password/verify': 'Verify mobile number',

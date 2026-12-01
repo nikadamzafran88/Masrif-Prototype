@@ -2216,7 +2216,7 @@ label.access-option { min-height: 52px; justify-content: flex-start; }
 .eskeb-panel { justify-items: center; text-align: center; }
 .eskeb-logo { display: block; width: min(120px, 60%); height: auto; margin-bottom: 4px; }
 
-/* Profile: SKEB-Pro navy header band behind the status bar, title and account card. */
+/* Profile: SKEB navy header band behind the status bar, title and account card. */
 .app[data-screen="profile"] { --profile-band: linear-gradient(90deg,#0a2e81,#0f3181); }
 .app[data-screen="profile"] .status-spacer { visibility: visible; background: var(--profile-band); color: transparent; }
 .app[data-screen="profile"] > .screen-status.status-fixed { color: #fff; }
