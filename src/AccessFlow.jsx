@@ -285,7 +285,7 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
        </div>
        <label>Email address<input type="email" required inputMode="email" autoComplete="off" maxLength={120} value={values.email} onChange={event=>edit('email',event.target.value)}/></label>
      </section>
-     <small>Use fictional details for this demo.</small>
+     <small>Use demo details.</small>
      </form>
      <Scenarios><button className="text-button" onClick={next('/register/guardian')}>Guardian required</button></Scenarios>
    </AccessStep>
@@ -329,14 +329,14 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
      <Button kind="secondary" onClick={next('/register/details')}>Back to profile details</Button>
    </AccessStep>
    case '/register/consent': return <AccessStep heading="Review terms and consent" footer={<Button disabled={!accepted||!dataConsent} onClick={next('/register/credentials')}>Agree and continue</Button>}>
-     <details className="module-panel"><summary>Demo terms and privacy notice</summary><p>SKEB’s prototype uses fictional information to demonstrate account setup and verification. No bank application or identity check is submitted.</p></details>
+     <details className="module-panel"><summary>Demo terms and privacy notice</summary><p>SKEB’s prototype uses demo information to demonstrate account setup and verification. No bank application or identity check is submitted.</p></details>
      <PrivacyNoticeButton>Read the full Privacy Notice</PrivacyNoticeButton>
      <label className="check"><input type="checkbox" checked={accepted} onChange={event=>setAccepted(event.target.checked)}/> I accept the demo Terms of Use (required)</label>
      <label className="check"><input type="checkbox" checked={dataConsent} onChange={event=>setDataConsent(event.target.checked)}/> I consent to processing the demo details (required)</label>
      <label className="check"><input type="checkbox" checked={marketing} onChange={event=>setMarketing(event.target.checked)}/> Send me offers (optional)</label>
    </AccessStep>
    case '/register/credentials': return <PasswordStep mode="create" username={newCredentials?.username} onSuccess={record=>{setNewCredentials(record);go('/register/pin')}}/>
-   case '/register/pin': return <CodeScreen key={path} create logo={logo} onHelp={next('/profile/help')} heading="Create your PIN" description="Choose a fictional six-digit PIN for this browser session." action="Continue" onSuccess={value=>{setNewPin(value);go('/register/biometrics')}}/>
+   case '/register/pin': return <CodeScreen key={path} create logo={logo} onHelp={next('/profile/help')} heading="Create your PIN" description="Choose a six-digit PIN for this browser session." action="Continue" onSuccess={value=>{setNewPin(value);go('/register/biometrics')}}/>
    case '/register/biometrics': return <AccessStep heading="Enable biometrics" footer={<Button onClick={()=>{setNewBiometric(true);go('/register/funding')}}>Simulate biometrics</Button>}>
      <StatusPanel icon="user" text="Preview using biometrics for returning sign-in and transfer approval."/>
      <Button kind="secondary" onClick={()=>{setNewBiometric(false);go('/register/funding')}}>Skip for now</Button>
@@ -358,7 +358,7 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
    </AccessStep>
    case '/register/pending': return <AccessStep heading="Activation pending" footer={<Button onClick={next('/register/identity-review')}>Resume account setup</Button>}><StatusPanel icon="account" text="Finish reviewing your details and setting up your PIN before activating the demo account."/></AccessStep>
    case '/link-atlas': return <AccessStep heading="Link your ATLAS account" footer={<Button disabled={link.account.length!==12||link.mykad.length!==12} onClick={next('/link-atlas/pending')}>Link demo account</Button>}>
-     <div className="module-panel">{logo}<p>Use fictional details to preview account ownership verification.</p></div>
+     <div className="module-panel">{logo}<p>Use demo details to preview account ownership verification.</p></div>
      <label>ATLAS account number<input inputMode="numeric" autoComplete="off" value={link.account} onChange={event=>setLink({...link,account:event.target.value.replace(/\D/g,'').slice(0,12)})}/></label>
      <label>MyKad number<input inputMode="numeric" autoComplete="off" value={link.mykad} onChange={event=>setLink({...link,mykad:event.target.value.replace(/\D/g,'').slice(0,12)})}/></label>
      <button className="text-button" onClick={()=>setLink({account:'000000004812',mykad:'000000000000'})}>Use sample details</button>
@@ -639,7 +639,7 @@ function PasswordStep({mode,username:initialUsername='',stored,locked,logo,onBac
      <div className="password-signin-hero">
        <h1>Sign in to your <span>SKEB account</span></h1><p>Enter your demo username and password.</p>
      </div>
-   </>:<p>Use fictional credentials for this demo.</p>}
+   </>:<p>Use demo credentials.</p>}
    <form id="masrif-password-form" className="module-panel registration-form-card" onSubmit={submit}>
      <label>Username<input autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={40} required readOnly={resetting}
        value={username} onChange={event=>{setUsername(event.target.value);setError('')}}/></label>
@@ -671,7 +671,7 @@ function RegistrationAddress({address,onChange,onContinue}) {
  const error = attempted&&!validAddress(address)
  const edit = (field,value) => onChange({...address,[field]:value})
  return <AccessStep heading="Enter your residential address" footer={<Button type="submit" form="registration-address">Continue</Button>}>
-   <p>Use a fictional address in Malaysia.</p>
+   <p>Use an address in Malaysia.</p>
    <form id="registration-address" className="module-panel registration-form-card" onSubmit={event=>{
      event.preventDefault()
      setAttempted(true)
@@ -697,7 +697,7 @@ function RegistrationMobile({value,onChange,onContinue}) {
  const invalid = touched&&!normalized
  const display = value.startsWith('+60')&&normalized ? formatMobileDigits(normalized) : value
  return <AccessStep heading="Enter your mobile number" footer={<Button type="submit" form="registration-mobile">Continue</Button>}>
-   <p>Use a fictional Malaysian mobile number to try verification with a demo code.</p>
+   <p>Use a Malaysian mobile number to try verification with a demo code.</p>
    <form id="registration-mobile" className="stack" onSubmit={event=>{
      event.preventDefault()
      setTouched(true)
