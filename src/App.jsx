@@ -299,6 +299,7 @@ export default function App({preview=false}) {
       <header className={'hero-top home-toolbar'+(compactHeader?' compact':'')} aria-label="Home shortcuts">
         <button className="home-profile" aria-label={firstName+", open profile"} onClick={()=>go('/profile')}>
           <span className="avatar" aria-hidden="true">{nameInitials(profileName)}</span>
+          <span className="home-profile-gear" aria-hidden="true"><Icon name="settings" size={11}/></span>
         </button>
         <img className="home-logo" src="/brand/skeb-white.png" width="93" height="40" alt="SKEB"/>
         <button className="icon-button home-notifications" aria-label="Notifications" onClick={()=>go('/inbox')}><Icon name="bell" size={21}/></button>

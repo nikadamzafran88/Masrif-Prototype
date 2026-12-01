@@ -2262,3 +2262,6 @@ label.access-option { min-height: 52px; justify-content: flex-start; }
 .dark .hb-item + .hb-item { border-left-color: #ffffff1f; }
 .dark .hb-label { color: #b7c3e2; }
 .dark .hb-value, .dark .hb-eye { color: #fff; }
+
+.home-toolbar .home-profile { position: relative; overflow: visible; }
+.home-profile-gear { position: absolute; top: -3px; right: -3px; z-index: 1; width: 19px; height: 19px; display: grid; place-items: center; border-radius: 50%; background: #fff; color: #0b246e; border: 1.5px solid #0b246e; box-shadow: 0 2px 5px #00000040; }
