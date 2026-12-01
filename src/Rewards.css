@@ -78,3 +78,9 @@
 .rw-voucher-off .rw-codes { filter: grayscale(1); opacity: .35; }
 .rw-voucher-off .rw-code { opacity: .5; text-decoration: line-through; border-color: var(--line); }
 .rw-status-badge { padding: 4px 12px; border-radius: 99px; background: var(--line); color: var(--muted); font-weight: 800; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; }
+.rw-bar-light { background: #ffffff33; }
+.rw-bar-light i { background: #fff; }
+.rw-draw-row { display: grid; gap: 6px; }
+.rw-entered { margin: 0; padding: 8px 10px; border-radius: 10px; background: var(--green-bg); color: var(--green); font-size: .85rem; font-weight: 700; }
+.rw-prizes summary { cursor: pointer; font-weight: 700; font-size: .85rem; color: var(--accent); }
+.rw-prizes ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: .85rem; color: var(--muted); }
