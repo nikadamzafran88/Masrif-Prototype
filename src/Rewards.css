@@ -70,6 +70,11 @@
 .rw-terms { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--muted); font-size: .85rem; line-height: 1.4; }
 .rw-voucher { display: grid; gap: 6px; justify-items: center; text-align: center; padding: 14px; border-radius: 14px; background: var(--soft); border: 1px solid var(--line); }
 .rw-voucher small { color: var(--muted); }
-.rw-voucher-used .rw-code { opacity: .5; text-decoration: line-through; border-color: var(--line); }
 .rw-hot, .rw-chips { scrollbar-width: none; -ms-overflow-style: none; }
 .rw-hot::-webkit-scrollbar, .rw-chips::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.rw-codes { display: grid; gap: 10px; justify-items: center; padding: 12px; border-radius: 14px; background: #fff; }
+.rw-qr { width: 168px; height: 168px; image-rendering: pixelated; }
+.rw-barcode { width: 100%; max-width: 260px; height: auto; }
+.rw-voucher-off .rw-codes { filter: grayscale(1); opacity: .35; }
+.rw-voucher-off .rw-code { opacity: .5; text-decoration: line-through; border-color: var(--line); }
+.rw-status-badge { padding: 4px 12px; border-radius: 99px; background: var(--line); color: var(--muted); font-weight: 800; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; }

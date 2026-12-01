@@ -14,7 +14,10 @@ export const cashbackStart = {
 export const rewardsStart = {
   balance: 1250,
   expiring: 200,
-  mine: [],
+  mine: [
+    {id:'SKEB-4F2K9D1A',rewardId:'r2',title:'RM 10 meal voucher',brand:'Warung Nusantara',code:'SKEB-4F2K9D1A',expires:'31 Mar 2027',redeemed:'12 Nov 2026',used:'20 Nov 2026'},
+    {id:'SKEB-8B7C3E6F',rewardId:'r1',title:'RM 5 coffee voucher',brand:'Kedai Kopi Seri',code:'SKEB-8B7C3E6F',expires:'31 Oct 2026',redeemed:'5 Sep 2026'},
+  ],
   history: [
     {id:'h1',title:'Welcome bonus',detail:'1 Nov 2026',amount:500},
     {id:'h2',title:'Payment to Campus Bookshop',detail:'19 Nov 2026',amount:48},
