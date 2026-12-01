@@ -96,3 +96,5 @@
 .rw-tier-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .rw-tier-items li { display: flex; align-items: center; gap: 10px; font-size: .9rem; font-weight: 600; }
 .rw-tier-items .tile-icon { width: 30px; height: 30px; }
+.rw-hero-value { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.rw-hero-value .rw-level-pill { display: inline-block; padding: 4px 20px 6px; border-radius: 99px; color: #fff; font-size: 1.6rem; font-weight: 800; line-height: 1.2; box-shadow: inset 0 1px 0 #ffffff59, 0 2px 8px #00000040; }

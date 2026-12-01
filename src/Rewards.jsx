@@ -153,7 +153,7 @@ export function Rewards({go,records=[]}) {
   return <div className="module-flow rw">
     <section className="rw-hero" aria-label="Loyalty level">
       <small>Your loyalty level</small>
-      <strong className="rw-hero-value">{level} <span>member</span></strong>
+      <strong className="rw-hero-value"><span className="rw-level-pill" style={{background:`linear-gradient(135deg,${tierColours[level][0]},${tierColours[level][1]})`}}>{level}</span> <span>member</span></strong>
       <span className="rw-hero-sub">With SKEB for {plural(months,'month')}</span>
       <div className="rw-bar rw-bar-light" role="progressbar" aria-valuenow={levelProgress} aria-valuemin="0" aria-valuemax="100" aria-label="Progress to next level"><i style={{width:levelProgress+'%'}}/></div>
       <span className="rw-hero-sub">{nextLevel?plural(Math.max(0,nextLevel[1]-months),'more month')+' to reach '+nextLevel[0]:'You have reached the top level.'}</span>
