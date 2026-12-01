@@ -5,7 +5,7 @@ export const cashierCode = expiry => 'MASRIF-DEMO:CASHIER:'+expiry
 
 export function decodeDemoPayment(payload) {
   const receive = payload.match(/^MASRIF-DEMO:RECEIVE:(\d{1,10})$/)
-  if (receive) return {kind:'receive',name:'Farah Amin',amount:Number(receive[1])}
+  if (receive) return {kind:'receive',name:'Adam Zafran',amount:Number(receive[1])}
   const cashier = payload.match(/^MASRIF-DEMO:CASHIER:(\d{13})$/)
   if (cashier) return {kind:Number(cashier[1])>Date.now()?'cashier':'expired'}
   return {kind:payload==='MASRIF-DEMO:CAMPUS-BOOKSHOP'?'sample':'other'}

@@ -11,7 +11,7 @@ import { isNativeApp } from './saveFile'
 import { addDemoAlert, biometricKey } from './profileDemo'
 import { checkDemoCredentials, createDemoCredentials, credentialKey, sampleCredentials, savedCredentials, trustedDeviceKey } from './demoCredentials'
 
-const fixedValues = {mobile:'+60 10 000 0000',name:'Farah Amin',email:'farah@example.test'}
+const fixedValues = {mobile:'+60 10 000 0000',name:'Adam Zafran',email:'adam@example.test'}
 const firstSignInKey = 'masrif-demo-first-sign-in-pending'
 const checkpoints = new Set(['register','otp','details','mykad','selfie','verification','identity-review','address','attention','guardian','consent','credentials','pin','biometrics','funding','pending'].map(step=>step==='register'?'/register':'/register/'+step))
 const states = ['Johor','Kedah','Kelantan','Melaka','Negeri Sembilan','Pahang','Penang','Perak','Perlis','Sabah','Sarawak','Selangor','Terengganu','W.P. Kuala Lumpur','W.P. Labuan','W.P. Putrajaya']

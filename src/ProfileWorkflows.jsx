@@ -11,7 +11,7 @@ import { AtlasSupport, PrototypePrivacy } from './PrivacyPages'
 
 const contactKey = demoContactKey
 const ticketsKey = 'masrif-demo-support-tickets'
-const sampleContact = {mobile:'+60 10 000 0000',email:'farah@example.test'}
+const sampleContact = {mobile:'+60 10 000 0000',email:'adam@example.test'}
 const topics = ['Account access','Payments','Report fraud or lost phone','App feedback','Other']
 
 export function PersonalDetails() {
@@ -53,7 +53,7 @@ export function PersonalDetails() {
     </form>
   </FlowStep>
   return <div className="stack profile-details">
-    <FlowDetails rows={[[ 'Full name',saved.name||'Farah Amin' ],['MyKad number',saved.maskedMykad||'••••••-••-••••'],['Mobile number',saved.mobile],['Email address',saved.email],
+    <FlowDetails rows={[[ 'Full name',saved.name||'Adam Zafran' ],['MyKad number',saved.maskedMykad||'••••••-••-••••'],['Mobile number',saved.mobile],['Email address',saved.email],
       ...(saved.address?[['Residential address',[saved.address.line1,saved.address.line2,saved.address.postcode+' '+saved.address.city,saved.address.state].filter(Boolean).join(', ')]]:[])]}/>
     <p className="notice">Your verified name and MyKad are locked. Contact changes require a demo verification code. An identity check is also required for mobile changes.</p>
     <Button onClick={()=>{setDraft(saved);setNotice('');setPage('edit')}}>Edit contact details</Button>

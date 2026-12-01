@@ -1,0 +1,12 @@
+.ap-steps { display: grid; gap: 6px; }
+.ap-steps small { color: var(--muted); font-size: .8rem; font-weight: 600; }
+.ap-choices { display: grid; gap: 10px; }
+.ap-choice { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--soft); color: var(--ink); text-align: left; font: inherit; }
+.ap-choice > span:first-child { display: grid; gap: 4px; }
+.ap-choice small { color: var(--muted); font-size: .8rem; line-height: 1.4; }
+.ap-choice[aria-checked="true"] { border-color: var(--accent); background: var(--tint); }
+.ap-radio { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); }
+.ap-choice[aria-checked="true"] .ap-radio { border-color: var(--accent); background: radial-gradient(circle, var(--accent) 0 45%, transparent 50%); }
+.ap-details { gap: 8px; }
+.ap-details h3 { font-size: .95rem; }
+.ap-details small { color: var(--muted); }

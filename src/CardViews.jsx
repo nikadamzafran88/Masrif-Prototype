@@ -170,7 +170,7 @@ const cardTypes = [
   {value:'virtual', label:'Virtual debit card'},
   {value:'physical', label:'Physical debit card'},
 ]
-const demoHolder = 'Farah Amin'
+const demoHolder = 'Adam Zafran'
 const demoAddress = '12 Jalan Contoh, 50480 Kuala Lumpur'
 
 export function AddCard({onDone, onCancel}) {

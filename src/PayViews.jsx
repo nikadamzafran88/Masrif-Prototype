@@ -127,7 +127,7 @@ function ReceiveMoney({dark}) {
  const [custom,setCustom]=useState('')
  const generated=usePaymentCode(receiveCode(amount))
  function change(value) {setAmount(value);setView('code')}
- const card='SKEB demo receiving code\nFarah Amin · ATLAS •••• 4812\n'+(amount?money(amount):'Open amount')+'\nDemo only. No money will move.'
+ const card='SKEB demo receiving code\nAdam Zafran · ATLAS •••• 4812\n'+(amount?money(amount):'Open amount')+'\nDemo only. No money will move.'
  async function share() {
    try {
      const bytes=dataUrlBytes(generated.image)
@@ -144,12 +144,12 @@ function ReceiveMoney({dark}) {
  }
  const code=<div className="result-card demo-code receive-card">
   <div className="receive-brand-box"><img className="receive-brand-logo" src={dark?'/brand/skeb-white.png':'/brand/skeb-navy.png'} width="96" height="41" alt="SKEB"/></div>
-  <div className="receive-account"><strong>Farah Amin</strong><small>{amount?'Requested amount · '+money(amount):'ATLAS account •••• 4812'}</small></div>
+  <div className="receive-account"><strong>Adam Zafran</strong><small>{amount?'Requested amount · '+money(amount):'ATLAS account •••• 4812'}</small></div>
   <PaymentCodeDisplay result={generated} label="SKEB demo receiving QR code"/>
   <small>DEMO CODE · No money will move</small>
  </div>
  if(view==='amount') return <div className="stack pay-amount-presets"><h2>Set amount</h2>
-  <div className="module-panel"><strong>Farah Amin</strong><small>ATLAS account •••• 4812</small></div>
+  <div className="module-panel"><strong>Adam Zafran</strong><small>ATLAS account •••• 4812</small></div>
   <h3>Select amount (MYR)</h3><div className="preset-options">{[1000,2500,5000].map(value=><Button kind="secondary" key={value} onClick={()=>change(value)}>{money(value)}</Button>)}</div>
   <form className="stack" onSubmit={event=>{event.preventDefault();if(parseAmount(custom))change(parseAmount(custom))}}>
     <label>Custom amount (MYR)<input inputMode="decimal" value={custom} onChange={event=>setCustom(event.target.value)} placeholder="0.00"/></label>

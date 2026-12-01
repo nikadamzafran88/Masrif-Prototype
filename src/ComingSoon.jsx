@@ -2,8 +2,6 @@ import { Button, Icon } from './ui'
 
 /** Placeholder page for quick actions whose feature is still being built. */
 export const comingSoon = {
-  '/apply/account': ['Apply for account', 'account', 'Applying for a new account will be available here soon.'],
-  '/apply/card': ['Apply for card', 'card', 'Applying for a card will be available here soon.'],
   '/apply/business-card': ['Apply for business card', 'bag', 'Applying for a business card will be available here soon.'],
 }
 

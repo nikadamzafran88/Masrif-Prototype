@@ -39,7 +39,7 @@ function ProfileRow({title,detail,onClick,trailing}) {
 
 export function ProfileMenu({go}) {
  const [confirmLogout,setConfirmLogout] = useState(false)
- const name = readDemo(demoContactKey,{})?.name || 'Farah Amin'
+ const name = readDemo(demoContactKey,{})?.name || 'Adam Zafran'
  return <section className="stack profile-menu" aria-label="Profile options">
    <div className="profile-card"><span className="avatar" aria-hidden="true">{nameInitials(name)}</span><div><h2>{name}</h2><p>Atlas ••4812</p></div></div>
    {profileLinks.map(([label,slug])=><ProfileRow title={label} key={slug} onClick={()=>go('/profile/'+slug)}/>)}

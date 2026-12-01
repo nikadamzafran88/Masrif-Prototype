@@ -6,6 +6,7 @@ import { ModuleLanding } from './ModuleLanding'
 import { ComingSoon, comingSoon } from './ComingSoon'
 import { Cashback, RewardDelivery, Rewards } from './Rewards'
 import { Saving } from './Saving'
+import { ApplyAccount, ApplyCard } from './Applications'
 import { CompanionTool } from './CompanionTools'
 import { CompanionPrayerHeader } from './CompanionPrayerHeader'
 
@@ -27,6 +28,8 @@ export function Extras({path,go,balance,newTransfer,onPayment,dark=false,onCompa
  if(path.startsWith(companion+'/')) return <CompanionTool tool={path.split('/').at(-1)}/>
  if(path==='/cashback') return <Cashback go={go} onTransfer={onCredit}/>
  if(path==='/saving') return <Saving go={go}/>
+ if(path==='/apply/account') return <ApplyAccount go={go} balance={balance}/>
+ if(path==='/apply/card') return <ApplyCard go={go}/>
  if(path.startsWith('/rewards/delivery/')) return <RewardDelivery key={path} id={path.split('/').pop()} go={go} records={records}/>
  if(path==='/rewards'||path==='/rewards/cashback-rewards') return <Rewards go={go} records={records}/>
  if(Object.hasOwn(comingSoon,path)) return <ComingSoon path={path} go={go}/>

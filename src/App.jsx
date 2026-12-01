@@ -260,7 +260,7 @@ export default function App({preview=false}) {
   const step = path.split('/')[2]
   const access = Object.hasOwn(accessTitles,path)
   const [exitRequested,setExitRequested] = useState(false)
-  const profileName = readDemo(demoContactKey,{})?.name || 'Farah Amin'
+  const profileName = readDemo(demoContactKey,{})?.name || 'Adam Zafran'
   const firstName = profileName.trim().split(/\s+/)[0]
   const home = path==='/home'
   const accountView = tabIndex >= 0
@@ -420,7 +420,7 @@ export default function App({preview=false}) {
       setFilter('All')
       submitted.current=null
       for(const key of ['masrif-highlight','masrif-recent','masrif-demo-prayer-city']) sessionStorage.removeItem(key)
-      for(const key of ['masrif-plan','masrif-planning-budgets','masrif-planning-goals','masrif-planning-reminders','masrif-appearance','masrif-language','masrif-reading','masrif-reading-number','masrif-bookmark','masrif-demo-biometrics','masrif-demo-programmes','masrif-demo-marketing','masrif-demo-recipients','masrif-demo-pintar-applications','masrif-demo-cashback','masrif-demo-rewards-v2','masrif-demo-saving','masrif-demo-procurement','masrif-demo-personal-contact','masrif-demo-support-tickets','masrif-demo-alerts','masrif-demo-marketing-history','masrif-demo-consent','masrif-demo-device-removed','masrif-demo-credentials']) localStorage.removeItem(key)
+      for(const key of ['masrif-plan','masrif-planning-budgets','masrif-planning-goals','masrif-planning-reminders','masrif-appearance','masrif-language','masrif-reading','masrif-reading-number','masrif-bookmark','masrif-demo-biometrics','masrif-demo-programmes','masrif-demo-marketing','masrif-demo-recipients','masrif-demo-pintar-applications','masrif-demo-cashback','masrif-demo-rewards-v2','masrif-demo-saving','masrif-demo-applications','masrif-demo-procurement','masrif-demo-personal-contact','masrif-demo-support-tickets','masrif-demo-alerts','masrif-demo-marketing-history','masrif-demo-consent','masrif-demo-device-removed','masrif-demo-credentials']) localStorage.removeItem(key)
       sessionStorage.removeItem('masrif-session-demo-pin')
       sessionStorage.removeItem('masrif-session-demo-lock')
       for(const key of [signupDraftKey,attemptsKey,recoveryNoticeKey,signedOutKey,'masrif-session-trusted-device']) sessionStorage.removeItem(key)
