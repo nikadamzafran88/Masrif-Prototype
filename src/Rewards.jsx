@@ -4,7 +4,7 @@ import { FlowDetails, FlowStep } from './FeatureFlow'
 import { readDemo } from './demoStorage'
 import { addDemoAlert } from './profileDemo'
 import { money } from './demo'
-import { cashbackKey, cashbackStart, loyaltyLevels, luckyDraw, rewardsKey, rewardsStart } from './rewardsData'
+import { cashbackKey, cashbackStart, drawProgress, loyaltyLevels, luckyDraw, rewardsKey, rewardsStart } from './rewardsData'
 import { usePaymentCode } from './paymentCodes'
 import './Rewards.css'
 
@@ -84,35 +84,47 @@ export function Cashback({go}) {
 /* ---------- Rewards ---------- */
 
 const catalogue = [
-  {id:'r1',title:'Tote bag',brand:'SKEB Rewards',note:'Canvas tote with the SKEB logo',level:'Starter',category:'Everyday',hot:true,icon:'bag',terms:'Canvas, 38 x 42 cm. Colour may vary.'},
+  {id:'r1',title:'Tote bag',brand:'SKEB Rewards',note:'Canvas tote with the SKEB logo',level:'Bronze',category:'Everyday',hot:true,icon:'bag',terms:'Canvas, 38 x 42 cm. Colour may vary.'},
   {id:'r2',title:'Compact umbrella',brand:'SKEB Rewards',note:'Auto-open and windproof',level:'Silver',category:'Everyday',icon:'umbrella',terms:'Foldable 21-inch umbrella. Colour may vary.'},
   {id:'r5',title:'Travel mug',brand:'SKEB Rewards',note:'Keeps drinks hot for 6 hours',level:'Silver',category:'Drinkware',icon:'cup',terms:'350 ml stainless steel with a leak-proof lid.'},
   {id:'r3',title:'Thermos flask',brand:'SKEB Rewards',note:'Stainless steel, 500 ml',level:'Gold',category:'Drinkware',hot:true,icon:'cup',terms:'Double-wall vacuum flask. Keeps drinks hot or cold for 12 hours.'},
   {id:'r4',title:'Lunch box set',brand:'SKEB Rewards',note:'Leak-proof, two compartments',level:'Gold',category:'Everyday',icon:'bag',terms:'Microwave-safe lunch box with cutlery set.'},
+  {id:'r7',title:'Weekender bag',brand:'SKEB Rewards',note:'Water-resistant travel bag',level:'Diamond',category:'Gadgets',icon:'bag',terms:'35-litre duffel with shoe compartment. Colour may vary.'},
   {id:'r6',title:'Power bank',brand:'SKEB Rewards',note:'10,000 mAh, fast charging',level:'Platinum',category:'Gadgets',icon:'bolt',terms:'Comes with a charging cable. One-year warranty from the supplier.'},
 ]
 const categories = ['All','Drinkware','Everyday','Gadgets']
 const levelRank = name => loyaltyLevels.findIndex(([level])=>level===name)
 const plural = (count,word) => count+' '+word+(count===1?'':'s')
+const tierColours = {Bronze:['#8a5a2b','#c98b4e'],Silver:['#6c7889','#aab4c3'],Gold:['#a87b0a','#e0b73a'],Platinum:['#3f5f86','#86a6cf'],Diamond:['#1f6fae','#59b8f0']}
+function addMonths(iso,count) {
+  const date = new Date(iso)
+  date.setMonth(date.getMonth()+count)
+  return date.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}).replace('Sept','Sep')
+}
 function monthsSince(iso) {
   const start = new Date(iso), now = new Date()
   return Math.max(0,(now.getFullYear()-start.getFullYear())*12+now.getMonth()-start.getMonth()-(now.getDate()<start.getDate()?1:0))
 }
 
-export function Rewards({go}) {
+export function Rewards({go,records=[]}) {
   const [tab,setTab] = useState('Discover')
   const [category,setCategory] = useState('All')
   const [mineTab,setMineTab] = useState('Active')
   const [search,setSearch] = useState('')
   const [sheet,setSheet] = useState(null)
+  const [previewTier,setPreviewTier] = useState(null)
   const [data,setData] = useState(()=>readDemo(rewardsKey,rewardsStart))
   const save = next => { localStorage.setItem(rewardsKey,JSON.stringify(next)); setData(next) }
   const months = monthsSince(data.memberSince)
   const levelIndex = loyaltyLevels.reduce((found,[,needed],index)=>months>=needed?index:found,0)
   const level = loyaltyLevels[levelIndex][0]
+  const previewIndex = previewTier===null?levelIndex:previewTier
+  const [previewName,previewMonths] = loyaltyLevels[previewIndex]
+  const previewItems = catalogue.filter(item=>item.level===previewName)
   const nextLevel = loyaltyLevels[levelIndex+1]
   const levelProgress = nextLevel?Math.round((months-loyaltyLevels[levelIndex][1])/(nextLevel[1]-loyaltyLevels[levelIndex][1])*100):100
-  const entries = (data.spend>=luckyDraw.spendTarget?1:0)+(data.transactions>=luckyDraw.transactionTarget?1:0)
+  const draw = drawProgress(records)
+  const entries = (draw.spend>=luckyDraw.spendTarget?1:0)+(draw.transactions>=luckyDraw.transactionTarget?1:0)
   const entryNumbers = Array.from({length:entries},(_,index)=>'LD-'+String(data.drawBase+index).padStart(6,'0'))
   const active = sheet?.kind==='reward'?catalogue.find(item=>item.id===sheet.id):null
   const voucher = sheet?.kind==='voucher'?data.mine.find(item=>item.id===sheet.id):null
@@ -147,18 +159,35 @@ export function Rewards({go}) {
       <span className="rw-hero-sub">{nextLevel?plural(Math.max(0,nextLevel[1]-months),'more month')+' to reach '+nextLevel[0]:'You have reached the top level.'}</span>
       <Button onClick={()=>{setTab('Discover');document.getElementById('rw-catalogue')?.scrollIntoView({behavior:'smooth'})}}>Claim a reward</Button>
     </section>
+    <section className="rw-section" aria-label="Loyalty levels"><h2>Your milestones</h2>
+      <div className="rw-tiers" role="group" aria-label="Preview a level">{loyaltyLevels.map(([name,needed],index)=>{
+        const [from,to] = tierColours[name]
+        const state = index<levelIndex?'Reached':index===levelIndex?'Current':'Locked'
+        return <button key={name} className="rw-tier" data-state={state} aria-pressed={previewIndex===index} style={{background:`linear-gradient(145deg,${from},${to})`}} onClick={()=>setPreviewTier(index)}>
+          <small>{needed===0?'Start':plural(needed,'month')}</small><strong>{name}</strong><span>{state}</span>
+        </button>})}</div>
+      <div className="rw-card rw-tier-detail">
+        <div className="rw-row"><strong>{previewName} level</strong><span>{previewIndex===levelIndex?'Your level':previewIndex<levelIndex?'Reached':'Locked'}</span></div>
+        <small>{previewIndex<=levelIndex
+          ? (previewIndex===levelIndex?'You are here. You reached ':'You reached ')+previewName+' on '+addMonths(data.memberSince,previewMonths)+'.'
+          : plural(previewMonths-months,'more month')+' of using SKEB to unlock, around '+addMonths(data.memberSince,previewMonths)+'.'}</small>
+        <div className="rw-row"><span>Rewards unlocked at this level</span></div>
+        <ul className="rw-tier-items">{previewItems.length===0?<li>All rewards from the levels before it.</li>:previewItems.map(item=><li key={item.id}><span className="tile-icon"><Icon name={item.icon} size={16}/></span>{item.title}</li>)}</ul>
+        <small>Each level also keeps every reward from the levels before it.</small>
+      </div>
+    </section>
     <label className="rw-search"><Icon name="search" size={18}/><input type="search" value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search rewards" aria-label="Search rewards"/></label>
     <div className="segments" role="group" aria-label="Rewards sections">{['Discover','My rewards','History'].map(name=><button key={name} aria-pressed={tab===name} onClick={()=>setTab(name)}>{name}</button>)}</div>
     {tab==='Discover'&&<>
       {!query&&category==='All'&&<section className="rw-card rw-draw" aria-label="Lucky draw">
-        <div className="rw-row"><strong>{luckyDraw.name}</strong><span>Draw on {luckyDraw.date}</span></div>
-        <small>Spend {money(luckyDraw.spendTarget)} or make {luckyDraw.transactionTarget} transactions this month to enter. Each target you reach gives you one entry.</small>
-        {[['Spending',money(Math.min(data.spend,luckyDraw.spendTarget))+' of '+money(luckyDraw.spendTarget),data.spend/luckyDraw.spendTarget],
-          ['Transactions',Math.min(data.transactions,luckyDraw.transactionTarget)+' of '+luckyDraw.transactionTarget,data.transactions/luckyDraw.transactionTarget]].map(([label,text,ratio])=><div className="rw-draw-row" key={label}>
+        <div className="rw-row"><strong>{draw.name}</strong><span>Draw on {draw.date}</span></div>
+        <small>Spend {money(luckyDraw.spendTarget)} or make {luckyDraw.transactionTarget} payments or transfers this month to enter. Each target you reach gives you one entry.</small>
+        {[['Spending',money(Math.min(draw.spend,luckyDraw.spendTarget))+' of '+money(luckyDraw.spendTarget),draw.spend/luckyDraw.spendTarget],
+          ['Transactions',Math.min(draw.transactions,luckyDraw.transactionTarget)+' of '+luckyDraw.transactionTarget,draw.transactions/luckyDraw.transactionTarget]].map(([label,text,ratio])=><div className="rw-draw-row" key={label}>
           <div className="rw-row"><span>{label}</span><strong>{text}{ratio>=1?' ✓':''}</strong></div>
           <div className="rw-bar" role="progressbar" aria-valuenow={Math.min(100,Math.round(ratio*100))} aria-valuemin="0" aria-valuemax="100" aria-label={label+' progress'}><i style={{width:Math.min(100,Math.round(ratio*100))+'%'}}/></div>
         </div>)}
-        <p className={entries?'rw-entered':'rw-note'}>{entries?'You have '+plural(entries,'entry')+' · '+entryNumbers.join(', '):'You are not entered yet.'}</p>
+        <p className={entries?'rw-entered':'rw-note'}>{entries?'You have '+plural(entries,'entry')+' · '+entryNumbers.join(', '):'You are not entered yet. Make a payment or transfer to start earning entries.'}</p>
         <details className="rw-prizes"><summary>See prizes</summary><ul>{luckyDraw.prizes.map(prize=><li key={prize}>{prize}</li>)}</ul></details>
       </section>}
       {!query&&category==='All'&&<section className="rw-section"><h2>Popular items</h2>
@@ -188,7 +217,7 @@ export function Rewards({go}) {
           </button>})}</div>
       })()}
     </>}
-    {tab==='History'&&<div className="rw-list">{data.history.map(item=><div className="rw-item" key={item.id}><span><strong>{item.title}</strong><small>{item.detail}</small></span><span className="rw-code-small rw-used">{item.tag}</span></div>)}</div>}
+    {tab==='History'&&<div className="rw-list">{[...entryNumbers.map(number=>({id:number,title:'Lucky draw entry '+number,detail:draw.name,tag:'Draw entry'})),...data.history].map(item=><div className="rw-item" key={item.id}><span><strong>{item.title}</strong><small>{item.detail}</small></span><span className="rw-code-small rw-used">{item.tag}</span></div>)}</div>}
     <Button kind="secondary" onClick={()=>go('/rewards/cashback')}>See cashback</Button>
     {(active||voucher)&&<RewardSheet reward={active||voucherReward} voucher={voucher} status={voucher?voucherStatus(voucher):'Active'} fresh={sheet.fresh} level={level} locked={active?isLocked(active):false} claimed={active?isClaimed(active):false} monthsToUnlock={active?monthsToUnlock(active):0} onClose={closeSheet} onClaim={claim} onMine={()=>{setTab('My rewards');setMineTab('Active');closeSheet()}}/>}
   </div>

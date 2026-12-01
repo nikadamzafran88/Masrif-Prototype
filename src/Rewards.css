@@ -84,3 +84,15 @@
 .rw-entered { margin: 0; padding: 8px 10px; border-radius: 10px; background: var(--green-bg); color: var(--green); font-size: .85rem; font-weight: 700; }
 .rw-prizes summary { cursor: pointer; font-weight: 700; font-size: .85rem; color: var(--accent); }
 .rw-prizes ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: .85rem; color: var(--muted); }
+.rw-tiers { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 2px; scroll-snap-type: x proximity; scrollbar-width: none; }
+.rw-tiers::-webkit-scrollbar { display: none; }
+.rw-tier { flex: 0 0 104px; scroll-snap-align: start; display: grid; gap: 2px; justify-items: start; align-content: end; min-height: 96px; padding: 12px; border: 2px solid transparent; border-radius: 16px; color: #fff; text-align: left; }
+.rw-tier small { color: #ffffffd9; font-size: .72rem; }
+.rw-tier strong { font-size: 1rem; }
+.rw-tier span { margin-top: 4px; padding: 2px 8px; border-radius: 99px; background: #00000030; font-size: .68rem; font-weight: 700; }
+.rw-tier[data-state="Locked"] { filter: saturate(.55) brightness(.9); }
+.rw-tier[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.rw-tier-detail { gap: 10px; }
+.rw-tier-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rw-tier-items li { display: flex; align-items: center; gap: 10px; font-size: .9rem; font-weight: 600; }
+.rw-tier-items .tile-icon { width: 30px; height: 30px; }

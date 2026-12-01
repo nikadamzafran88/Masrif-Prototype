@@ -10,7 +10,7 @@ import { CompanionPrayerHeader } from './CompanionPrayerHeader'
 
 import { modules, tools, companion } from './routes'
 
-export function Extras({path,go,balance,newTransfer,onPayment,dark=false,onCompanionSummary}) {
+export function Extras({path,go,balance,newTransfer,onPayment,dark=false,onCompanionSummary,records=[]}) {
  if(path==='/modules') return <div className="two module-grid">{modules.map(([name,description,,slug])=><button className="feature-card" key={slug} onClick={()=>go('/modules/'+slug)}>
    <span className="feature-card-top">
      <img className="module-tile-art" src={'/masrif/module-'+slug+'-light.svg'} width="48" height="48" alt=""/>
@@ -25,7 +25,7 @@ export function Extras({path,go,balance,newTransfer,onPayment,dark=false,onCompa
  </div>
  if(path.startsWith(companion+'/')) return <CompanionTool tool={path.split('/').at(-1)}/>
  if(path==='/rewards/cashback') return <Cashback go={go}/>
- if(path==='/rewards'||path==='/rewards/cashback-rewards') return <Rewards go={go}/>
+ if(path==='/rewards'||path==='/rewards/cashback-rewards') return <Rewards go={go} records={records}/>
  if(Object.hasOwn(comingSoon,path)) return <ComingSoon path={path} go={go}/>
  const module = modules.find(([, , ,slug])=>path==='/modules/'+slug)
  if(module) return <ModuleLanding slug={module[3]} dark={dark}/>

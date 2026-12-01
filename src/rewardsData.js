@@ -12,13 +12,11 @@ export const cashbackStart = {
   ],
 }
 /* Loyalty rewards: levels come from how long the member has used SKEB. */
-export const loyaltyLevels = [['Starter',0],['Silver',3],['Gold',6],['Platinum',12]]
-export const luckyDraw = {name:'December lucky draw',date:'31 Dec 2026',spendTarget:50000,transactionTarget:10,
+export const loyaltyLevels = [['Bronze',0],['Silver',3],['Gold',6],['Platinum',12],['Diamond',24]]
+export const luckyDraw = {spendTarget:50000,transactionTarget:10,
   prizes:['Grand prize: RM 1,000 cash','2 winners: RM 200 shopping voucher each','10 winners: SKEB tote bag set']}
 export const rewardsStart = {
   memberSince: '2026-04-01',
-  spend: 52000,
-  transactions: 9,
   drawBase: 412,
   mine: [
     {id:'SKEB-4F2K9D1A',rewardId:'r1',title:'Tote bag',brand:'SKEB Rewards',code:'SKEB-4F2K9D1A',expires:'31 Mar 2027',redeemed:'12 Nov 2026',used:'20 Nov 2026'},
@@ -30,7 +28,6 @@ export const rewardsStart = {
     {id:'h3',title:'Claimed Compact umbrella',detail:'5 Sep 2026',tag:'Claimed'},
     {id:'h4',title:'Reached Gold level',detail:'1 Oct 2026',tag:'Level up'},
     {id:'h5',title:'Claimed Tote bag',detail:'12 Nov 2026',tag:'Claimed'},
-    {id:'h6',title:'Lucky draw entry LD-000412',detail:'Spent RM 500 · December draw',tag:'Draw entry'},
   ],
 }
 
@@ -40,4 +37,20 @@ export function homeBalances() {
     cashback: readDemo(cashbackKey, cashbackStart).balance,
     goPlus: 1325000,
   }
+}
+
+/* Lucky draw progress for the current month, counted from the account's real transactions:
+   successful payments and transfers out. Money coming in does not count. */
+export function drawProgress(records, now = new Date()) {
+  let spend = 0, transactions = 0
+  for (const item of records) {
+    if (item.amount >= 0 || (item.status && item.status !== 'Successful')) continue
+    const when = new Date(item.date)
+    if (Number.isNaN(when.getTime()) || when.getFullYear() !== now.getFullYear() || when.getMonth() !== now.getMonth()) continue
+    spend += -item.amount
+    transactions += 1
+  }
+  const month = now.toLocaleDateString('en-GB', {month:'long'})
+  const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
+  return {spend, transactions, name: month + ' lucky draw', date: lastDay + ' ' + month.slice(0, 3) + ' ' + now.getFullYear(), month}
 }
