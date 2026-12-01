@@ -13,11 +13,11 @@ export const cashbackStart = {
 }
 /* Loyalty rewards: levels come from how long the member has used SKEB. */
 export const loyaltyLevels = [['Bronze',0],['Silver',3],['Gold',6],['Platinum',12],['Diamond',24]]
-export const luckyDraw = {spendTarget:50000,transactionTarget:10,
-  prizes:['Grand prize: RM 1,000 cash','2 winners: RM 200 shopping voucher each','10 winners: SKEB tote bag set']}
+export const luckyDraw = {spendTarget:50000,transactionTarget:10}
 export const rewardsStart = {
   memberSince: '2026-04-01',
-  drawBase: 412,
+  drawNext: 412,
+  draws: {},
   mine: [
     {id:'SKEB-4F2K9D1A',rewardId:'r1',title:'Tote bag',brand:'SKEB Rewards',code:'SKEB-4F2K9D1A',expires:'31 Mar 2027',redeemed:'12 Nov 2026',used:'20 Nov 2026'},
     {id:'SKEB-8B7C3E6F',rewardId:'r2',title:'Compact umbrella',brand:'SKEB Rewards',code:'SKEB-8B7C3E6F',expires:'31 Oct 2026',redeemed:'5 Sep 2026'},
@@ -52,5 +52,5 @@ export function drawProgress(records, now = new Date()) {
   }
   const month = now.toLocaleDateString('en-GB', {month:'long'})
   const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
-  return {spend, transactions, name: month + ' lucky draw', date: lastDay + ' ' + month.slice(0, 3) + ' ' + now.getFullYear(), month}
+  return {spend, transactions, key: now.getFullYear() + '-' + (now.getMonth() + 1), name: month + ' lucky draw', date: lastDay + ' ' + month.slice(0, 3) + ' ' + now.getFullYear(), month}
 }

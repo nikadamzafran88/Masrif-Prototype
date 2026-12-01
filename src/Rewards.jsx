@@ -118,14 +118,14 @@ export function Rewards({go,records=[]}) {
   const months = monthsSince(data.memberSince)
   const levelIndex = loyaltyLevels.reduce((found,[,needed],index)=>months>=needed?index:found,0)
   const level = loyaltyLevels[levelIndex][0]
-  const previewIndex = previewTier===null?levelIndex:previewTier
-  const [previewName,previewMonths] = loyaltyLevels[previewIndex]
-  const previewItems = catalogue.filter(item=>item.level===previewName)
   const nextLevel = loyaltyLevels[levelIndex+1]
   const levelProgress = nextLevel?Math.round((months-loyaltyLevels[levelIndex][1])/(nextLevel[1]-loyaltyLevels[levelIndex][1])*100):100
   const draw = drawProgress(records)
   const entries = (draw.spend>=luckyDraw.spendTarget?1:0)+(draw.transactions>=luckyDraw.transactionTarget?1:0)
-  const entryNumbers = Array.from({length:entries},(_,index)=>'LD-'+String(data.drawBase+index).padStart(6,'0'))
+  const entryNumbers = data.draws?.[draw.key]||[]
+  const remainingEntries = entries-entryNumbers.length
+  const spendLeft = Math.max(0,luckyDraw.spendTarget-draw.spend)
+  const transactionsLeft = Math.max(0,luckyDraw.transactionTarget-draw.transactions)
   const active = sheet?.kind==='reward'?catalogue.find(item=>item.id===sheet.id):null
   const voucher = sheet?.kind==='voucher'?data.mine.find(item=>item.id===sheet.id):null
   const voucherReward = voucher?catalogue.find(item=>item.id===voucher.rewardId):null
@@ -145,6 +145,14 @@ export function Rewards({go,records=[]}) {
     if (alertsOn()) addDemoAlert('Updates','Reward claimed',active.title+' · '+code)
     setSheet({kind:'voucher',id:code,fresh:true})
   }
+  function participate() {
+    if (remainingEntries<=0) return
+    const next = data.drawNext??412
+    const number = 'LD-'+String(next).padStart(6,'0')
+    save({...data,drawNext:next+1,draws:{...data.draws,[draw.key]:[...entryNumbers,number]},
+      history:[{id:'h'+crypto.randomUUID().slice(0,8),title:'Lucky draw entry '+number,detail:draw.name,tag:'Draw entry'},...data.history]})
+    if (alertsOn()) addDemoAlert('Updates','Lucky draw entry confirmed',number+' · '+draw.name)
+  }
   const openReward = id => setSheet({kind:'reward',id})
   const openVoucher = id => setSheet({kind:'voucher',id})
   const closeSheet = () => setSheet(null)
@@ -163,32 +171,27 @@ export function Rewards({go,records=[]}) {
       <div className="rw-tiers" role="group" aria-label="Preview a level">{loyaltyLevels.map(([name,needed],index)=>{
         const [from,to] = tierColours[name]
         const state = index<levelIndex?'Reached':index===levelIndex?'Current':'Locked'
-        return <button key={name} className="rw-tier" data-state={state} aria-pressed={previewIndex===index} style={{background:`linear-gradient(145deg,${from},${to})`}} onClick={()=>setPreviewTier(index)}>
+        return <button key={name} className="rw-tier" data-state={state} aria-haspopup="dialog" style={{background:`linear-gradient(145deg,${from},${to})`}} onClick={()=>setPreviewTier(index)}>
           <small>{needed===0?'Start':plural(needed,'month')}</small><strong>{name}</strong><span>{state}</span>
         </button>})}</div>
-      <div className="rw-card rw-tier-detail">
-        <div className="rw-row"><strong>{previewName} level</strong><span>{previewIndex===levelIndex?'Your level':previewIndex<levelIndex?'Reached':'Locked'}</span></div>
-        <small>{previewIndex<=levelIndex
-          ? (previewIndex===levelIndex?'You are here. You reached ':'You reached ')+previewName+' on '+addMonths(data.memberSince,previewMonths)+'.'
-          : plural(previewMonths-months,'more month')+' of using SKEB to unlock, around '+addMonths(data.memberSince,previewMonths)+'.'}</small>
-        <div className="rw-row"><span>Rewards unlocked at this level</span></div>
-        <ul className="rw-tier-items">{previewItems.length===0?<li>All rewards from the levels before it.</li>:previewItems.map(item=><li key={item.id}><span className="tile-icon"><Icon name={item.icon} size={16}/></span>{item.title}</li>)}</ul>
-        <small>Each level also keeps every reward from the levels before it.</small>
-      </div>
     </section>
     <label className="rw-search"><Icon name="search" size={18}/><input type="search" value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search rewards" aria-label="Search rewards"/></label>
     <div className="segments" role="group" aria-label="Rewards sections">{['Discover','My rewards','History'].map(name=><button key={name} aria-pressed={tab===name} onClick={()=>setTab(name)}>{name}</button>)}</div>
     {tab==='Discover'&&<>
       {!query&&category==='All'&&<section className="rw-card rw-draw" aria-label="Lucky draw">
-        <div className="rw-row"><strong>{draw.name}</strong><span>Draw on {draw.date}</span></div>
-        <small>Spend {money(luckyDraw.spendTarget)} or make {luckyDraw.transactionTarget} payments or transfers this month to enter. Each target you reach gives you one entry.</small>
+        <img className="rw-draw-image" src="/masrif/lucky-draw.svg" width="390" height="150" alt={draw.name+' prizes'}/>
+        <div className="rw-draw-head"><strong>Prize reward of the month</strong><small>Draw on {draw.date}</small></div>
+        <h3 className="rw-prereq-title">Pre-requirements to participate</h3>
+        <small>Reach either target this month. Each target you reach earns one entry.</small>
         {[['Spending',money(Math.min(draw.spend,luckyDraw.spendTarget))+' of '+money(luckyDraw.spendTarget),draw.spend/luckyDraw.spendTarget],
           ['Transactions',Math.min(draw.transactions,luckyDraw.transactionTarget)+' of '+luckyDraw.transactionTarget,draw.transactions/luckyDraw.transactionTarget]].map(([label,text,ratio])=><div className="rw-draw-row" key={label}>
           <div className="rw-row"><span>{label}</span><strong>{text}{ratio>=1?' ✓':''}</strong></div>
           <div className="rw-bar" role="progressbar" aria-valuenow={Math.min(100,Math.round(ratio*100))} aria-valuemin="0" aria-valuemax="100" aria-label={label+' progress'}><i style={{width:Math.min(100,Math.round(ratio*100))+'%'}}/></div>
         </div>)}
-        <p className={entries?'rw-entered':'rw-note'}>{entries?'You have '+plural(entries,'entry')+' · '+entryNumbers.join(', '):'You are not entered yet. Make a payment or transfer to start earning entries.'}</p>
-        <details className="rw-prizes"><summary>See prizes</summary><ul>{luckyDraw.prizes.map(prize=><li key={prize}>{prize}</li>)}</ul></details>
+        {entryNumbers.length>0&&<p className="rw-entered">You are in the draw · {plural(entryNumbers.length,'entry')} · {entryNumbers.join(', ')}</p>}
+        {entries===0&&<p className="rw-note" role="status">Not eligible yet. Spend {money(spendLeft)} more or make {plural(transactionsLeft,'more payment')} or transfer to qualify.</p>}
+        {entries>0&&remainingEntries>0&&<p className="rw-note" role="status">You qualify. Tap participate to {entryNumbers.length===0?'enter the draw':'add your extra entry'}.</p>}
+        <Button disabled={remainingEntries<=0} onClick={participate}>{entries===0?'Participate in the draw':remainingEntries>0?(entryNumbers.length===0?'Participate in the draw':'Add your extra entry'):'You are in the draw'}</Button>
       </section>}
       {!query&&category==='All'&&<section className="rw-section"><h2>Popular items</h2>
         <div className="rw-hot">{hot.map(item=><button key={item.id} className="rw-hot-card" onClick={()=>openReward(item.id)}><span className="tile-icon"><Icon name={item.icon} size={20}/></span><strong>{item.title}</strong><small>{item.note}</small><b>{itemTag(item)}</b></button>)}</div>
@@ -217,8 +220,9 @@ export function Rewards({go,records=[]}) {
           </button>})}</div>
       })()}
     </>}
-    {tab==='History'&&<div className="rw-list">{[...entryNumbers.map(number=>({id:number,title:'Lucky draw entry '+number,detail:draw.name,tag:'Draw entry'})),...data.history].map(item=><div className="rw-item" key={item.id}><span><strong>{item.title}</strong><small>{item.detail}</small></span><span className="rw-code-small rw-used">{item.tag}</span></div>)}</div>}
+    {tab==='History'&&<div className="rw-list">{data.history.map(item=><div className="rw-item" key={item.id}><span><strong>{item.title}</strong><small>{item.detail}</small></span><span className="rw-code-small rw-used">{item.tag}</span></div>)}</div>}
     <Button kind="secondary" onClick={()=>go('/rewards/cashback')}>See cashback</Button>
+    {previewTier!==null&&<TierSheet index={previewTier} levelIndex={levelIndex} months={months} memberSince={data.memberSince} items={catalogue.filter(item=>item.level===loyaltyLevels[previewTier][0])} onClose={()=>setPreviewTier(null)}/>}
     {(active||voucher)&&<RewardSheet reward={active||voucherReward} voucher={voucher} status={voucher?voucherStatus(voucher):'Active'} fresh={sheet.fresh} level={level} locked={active?isLocked(active):false} claimed={active?isClaimed(active):false} monthsToUnlock={active?monthsToUnlock(active):0} onClose={closeSheet} onClaim={claim} onMine={()=>{setTab('My rewards');setMineTab('Active');closeSheet()}}/>}
   </div>
 }
@@ -265,6 +269,35 @@ function RewardSheet({reward,voucher,status,fresh,level,locked,claimed,monthsToU
         {!voucher&&<Button disabled={locked||claimed} onClick={onClaim}>{claimed?'Already claimed':locked?'Reach '+reward.level+' to unlock':'Claim this reward'}</Button>}
         {voucher&&fresh&&<Button kind="secondary" onClick={onMine}>View my rewards</Button>}
         {voucher&&!fresh&&<Button kind="secondary" onClick={onClose}>Close</Button>}
+      </div>
+    </div>
+  </div>
+}
+
+function TierSheet({index,levelIndex,months,memberSince,items,onClose}) {
+  useEffect(()=>{
+    const onKey = event => { if (event.key==='Escape') onClose() }
+    document.addEventListener('keydown',onKey)
+    return ()=>document.removeEventListener('keydown',onKey)
+  },[onClose])
+  const [name,needed] = loyaltyLevels[index]
+  const [from,to] = tierColours[name]
+  const state = index<levelIndex?'Reached':index===levelIndex?'Your level':'Locked'
+  const date = addMonths(memberSince,needed)
+  return <div className="rw-backdrop" onClick={onClose}>
+    <div className="rw-sheet rw-tier-sheet" role="dialog" aria-modal="true" aria-label={name+' level'} onClick={event=>event.stopPropagation()}>
+      <button className="rw-sheet-close" onClick={onClose} aria-label="Close">×</button>
+      <div className="rw-banner" style={{background:`linear-gradient(135deg,${from},${to})`}}>
+        <small>{needed===0?'Starting level':plural(needed,'month')+' with SKEB'}</small>
+        <strong>{name}</strong>
+        <span className="rw-tier-state">{state}</span>
+      </div>
+      <div className="rw-sheet-body">
+        <p className="rw-note">{index<=levelIndex?(index===levelIndex?'You are here. You reached '+name+' on '+date+'.':'You reached '+name+' on '+date+'.'):plural(needed-months,'more month')+' of using SKEB to unlock, around '+date+'.'}</p>
+        <h3>Rewards unlocked</h3>
+        <ul className="rw-tier-items">{items.length===0?<li>All rewards from the levels before it.</li>:items.map(item=><li key={item.id}><span className="tile-icon"><Icon name={item.icon} size={16}/></span>{item.title}</li>)}</ul>
+        <p className="rw-note">Each level keeps every reward from the levels before it.</p>
+        <Button kind="secondary" onClick={onClose}>Close</Button>
       </div>
     </div>
   </div>
