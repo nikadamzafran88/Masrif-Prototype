@@ -17,8 +17,7 @@
 <mask id="weaveMask"><rect width="390" height="300" fill="url(#fade)"/></mask>
 </defs>
 <g clip-path="url(#shape)">
-<rect width="390" height="300" fill="#070a24"/>
-<rect width="390" height="300" fill="url(#glow)" opacity=".6"/>
-<rect width="390" height="300" fill="url(#weave)" mask="url(#weaveMask)" opacity=".7"/>
+<rect width="390" height="300" fill="#08102e"/>
+<rect width="390" height="300" fill="url(#weave)" opacity=".4"/>
 </g>
 </svg>
