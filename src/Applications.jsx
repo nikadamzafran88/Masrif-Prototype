@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Button, Icon } from './ui'
 import { Dropdown } from './Dropdown'
-import { FlowDetails, FlowStep } from './FeatureFlow'
+import { DemoDocument, FlowDetails, FlowStep } from './FeatureFlow'
 import { readDemo } from './demoStorage'
 import { addDemoAlert } from './profileDemo'
 import { money, parseAmount, today } from './demo'
@@ -212,5 +212,125 @@ export function ApplyCard({go}) {
     </>}
     {error&&<p className="notice passcode-error" role="alert">{error}</p>}
     <Button type={(stage==='Card details'||stage==='Delivery')?'submit':'button'} form={(stage==='Card details'||stage==='Delivery')?'ap-card-form':undefined} onClick={(stage==='Card details'||stage==='Delivery')?undefined:next}>{stage==='Review'?'Submit application':'Continue'}</Button>
+  </FlowStep>
+}
+
+/* ---------- Apply for business card ---------- */
+
+const businessCards = [
+  ['debit','Business debit card','Spends straight from your business current account. Card fee RM 20.00.'],
+  ['charge','Business charge card-i','Pay the full statement balance every month. Subject to credit assessment. Annual fee RM 150.00.'],
+]
+const businessTypes = ['Sole proprietorship','Partnership','Sdn Bhd','Berhad']
+const industries = ['Retail and wholesale','Food and beverage','Services','Manufacturing','Construction','Technology','Education','Other']
+const yearsTrading = ['Less than 1 year','1 to 2 years','3 to 5 years','More than 5 years']
+const turnovers = ['Below RM 20,000','RM 20,000 to RM 99,999','RM 100,000 to RM 499,999','RM 500,000 and above']
+const roles = ['Owner','Partner','Director','Authorised signatory']
+const businessLimits = ['RM 5,000','RM 10,000','RM 20,000','RM 50,000']
+const businessLabels = ['Card type','Your business','Applicant and card','Delivery','Documents','Review']
+const businessTitles = ['Choose a business card','About your business','Applicant and card','Delivery address','Upload documents','Check your application']
+const emptyAddress = {line1:'',line2:'',postcode:'',city:'',state:''}
+
+function requiredDocuments(type,businessType) {
+  const list = ['SSM certificate','Business bank statement']
+  if (businessType==='Sdn Bhd'||businessType==='Berhad') list.push('Board resolution')
+  if (type==='charge') list.push('Financial statements')
+  return list
+}
+
+export function ApplyBusinessCard({go}) {
+  const [step,setStep] = useState(0)
+  const [form,setForm] = useState({type:'debit',business:'',registration:'',businessType:'',industry:'',years:'',turnover:'',role:'',cardName:holder.name.toUpperCase(),company:'',limit:businessLimits[1],address:emptyAddress,documents:{},agree:false,consent:false})
+  const [uploading,setUploading] = useState('')
+  const [error,setError] = useState('')
+  const [done,setDone] = useState(null)
+  const edit = (field,value) => { setForm(previous=>({...previous,[field]:value})); setError('') }
+  const editAddress = (field,value) => { setForm(previous=>({...previous,address:{...previous.address,[field]:value}})); setError('') }
+  const card = businessCards.find(([id])=>id===form.type)
+  const charge = form.type==='charge'
+  const documents = requiredDocuments(form.type,form.businessType)
+  const address = form.address
+  const addressText = [address.line1,address.line2].filter(Boolean).join(', ')+', '+address.postcode+' '+address.city+', '+address.state
+  const feeLabel = charge?'RM 150.00 a year':'RM 20.00'
+
+  function check() {
+    if (step===1) {
+      if (form.business.trim().length<3) return 'Enter the registered business name.'
+      if (!/^(\d{12}|\d{5,8}-?[A-Z])$/.test(form.registration.trim())) return 'Enter the SSM number, for example 202301012345 or 1234567-A.'
+      if (!(form.businessType&&form.industry&&form.years&&form.turnover)) return 'Choose an option for every question.'
+    }
+    if (step===2) {
+      if (!form.role) return 'Choose your role in the business.'
+      if (!/^[A-Z][A-Z ]{2,21}$/.test(form.cardName.trim())) return 'Enter the cardholder name, 3 to 22 letters.'
+      if (form.company.trim().length<3) return 'Enter the company name to print on the card.'
+    }
+    if (step===3&&!(address.line1.trim()&&/^\d{5}$/.test(address.postcode)&&address.city.trim()&&states.includes(address.state))) return 'Enter an address, a five-digit postcode, city or town, and state.'
+    if (step===4&&documents.some(name=>!form.documents[name])) return 'Attach every document to continue.'
+    if (step===5&&!(form.agree&&form.consent)) return 'Tick both boxes to submit your application.'
+    return ''
+  }
+
+  function next(event) {
+    event?.preventDefault()
+    const problem = check()
+    if (problem) { setError(problem); return }
+    if (step===1&&!form.company) setForm(previous=>({...previous,company:previous.business.toUpperCase().replace(/[^A-Z0-9& ]/g,'').slice(0,22)}))
+    if (step<businessLabels.length-1) { setStep(step+1); return }
+    const entry = {kind:'business-card',title:'Apply for '+card[1].toLowerCase(),reference:newReference('BIZ'),date:today(),status:'Under review'}
+    saveApplication(entry)
+    setDone(entry)
+  }
+  const back = step===0 ? ()=>go('/home') : ()=>{setError('');setStep(step-1)}
+
+  if (uploading) return <DemoDocument label={uploading} onCancel={()=>setUploading('')} onComplete={fileName=>{edit('documents',{...form.documents,[uploading]:fileName});setUploading('')}}/>
+
+  if (done) return <Done go={go} title={card[1]} reference={done.reference} note={charge?'We will assess your application and may ask for more information.':'Your card will be delivered after approval.'} rows={[['Business',form.business.trim()],['Card',card[1]],['Cardholder',form.cardName.trim()],['Delivery to',addressText],['Status','Under review'],['Decision',charge?'Within 5 to 7 working days':'Within 3 to 5 working days']]}/>
+
+  const usesForm = step===1||step===2||step===3
+  return <FlowStep title={businessTitles[step]} back={back} backLabel={step===0?'Cancel':'Back'}>
+    <Steps index={step} labels={businessLabels}/>
+    {step===0&&<>
+      <Choices label="Business card type" options={businessCards} value={form.type} onChange={value=>edit('type',value)}/>
+      <PreviousApplications kind="business-card"/>
+    </>}
+    {step===1&&<form id="ap-business-form" className="module-panel registration-form-card" onSubmit={next} noValidate>
+      <label>Business name<input autoComplete="organization" maxLength={80} value={form.business} onChange={event=>edit('business',event.target.value)}/></label>
+      <label>SSM registration number<input autoComplete="off" maxLength={12} placeholder="202301012345" value={form.registration} onChange={event=>edit('registration',event.target.value.toUpperCase().replace(/[^A-Z0-9-]/g,''))}/></label>
+      <Dropdown label="Business type" value={form.businessType} options={businessTypes} onChange={value=>edit('businessType',value)}/>
+      <Dropdown label="Nature of business" value={form.industry} options={industries} onChange={value=>edit('industry',value)}/>
+      <Dropdown label="Years operating" value={form.years} options={yearsTrading} onChange={value=>edit('years',value)}/>
+      <Dropdown label="Monthly turnover" value={form.turnover} options={turnovers} onChange={value=>edit('turnover',value)}/>
+    </form>}
+    {step===2&&<>
+      <YourDetails/>
+      <form id="ap-business-form" className="module-panel registration-form-card" onSubmit={next} noValidate>
+        <Dropdown label="Your role in the business" value={form.role} options={roles} onChange={value=>edit('role',value)}/>
+        <label>Cardholder name<input autoComplete="off" maxLength={22} value={form.cardName} onChange={event=>edit('cardName',event.target.value.toUpperCase().replace(/[^A-Z ]/g,''))}/></label>
+        <label>Company name on card<input autoComplete="off" maxLength={22} value={form.company} onChange={event=>edit('company',event.target.value.toUpperCase().replace(/[^A-Z0-9& ]/g,''))}/></label>
+        <Dropdown label={charge?'Requested monthly limit':'Monthly spending limit'} value={form.limit} options={businessLimits} onChange={value=>edit('limit',value)}/>
+      </form>
+    </>}
+    {step===3&&<form id="ap-business-form" className="module-panel registration-form-card" onSubmit={next} noValidate>
+      <small>Where should we send the card?</small>
+      <label>Address line 1<input autoComplete="address-line1" maxLength={100} value={address.line1} onChange={event=>editAddress('line1',event.target.value)}/></label>
+      <label>Address line 2 <small>Optional</small><input autoComplete="address-line2" maxLength={100} value={address.line2} onChange={event=>editAddress('line2',event.target.value)}/></label>
+      <div className="registration-address-locality">
+        <label>Postcode<input inputMode="numeric" autoComplete="postal-code" maxLength={5} value={address.postcode} onChange={event=>editAddress('postcode',event.target.value.replace(/\D/g,''))}/></label>
+        <label>City or town<input autoComplete="address-level2" maxLength={60} value={address.city} onChange={event=>editAddress('city',event.target.value)}/></label>
+      </div>
+      <Dropdown label="State or federal territory" value={address.state} options={states} onChange={value=>editAddress('state',value)}/>
+      <button type="button" className="text-button" onClick={()=>{edit('address',registeredAddress)}}>Use sample address</button>
+    </form>}
+    {step===4&&<div className="rw-list">{documents.map(name=><button type="button" className="rw-item rw-item-button" key={name} onClick={()=>{setError('');setUploading(name)}}>
+      <span><strong>{name}</strong><small>{form.documents[name]||'Not attached yet'}</small></span>
+      <span className={form.documents[name]?'rw-code-small rw-used':'rw-code-small'}>{form.documents[name]?'Attached ✓':'Attach'}</span>
+    </button>)}</div>}
+    {step===5&&<>
+      <FlowDetails rows={[['Card',card[1]],['Business',form.business.trim()],['SSM number',form.registration],['Business type',form.businessType],['Nature of business',form.industry],['Years operating',form.years],['Monthly turnover',form.turnover],['Your role',form.role],['Cardholder',form.cardName.trim()],['Company on card',form.company.trim()],[charge?'Requested limit':'Spending limit',form.limit],['Delivery to',addressText],['Documents',documents.length+' attached'],['Card fee',feeLabel]]}/>
+      <label className="check"><input type="checkbox" checked={form.agree} onChange={event=>edit('agree',event.target.checked)}/> {charge?'I accept the charge card terms, the annual fee, and paying the full balance every month':'I accept the business debit card terms and the RM 20.00 card fee'}</label>
+      <label className="check"><input type="checkbox" checked={form.consent} onChange={event=>edit('consent',event.target.checked)}/> I am authorised to apply for this business and agree to business and credit checks</label>
+    </>}
+    {error&&<p className="notice passcode-error" role="alert">{error}</p>}
+    <Button type={usesForm?'submit':'button'} form={usesForm?'ap-business-form':undefined} onClick={usesForm?undefined:next}>{step===5?'Submit application':'Continue'}</Button>
   </FlowStep>
 }
