@@ -116,7 +116,7 @@
 .mk-timeline small { font-size: .78rem; color: var(--muted); }
 .mk-timeline b { font-size: .92rem; }
 .mk-dot { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--line); background: var(--soft); font-weight: 800; font-size: .8rem; z-index: 1; }
-.mk-timeline li[data-state="done"] .mk-dot { background: var(--green); border-color: var(--green); color: #fff; }
+.mk-timeline li[data-state="done"] .mk-dot { background: var(--green); border-color: var(--green); color: var(--bg); }
 .mk-timeline li[data-state="now"] { color: var(--ink); }
 .mk-timeline li[data-state="now"] .mk-dot { border-color: var(--accent); background: var(--tint); }
 .mk-escrow { gap: 8px; border-left: 4px solid var(--accent); }

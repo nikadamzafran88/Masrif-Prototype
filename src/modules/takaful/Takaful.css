@@ -23,7 +23,7 @@
 .tk-stages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; font-size: .75rem; color: var(--muted); }
 .tk-stages li { display: grid; gap: 6px; justify-items: center; font-weight: 600; }
 .tk-stages li span { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--soft); border: 1.5px solid var(--line); font-weight: 800; }
-.tk-stages li[data-state="done"] span { background: var(--green); border-color: var(--green); color: #fff; }
+.tk-stages li[data-state="done"] span { background: var(--green); border-color: var(--green); color: var(--bg); }
 .tk-stages li[data-state="now"] { color: var(--ink); }
 .tk-stages li[data-state="now"] span { border-color: var(--accent); color: var(--accent); background: var(--tint); }
 .tk-ask { gap: 8px; border-left: 4px solid #d9a21b; }
