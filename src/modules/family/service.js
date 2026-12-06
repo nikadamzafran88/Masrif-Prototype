@@ -61,3 +61,15 @@ export function planAllowance(child, today, parentBalance, newId) {
 }
 
 export const newInvite = () => 'FAM-' + crypto.randomUUID().slice(0, 6).toUpperCase()
+
+/* Pays from a linked child's wallet: checks the parent's rules, then returns the child with the payment recorded,
+   or with a declined entry and the reason. Used by the Family shop screen and by SKEB Campus, so the rules live in one place. */
+export function payFromChild(child, {id, name, category, amount}, today) {
+  const check = checkPayment(child, {amount, category}, today)
+  if (check.code === 'amount') return {check, child}
+  if (!check.ok) return {check, child: {...child, records: [{id, name, category, amount: -amount, date: today, status: 'Declined', reason: check.reason}, ...child.records]}}
+  return {check, child: {...child, balance: child.balance - amount, allowOnce: (child.allowOnce || []).filter(item => item !== category), records: [{id, name, category, amount: -amount, date: today, status: 'Successful'}, ...child.records]}}
+}
+
+/* Puts money back after a refund. */
+export const refundToChild = (child, {id, name, category, amount}, today) => ({...child, balance: child.balance + amount, records: [{id, name: 'Refund · ' + name, category, amount, date: today, status: 'Successful'}, ...child.records]})

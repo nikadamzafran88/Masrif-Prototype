@@ -10,7 +10,7 @@ import { money, parseAmount } from '../../demo'
 import { idKey, idStart } from '../id/data'
 import { visibleToParent } from '../id/service'
 import { categories, familyKey, familyStart, notShared, relations, sharedWithParent, shops } from './data'
-import { categoryTotals, checkPayment, fmt, isoDay, monthStart, newInvite, planAllowance, spentSince, weekStart } from './service'
+import { categoryTotals, fmt, isoDay, monthStart, newInvite, payFromChild, planAllowance, spentSince, weekStart } from './service'
 import './Family.css'
 
 /* SKEB Family: a parent funds a linked child on a schedule, sets limits and blocked categories, and sees where the money goes.
@@ -164,14 +164,13 @@ export function Family({go, balance = 0, onSpend, role = 'parent'}) {
     const shop = shops.find(entry => entry.id === shopId)
     const value = penny(amount)
     if (!shop) { setError('Choose where you are paying.'); return }
-    const check = checkPayment(viewChild, {amount: value, category: shop.category}, today)
+    const {check, child: updated} = payFromChild(viewChild, {id: crypto.randomUUID(), name: shop.name, category: shop.category, amount: value}, today)
     if (check.code === 'amount') { setError(check.reason); return }
+    setChild(viewChild.id, () => updated)
     if (!check.ok) {
-      setChild(viewChild.id, entry => ({records: [{id: crypto.randomUUID(), name: shop.name, category: shop.category, amount: -value, date: today, status: 'Declined', reason: check.reason}, ...entry.records]}))
       alertMe(check.code === 'blocked' ? 'Blocked payment' : 'Payment declined', viewChild.name + ' tried ' + money(value) + ' at ' + shop.name + '. ' + check.reason)
       setResult({ok: false, text: check.reason, code: check.code, category: shop.category}); setError(''); setPage('paid'); return
     }
-    setChild(viewChild.id, entry => ({balance: entry.balance - value, allowOnce: entry.allowOnce.filter(item => item !== shop.category), records: [{id: crypto.randomUUID(), name: shop.name, category: shop.category, amount: -value, date: today, status: 'Successful'}, ...entry.records]}))
     const dayLimit = viewChild.policy.perDay
     if (dayLimit && spentSince(viewChild.records, today) + value >= dayLimit) alertMe('Daily limit reached', viewChild.name + ' has used the daily limit of ' + money(dayLimit))
     setResult({ok: true, text: money(value) + ' paid to ' + shop.name + '.', code: 'ok', category: shop.category}); setError(''); setPage('paid')
