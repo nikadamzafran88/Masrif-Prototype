@@ -11,6 +11,7 @@ import { idKey, idStart } from '../id/data'
 import { visibleToParent } from '../id/service'
 import { categories, familyKey, familyStart, notShared, relations, sharedWithParent, shops } from './data'
 import { categoryTotals, fmt, isoDay, monthStart, newInvite, payFromChild, planAllowance, spentSince, weekStart } from './service'
+import { ModuleHero, Row, Rows } from '../native'
 import './Family.css'
 
 /* SKEB Family: a parent funds a linked child on a schedule, sets limits and blocked categories, and sees where the money goes.
@@ -40,7 +41,8 @@ function Bars({rows}) {
 }
 function Txn({entry}) {
   const declined = entry.status === 'Declined'
-  return <div className="rw-item"><span><strong>{entry.name}</strong><small>{entry.category} · {fmt(entry.date)}{declined ? ' · ' + entry.reason : ''}</small></span><b className={declined ? 'fm-declined' : entry.amount > 0 ? 'fm-in' : ''}>{declined ? 'Declined' : (entry.amount > 0 ? '+' : '−') + money(Math.abs(entry.amount))}</b></div>
+  return <Row icon={entry.amount > 0 ? 'cashback' : 'bag'} direction={declined ? undefined : entry.amount > 0 ? 'in' : 'out'} title={entry.name} sub={entry.category + ' · ' + fmt(entry.date) + (declined ? ' · ' + entry.reason : '')}
+    {...(declined ? {chip: 'Declined', tone: 'warn'} : {amount: (entry.amount > 0 ? '+' : '−') + money(Math.abs(entry.amount))})}/>
 }
 
 export function Family({go, balance = 0, onSpend, role = 'parent'}) {
@@ -187,15 +189,12 @@ export function Family({go, balance = 0, onSpend, role = 'parent'}) {
   }
   const startAsk = (kind, category = '') => { setAsk({kind, category, text: ''}); setAmount(''); setError(''); setPage('ask') }
 
-  const switcher = <p className="rw-note">You are using SKEB as a {role === 'student' ? 'student' : 'parent'}. Change this in Profile.</p>
-
-  if (view === 'none') return <div className="module-flow rw fm">{switcher}<div className="module-panel"><h3>No parent linked yet</h3><p>When a parent invites you, the invite appears here. To try the parent side, change your role to Parent in Profile.</p></div></div>
+  if (view === 'none') return <div className="module-flow rw fm"><div className="module-panel"><h3>No parent linked yet</h3><p>When a parent invites you, the invite appears here. To try the parent side, change your role to Parent in Profile.</p></div></div>
 
   /* ---------- child view ---------- */
   if (view !== 'parent' && viewChild) {
     if (viewChild.status === 'pending') return <div className="module-flow rw fm">
-      {switcher}
-      <section className="rw-hero"><small>Family invite</small><strong className="rw-hero-value">Link with your parent</strong><span className="rw-hero-sub">Invite code {viewChild.invite}</span></section>
+      <ModuleHero label="Family invite" value="Link with your parent" sub={'Invite code ' + viewChild.invite}/>
       <div className="module-panel"><h3>Your parent can see</h3><ul className="fm-list">{sharedWithParent.map(text => <li key={text}>{text}</li>)}</ul></div>
       <div className="module-panel"><h3>Your parent cannot see</h3><ul className="fm-list">{notShared.map(text => <li key={text}>{text}</li>)}</ul></div>
       <p className="rw-note">You can ask your parent for more money or to unblock something. You choose whether to accept.</p>
@@ -234,19 +233,17 @@ export function Family({go, balance = 0, onSpend, role = 'parent'}) {
     const mine = viewChild
     const week = spentSince(mine.records, weekStart(today))
     return <div className="module-flow rw fm">
-      {switcher}
-      <section className="rw-hero" aria-label="My wallet"><small>{mine.name}’s wallet</small><strong className="rw-hero-value">{money(mine.balance)}</strong>
-        <span className="rw-hero-sub">{allowanceText(mine)} · spent {money(week)} this week</span>
-        <div className="saving-actions"><Button onClick={() => { setResult(null); setShopId(''); setAmount(''); setError(''); setPage('pay') }}>Pay a shop</Button><Button kind="secondary" onClick={() => startAsk('Money')}>Ask for money</Button></div>
-      </section>
+      <ModuleHero label={mine.name + '’s wallet'} value={money(mine.balance)} note="My wallet" sub={allowanceText(mine) + ' · spent ' + money(week) + ' this week'} actions={[
+        {label: 'Pay a shop', icon: 'scan', onClick: () => { setResult(null); setShopId(''); setAmount(''); setError(''); setPage('pay') }},
+        {label: 'Ask for money', icon: 'cashback', onClick: () => startAsk('Money')}]}/>
       <section className="rw-section"><h2>Your rules</h2>
         <div className="module-panel fm-rules"><strong>{limitText(mine)}</strong>
           <small>{mine.policy.blocked.length ? 'Blocked: ' + mine.policy.blocked.join(', ') : 'No blocked categories'}</small>
           {mine.allowOnce.length > 0 && <small className="fm-in">Allowed once: {mine.allowOnce.join(', ')}</small>}
           <small>Your parent can see your balance and payments.</small></div>
       </section>
-      {mine.requests.length > 0 && <section className="rw-section"><h2>Your requests</h2><div className="rw-list">{mine.requests.slice(0, 4).map(req => <div className="rw-item" key={req.id}><span><strong>{req.kind === 'Money' ? 'Money ' + money(req.amount) : 'Use ' + req.category}</strong><small>{fmt(req.date)}{req.text ? ' · ' + req.text : ''}</small></span><span className="mk-chip" data-tone={req.status === 'Approved' ? 'ok' : req.status === 'Pending' ? 'warn' : ''}>{req.status}</span></div>)}</div></section>}
-      <section className="rw-section"><h2>Recent payments</h2><div className="rw-list">{mine.records.slice(0, 6).map(entry => <Txn key={entry.id} entry={entry}/>)}</div>{mine.records.length === 0 && <p className="rw-note">No payments yet.</p>}</section>
+      {mine.requests.length > 0 && <section className="rw-section"><h2>Your requests</h2><Rows label="Your requests">{mine.requests.slice(0, 4).map(req => <Row key={req.id} icon="mail" title={req.kind === 'Money' ? 'Money ' + money(req.amount) : 'Use ' + req.category} sub={fmt(req.date) + (req.text ? ' · ' + req.text : '')} chip={req.status} tone={req.status === 'Approved' ? 'ok' : req.status === 'Pending' ? 'warn' : 'open'}/>)}</Rows></section>}
+      <section className="rw-section"><h2>Recent payments</h2>{mine.records.length > 0 && <Rows label="Recent payments">{mine.records.slice(0, 6).map(entry => <Txn key={entry.id} entry={entry}/>)}</Rows>}{mine.records.length === 0 && <p className="rw-note">No payments yet.</p>}</section>
     </div>
   }
 
@@ -316,7 +313,7 @@ export function Family({go, balance = 0, onSpend, role = 'parent'}) {
     return <FlowStep title={child.name + '’s spending'} back={back} backLabel={'Back to ' + child.name}>
       <div className="rw-chips" role="group" aria-label="Period">{['This week', 'This month', 'All'].map(name => <button type="button" key={name} aria-pressed={period === name} onClick={() => setPeriod(name)}>{name}</button>)}</div>
       <section className="rw-section"><h2>By category</h2><Bars rows={categoryTotals(child.records, since)}/></section>
-      <section className="rw-section"><h2>Transactions</h2><div className="rw-list">{list.map(entry => <Txn key={entry.id} entry={entry}/>)}</div>{list.length === 0 && <p className="rw-note">Nothing in this period.</p>}</section>
+      <section className="rw-section"><h2>Transactions</h2>{list.length > 0 && <Rows label="Transactions">{list.map(entry => <Txn key={entry.id} entry={entry}/>)}</Rows>}{list.length === 0 && <p className="rw-note">Nothing in this period.</p>}</section>
     </FlowStep>
   }
 
@@ -327,10 +324,8 @@ export function Family({go, balance = 0, onSpend, role = 'parent'}) {
 
   if (page === 'requests') return <FlowStep title="Requests" back={() => { setError(''); setPage('home') }} backLabel="Back to Family">
     {store.children.every(entry => entry.requests.length === 0) ? <p className="rw-note">No requests yet. When a child asks for money or an unblock, it shows here.</p>
-      : <div className="rw-list">{store.children.flatMap(owner => owner.requests.map(req => ({owner, req}))).sort((a, b) => (a.req.status === 'Pending' ? 0 : 1) - (b.req.status === 'Pending' ? 0 : 1)).map(({owner, req}) => <div className="rw-item fm-request" key={req.id}>
-          <span><strong>{owner.name}: {req.kind === 'Money' ? 'asks for ' + money(req.amount) : 'asks to use ' + req.category}</strong><small>{fmt(req.date)}{req.text ? ' · ' + req.text : ''}</small></span>
-          {req.status === 'Pending' ? <span className="fm-actions"><Button onClick={() => decide(owner, req, true)}>Approve</Button><Button kind="secondary" onClick={() => decide(owner, req, false)}>Decline</Button></span> : <span className="mk-chip" data-tone={req.status === 'Approved' ? 'ok' : ''}>{req.status}</span>}
-        </div>)}</div>}
+      : <Rows label="Requests">{store.children.flatMap(owner => owner.requests.map(req => ({owner, req}))).sort((a, b) => (a.req.status === 'Pending' ? 0 : 1) - (b.req.status === 'Pending' ? 0 : 1)).map(({owner, req}) => <Row key={req.id} icon="mail" title={owner.name + ': ' + (req.kind === 'Money' ? 'asks for ' + money(req.amount) : 'asks to use ' + req.category)} sub={fmt(req.date) + (req.text ? ' · ' + req.text : '')}
+          {...(req.status === 'Pending' ? {aside: <span className="fm-actions"><Button onClick={() => decide(owner, req, true)}>Approve</Button><Button kind="secondary" onClick={() => decide(owner, req, false)}>Decline</Button></span>} : {chip: req.status, tone: req.status === 'Approved' ? 'ok' : 'open'})}/>)}</Rows>}
     {error && <p className="notice passcode-error" role="alert">{error}</p>}
   </FlowStep>
 
@@ -339,20 +334,19 @@ export function Family({go, balance = 0, onSpend, role = 'parent'}) {
     const since = monthStart(today)
     const shared = visibleToParent(readDemo(idKey, idStart))
     return <FlowStep title={child.name} back={() => { setError(''); setPage('home') }} backLabel="Back to Family">
-      <section className="rw-hero" aria-label={child.name + ' summary'}><small>{child.relation} · age {child.age}</small><strong className="rw-hero-value">{money(child.balance)}</strong>
-        <span className="rw-hero-sub">{child.status === 'pending' ? 'Waiting to accept · code ' + child.invite : allowanceText(child)}</span>
-        {child.status === 'active' && <div className="saving-actions"><Button onClick={() => { setAmount(''); setError(''); setPage('send') }}>Send money</Button><Button kind="secondary" onClick={openAllowance}>{child.allowance ? 'Change allowance' : 'Set allowance'}</Button></div>}
-      </section>
+      <ModuleHero label={child.relation + ' · age ' + child.age} value={money(child.balance)} note={child.name + ' summary'} sub={child.status === 'pending' ? 'Waiting to accept · code ' + child.invite : allowanceText(child)} actions={child.status === 'active' ? [
+        {label: 'Send money', icon: 'cashback', onClick: () => { setAmount(''); setError(''); setPage('send') }},
+        {label: child.allowance ? 'Allowance' : 'Set allowance', icon: 'history', onClick: openAllowance}] : []}/>
       {child.status === 'pending' ? <div className="module-panel"><p>{child.name} has not accepted yet. Nothing is shared and no control is active. To try the child’s side, change your role to Student in Profile.</p></div> : <>
         {(child.missedRuns || []).length > 0 && <div className="module-panel mk-escrow mk-escrow-off" role="alert"><strong>Allowance missed</strong><small>Not enough money on {child.missedRuns.map(fmt).join(', ')}. Add money to your account.</small></div>}
-        <div className="rw-list">
-          <button type="button" className="rw-item rw-item-button" onClick={openLimits}><span><strong>Limits and blocks</strong><small>{limitText(child)}{child.policy.blocked.length ? ' · blocked: ' + child.policy.blocked.join(', ') : ''}</small></span><Icon name="arrow" size={18}/></button>
-          <button type="button" className="rw-item rw-item-button" onClick={() => { setPeriod('This month'); setPage('activity') }}><span><strong>Spending and transactions</strong><small>{money(spentSince(child.records, since))} spent this month</small></span><Icon name="arrow" size={18}/></button>
-          <button type="button" className="rw-item rw-item-button" onClick={() => { setError(''); setPage('requests') }}><span><strong>Requests</strong><small>{child.requests.filter(req => req.status === 'Pending').length} waiting</small></span><Icon name="arrow" size={18}/></button>
-        </div>
+        <Rows label="Manage">
+          <Row icon="shield" title="Limits and blocks" sub={limitText(child) + (child.policy.blocked.length ? ' · blocked: ' + child.policy.blocked.join(', ') : '')} onClick={openLimits}/>
+          <Row icon="statement" title="Spending and transactions" sub={money(spentSince(child.records, since)) + ' spent this month'} onClick={() => { setPeriod('This month'); setPage('activity') }}/>
+          <Row icon="mail" title="Requests" sub={child.requests.filter(req => req.status === 'Pending').length + ' waiting'} onClick={() => { setError(''); setPage('requests') }}/>
+        </Rows>
         <section className="rw-section"><h2>This month</h2><Bars rows={categoryTotals(child.records, since)}/></section>
-        <section className="rw-section"><h2>Recent</h2><div className="rw-list">{child.records.slice(0, 4).map(entry => <Txn key={entry.id} entry={entry}/>)}</div></section>
-        {store.children[0] && store.children[0].id === child.id && <section className="rw-section"><h2>Check-ins</h2>{shared.length === 0 ? <p className="rw-note">{child.name} has not shared check-ins. They choose this in SKEB ID.</p> : <div className="rw-list">{shared.slice(0, 6).map(entry => <div className="rw-item" key={entry.id}><span><strong>{entry.text}</strong><small>{new Date(entry.at).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})}</small></span></div>)}</div>}</section>}
+        <section className="rw-section"><h2>Recent</h2><Rows label="Recent">{child.records.slice(0, 4).map(entry => <Txn key={entry.id} entry={entry}/>)}</Rows></section>
+        {store.children[0] && store.children[0].id === child.id && <section className="rw-section"><h2>Check-ins</h2>{shared.length === 0 ? <p className="rw-note">{child.name} has not shared check-ins. They choose this in SKEB ID.</p> : <Rows label="Check-ins">{shared.slice(0, 6).map(entry => <Row key={entry.id} icon="check" title={entry.text} sub={new Date(entry.at).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})}/>)}</Rows>}</section>}
         <FlowDetails rows={[['Status', label], ['Linked since', child.consentAt ? fmt(child.consentAt) : '—'], ['Allowance', allowanceText(child)]]}/>
         {child.allowance && <Button kind="secondary" onClick={toggleAllowance}>{child.allowance.active ? 'Pause the allowance' : 'Resume the allowance'}</Button>}
       </>}
@@ -361,19 +355,15 @@ export function Family({go, balance = 0, onSpend, role = 'parent'}) {
   }
 
   return <div className="module-flow rw fm">
-    {switcher}
-    <section className="rw-hero" aria-label="SKEB Family"><small>Parent and student money</small><strong className="rw-hero-value">SKEB Family</strong>
-      <span className="rw-hero-sub">{store.children.length === 0 ? 'Link a child to start' : store.children.length + (store.children.length === 1 ? ' child linked' : ' children linked')}{pending.length ? ' · ' + pending.length + ' request' + (pending.length === 1 ? '' : 's') + ' waiting' : ''}</span>
-      <div className="saving-actions"><Button onClick={() => { setError(''); setPage('add') }}>Add a child</Button>{pending.length > 0 && <Button kind="secondary" onClick={() => { setError(''); setPage('requests') }}>Requests ({pending.length})</Button>}</div>
-    </section>
+    <ModuleHero label="In your children’s wallets" value={money(store.children.reduce((sum, entry) => sum + (entry.status === 'active' ? entry.balance : 0), 0))} note="SKEB Family" sub={(store.children.length === 0 ? 'Link a child to start' : store.children.length + (store.children.length === 1 ? ' child linked' : ' children linked')) + (pending.length ? ' · ' + pending.length + ' request' + (pending.length === 1 ? '' : 's') + ' waiting' : '')} actions={[
+      {label: 'Add a child', icon: 'face', onClick: () => { setError(''); setPage('add') }},
+      {label: 'Requests', icon: 'mail', onClick: () => { setError(''); setPage('requests') }, badge: pending.length || '', badgeText: 'waiting'}]}/>
     {store.children.length === 0 ? <p className="rw-note">No children linked yet.</p>
-      : <section className="rw-section"><h2>Your children</h2><div className="rw-list">{store.children.map(entry => { const [tone, label] = statusChip(entry); return <button type="button" className="rw-item rw-item-button" key={entry.id} onClick={() => openChild(entry.id)}>
-          <span><strong>{entry.name}</strong><small>{entry.status === 'pending' ? 'Invite ' + entry.invite : money(entry.balance) + ' · ' + allowanceText(entry)}</small></span><span className="mk-chip" data-tone={tone}>{label}</span>
-        </button> })}</div></section>}
+      : <section className="rw-section"><h2>Your children</h2><Rows label="Children">{store.children.map(entry => { const [tone, label] = statusChip(entry); return <Row key={entry.id} icon="face" title={entry.name} sub={entry.status === 'pending' ? 'Invite ' + entry.invite : money(entry.balance) + ' · ' + allowanceText(entry)} chip={label} tone={tone} onClick={() => openChild(entry.id)}/> })}</Rows></section>}
     <section className="rw-section"><h2>How it works</h2>
-      <div className="rw-list">
-        {[['Link', 'Invite your child. They see what is shared and choose to accept.'], ['Fund', 'Send money now or set a weekly or monthly allowance.'], ['Guide', 'Set limits and block categories. Every payment is checked.'], ['Decide', 'Your child can ask for more. You approve or decline.']].map(([title, text]) => <div className="rw-item" key={title}><span><strong>{title}</strong><small>{text}</small></span></div>)}
-      </div>
+      <Rows label="How it works">
+        {[['Link', 'Invite your child. They see what is shared and choose to accept.'], ['Fund', 'Send money now or set a weekly or monthly allowance.'], ['Guide', 'Set limits and block categories. Every payment is checked.'], ['Decide', 'Your child can ask for more. You approve or decline.']].map(([title, text], index) => <Row key={title} icon={['face', 'cashback', 'shield', 'mail'][index]} title={title} sub={text}/>)}
+      </Rows>
     </section>
   </div>
 }

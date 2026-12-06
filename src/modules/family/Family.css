@@ -12,3 +12,7 @@
 .fm-request { align-items: flex-start; flex-wrap: wrap; }
 .fm-actions { display: flex; gap: 8px; }
 .fm-actions button { min-height: 40px; padding: 0 14px; }
+.fm .nv-row:has(.fm-actions) { grid-template-columns: auto minmax(0, 1fr); }
+.fm .nv-row:has(.fm-actions) .nv-side { grid-column: 1 / -1; justify-items: stretch; }
+.fm .nv-row .fm-actions { display: flex; gap: 8px; }
+.fm .nv-row .fm-actions > * { flex: 1; }
