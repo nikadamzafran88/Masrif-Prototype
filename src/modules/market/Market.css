@@ -55,6 +55,8 @@
 .mk-banner strong { font-size: 1.05rem; }
 .mk-banner small { color: var(--muted); font-size: .85rem; }
 .mk-banner[data-tone="1"] { background: var(--green-bg); color: var(--green); }
+.mk-halalbar .text-button { color: inherit; text-decoration: underline; }
+.mk-banner[data-tone="1"] small, .mk-banner[data-tone="3"] small { color: inherit; }
 .mk-banner[data-tone="0"] { background: var(--accent); color: #fff; border-color: transparent; }
 .mk-banner[data-tone="0"] small { color: rgba(255, 255, 255, .85); }
 .dark .mk-banner[data-tone="0"] { color: #0a192f; }
@@ -96,6 +98,7 @@
 .mk-art[data-size="big"] { aspect-ratio: 4 / 3; border-radius: 18px; }
 .mk-off { position: absolute; top: 8px; left: 8px; padding: 2px 7px; border-radius: 8px; background: #e11d48; color: #fff; font-size: .75rem; font-weight: 800; }
 .mk-halal { position: absolute; bottom: 8px; left: 8px; padding: 2px 7px; border-radius: 8px; background: var(--green); color: #fff; font-size: .75rem; font-weight: 800; }
+.dark .mk-halal { color: #0a192f; }
 .mk-soldout { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(0, 0, 0, .5); color: #fff; font-weight: 800; }
 .mk-hero-art { position: relative; }
 .mk-hero-art .mk-off { top: 12px; left: 12px; font-size: .85rem; }

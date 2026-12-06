@@ -163,12 +163,14 @@ label{display:grid;gap:7px;font-weight:650;font-size:.87rem}input,select{min-hei
 .dark {
   --bg: #0a192f;
   --ink: #e6f1ff;
-  --muted: #8892b0;
+  --muted: #9aa5c4;
   --line: #233554;
   --soft: #112240;
   --tint: #172a4d;
   --teal: #1d5fc4;
   --accent: #5ab8f5;
+  --green-bg: #294e3e;
+  --red-bg: #51383d;
   --footer-bg: #0b1b33;
   color-scheme: dark;
   --pay-surface: #112240;
