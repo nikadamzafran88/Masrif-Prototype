@@ -4,6 +4,7 @@ import { Dropdown } from '../../Dropdown'
 import { DemoDocument, FlowDetails, FlowStep } from '../../FeatureFlow'
 import { Steps, Choices } from '../../Applications'
 import { money, parseAmount } from '../../demo'
+import { Row, Rows } from '../native'
 import { claimStages, fmt, isoDay, planById, policyStatus, stageIndex } from './data'
 
 /* Claims: start a claim, attach documents, track it, and answer a request for more information.
@@ -19,10 +20,7 @@ export function ClaimList({claims, policies, open, back}) {
   return <FlowStep title="My claims" back={back} backLabel="Back to SKEB Takaful">
     {claims.length === 0
       ? <p className="rw-note">No claims yet. If something happens, open a policy and choose Make a claim.</p>
-      : <div className="rw-list">{claims.map(claim => <button type="button" className="rw-item rw-item-button" key={claim.id} onClick={() => open(claim.id)}>
-          <span><strong>{claim.kind}</strong><small>{planOf(claim)} · {claim.id} · {fmt(claim.submitted)}</small></span>
-          <StatusChip status={claim.status}/>
-        </button>)}</div>}
+      : <Rows label="Claims">{claims.map(claim => <Row key={claim.id} icon="statement" title={claim.kind} sub={planOf(claim) + ' · ' + claim.id + ' · ' + fmt(claim.submitted)} aside={<StatusChip status={claim.status}/>} onClick={() => open(claim.id)}/>)}</Rows>}
   </FlowStep>
 }
 
@@ -46,7 +44,7 @@ export function ClaimDetail({claim, policies, update, back}) {
     {claim.note && <p className="rw-note">{claim.note}</p>}
     <FlowDetails rows={[['Incident date', fmt(claim.date)], ['Place', claim.place], ['Amount claimed', money(claim.claimed)], ...(claim.paid ? [['Paid', money(claim.paid)]] : []), ['Documents', String(claim.documents.length)]]}/>
     <section className="rw-section"><h2>What you told us</h2><p>{claim.description}</p></section>
-    <section className="rw-section"><h2>Documents</h2><div className="rw-list">{claim.documents.map(name => <div className="rw-item" key={name}><span><strong>{name}</strong></span><span className="rw-code-small rw-used">Attached</span></div>)}</div></section>
+    <section className="rw-section"><h2>Documents</h2><Rows label="Documents">{claim.documents.map(name => <Row key={name} icon="receipt" title={name} chip="Attached" tone="ok"/>)}</Rows></section>
   </FlowStep>
 }
 
@@ -112,10 +110,7 @@ export function NewClaim({policies, policyId, submit, back, done}) {
       <label>What happened<input autoComplete="off" maxLength={200} value={form.description} onChange={event => edit('description', event.target.value)}/></label>
       <label>Amount you are claiming (RM)<input inputMode="decimal" autoComplete="off" placeholder="0.00" maxLength={11} value={form.claimed} onChange={event => edit('claimed', event.target.value)}/></label>
     </form>}
-    {step === 2 && <div className="rw-list">{docs.map(name => <button type="button" className="rw-item rw-item-button" key={name} onClick={() => { setError(''); setUploading(name) }}>
-      <span><strong>{name}</strong><small>{form.documents[name] || 'Not attached yet'}</small></span>
-      <span className={form.documents[name] ? 'rw-code-small rw-used' : 'rw-code-small'}>{form.documents[name] ? 'Attached ✓' : 'Attach'}</span>
-    </button>)}</div>}
+    {step === 2 && <Rows label="Documents">{docs.map(name => <Row key={name} icon="receipt" title={name} sub={form.documents[name] || 'Not attached yet'} chip={form.documents[name] ? 'Attached ✓' : 'Attach'} tone={form.documents[name] ? 'ok' : 'open'} onClick={() => { setError(''); setUploading(name) }}/>)}</Rows>}
     {step === 3 && <FlowDetails rows={[['Policy', plan.name], ['Incident', form.kind], ['Date', fmt(form.date)], ['Place', form.place.trim()], ['Amount claimed', money(claimed)], ['Documents', docs.length + ' attached']]}/>}
     {error && <p className="notice passcode-error" role="alert">{error}</p>}
     <Button type={usesForm ? 'submit' : 'button'} form={usesForm ? 'tk-claim-form' : undefined} onClick={usesForm ? undefined : next}>{step === 3 ? 'Submit claim' : 'Continue'}</Button>

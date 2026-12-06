@@ -9,7 +9,7 @@ import './native.css'
 export function ModuleHero({label, value, sub, note, actions = []}) {
   return <>
     <section className="rw-hero nv-hero" aria-label={note || label}><small>{label}</small><strong className="rw-hero-value">{value}</strong>{sub && <span className="rw-hero-sub">{sub}</span>}</section>
-    {actions.length > 0 && <div className="tiles nv-actions" role="group" aria-label="Quick actions">{actions.map(action => <button type="button" className="tile" key={action.label} onClick={action.onClick}>
+    {actions.length > 0 && <div className="tiles nv-actions" role="group" aria-label="Quick actions">{actions.map(action => <button type="button" className="tile" key={action.label} onClick={action.onClick} disabled={action.disabled}>
       <span className="tile-icon"><Icon name={action.icon}/>{action.badge ? <b className="nv-badge">{action.badge}<span className="nv-sr"> {action.badgeText}</span></b> : null}</span><span>{action.label}</span></button>)}</div>}
   </>
 }

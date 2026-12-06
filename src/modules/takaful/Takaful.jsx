@@ -11,6 +11,7 @@ import { usePaymentCode } from '../../paymentCodes'
 import { addDays, addYear, daysUntil, fmt, ineligible, isoDay, monthlyOf, operator, planById, plans, policyStatus, quote, relationships, takafulKey, takafulStart, tripPrices } from './data'
 import { ClaimDetail, ClaimList, NewClaim, StatusChip } from './Claims'
 import { downloadCertificate } from './certificate'
+import { ModuleHero, Row, Rows } from '../native'
 import './Takaful.css'
 
 /* SKEB Takaful: plans, buying, certificates and claims.
@@ -222,26 +223,18 @@ export function Takaful({balance = 0, onSpend}) {
   </FlowStep>
 
   return <div className="module-flow rw tk">
-    <section className="rw-hero" aria-label="Your protection">
-      <small>Your protection</small>
-      <strong className="rw-hero-value">{active.length} active {active.length === 1 ? 'plan' : 'plans'}</strong>
-      <span className="rw-hero-sub">{openClaims.length === 0 ? 'No open claims' : openClaims.length + ' open ' + (openClaims.length === 1 ? 'claim' : 'claims')} · provided by {operator.name}</span>
-      <div className="saving-actions">
-        <Button onClick={() => { setPolicyId(''); setPage('claim-new') }} disabled={active.length === 0}>Make a claim</Button>
-        <Button kind="secondary" onClick={() => setPage('claims')}>My claims ({store.claims.length})</Button>
-      </div>
-    </section>
+    <ModuleHero label="Your protection" value={active.length + ' active ' + (active.length === 1 ? 'plan' : 'plans')} sub={(openClaims.length === 0 ? 'No open claims' : openClaims.length + ' open ' + (openClaims.length === 1 ? 'claim' : 'claims')) + ' · provided by ' + operator.name} actions={[
+      {label: 'Make a claim', icon: 'shield', disabled: active.length === 0, onClick: () => { setPolicyId(''); setPage('claim-new') }},
+      {label: 'My claims', icon: 'statement', badge: openClaims.length || '', badgeText: 'open', onClick: () => setPage('claims')},
+      {label: 'Contact', icon: 'phone', onClick: () => setPage('contact')}]}/>
 
     <section className="rw-section"><h2>My protection</h2>
       {store.policies.length === 0
         ? <p className="rw-note">You have no cover yet. Choose a plan below to get a quote.</p>
-        : <div className="rw-list">{store.policies.map(item => {
+        : <Rows label="My protection">{store.policies.map(item => {
             const status = policyStatus(item), left = daysUntil(item.validUntil), trip = planById(item.planId).trip
-            return <button type="button" className="rw-item rw-item-button" key={item.id} onClick={() => { setPolicyId(item.id); setError(''); setPage('policy') }}>
-              <span><strong>{planById(item.planId).name}</strong><small>{item.insured || item.holder} · {status === 'Active' && !trip && left <= renewSoon ? 'renews in ' + left + ' days' : 'until ' + fmt(item.validUntil)}</small></span>
-              <StatusChip status={status === 'Active' ? 'Paid' : status === 'Cancelled' ? 'Declined' : 'More information needed'} label={status}/>
-            </button>
-          })}</div>}
+            return <Row key={item.id} icon="shield" title={planById(item.planId).name} sub={(item.insured || item.holder) + ' · ' + (status === 'Active' && !trip && left <= renewSoon ? 'renews in ' + left + ' days' : 'until ' + fmt(item.validUntil))} aside={<StatusChip status={status === 'Active' ? 'Paid' : status === 'Cancelled' ? 'Declined' : 'More information needed'} label={status}/>} onClick={() => { setPolicyId(item.id); setError(''); setPage('policy') }}/>
+          })}</Rows>}
     </section>
 
     <section className="rw-section"><h2>Choose a plan</h2>
