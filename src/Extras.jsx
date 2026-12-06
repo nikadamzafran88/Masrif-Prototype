@@ -7,6 +7,7 @@ import { Cashback, RewardDelivery, Rewards } from './Rewards'
 import { Saving } from './Saving'
 import { Islamic } from './modules/islamic/Islamic'
 import { Takaful } from './modules/takaful/Takaful'
+import { Family } from './modules/family/Family'
 import { SmartMoney } from './modules/smart-money/SmartMoney'
 import { Market } from './modules/market/Market'
 import { ApplyAccount, ApplyBusinessCard, ApplyCard } from './Applications'
@@ -37,6 +38,7 @@ export function Extras({path,go,balance,newTransfer,onPayment,dark=false,onCompa
  if(path.startsWith('/rewards/delivery/')) return <RewardDelivery key={path} id={path.split('/').pop()} go={go} records={records}/>
  if(path==='/rewards'||path==='/rewards/cashback-rewards') return <Rewards go={go} records={records}/>
  if(path==='/modules/islamic') return <Islamic go={go} records={records} balance={balance} onGive={onGive}/>
+ if(path==='/modules/family') return <Family go={go} balance={balance} onSpend={onSpend}/>
  if(path==='/modules/market') return <Market go={go} balance={balance} onSpend={onSpend} onCredit={onCredit}/>
  if(path==='/modules/smart-money') return <SmartMoney go={go} records={records}/>
  if(path==='/modules/takaful') return <Takaful go={go} balance={balance} onSpend={onSpend}/>
