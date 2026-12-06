@@ -8,7 +8,7 @@
 .fm-track i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
 .fm-bar b { font-variant-numeric: tabular-nums; }
 .fm-in { color: var(--green); }
-.fm-declined { color: #b4232c; }
+.fm-declined { color: var(--red); }
 .fm-request { align-items: flex-start; flex-wrap: wrap; }
 .fm-actions { display: flex; gap: 8px; }
 .fm-actions button { min-height: 40px; padding: 0 14px; }

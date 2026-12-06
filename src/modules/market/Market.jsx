@@ -461,10 +461,10 @@ export function Market({go, balance = 0, onSpend, onCredit}) {
       <button type="button" className="mk-cart-btn" aria-label={'Cart, ' + cartCount + (cartCount === 1 ? ' item' : ' items')} onClick={() => setPage('cart')}><Icon name="bag" size={22}/>{cartCount > 0 && <span className="mk-badge">{cartCount}</span>}</button>
     </form>
 
-    <div className="mk-banners" role="list" aria-label="Offers">{banners.map(banner => <button type="button" role="listitem" className="mk-banner" data-tone={banner.tone} key={banner.id} onClick={banner.action}><strong>{banner.title}</strong><small>{banner.text}</small></button>)}</div>
+    <div className="mk-banners" role="group" aria-label="Offers">{banners.map(banner => <button type="button" className="mk-banner" data-tone={banner.tone} key={banner.id} onClick={banner.action}><strong>{banner.title}</strong><small>{banner.text}</small></button>)}</div>
 
-    <div className="mk-cats" role="list" aria-label="Categories">{categories.map(([name, icon]) => <button type="button" role="listitem" key={name} onClick={() => openProducts(name)}><span className="tile-icon"><Icon name={icon} size={20}/></span>{name}</button>)}
-      <button type="button" role="listitem" onClick={() => { setFilter('All'); setQuery(''); setPage('directory') }}><span className="tile-icon"><Icon name="arrow" size={20}/></span>All shops</button></div>
+    <div className="mk-cats" role="group" aria-label="Categories">{categories.map(([name, icon]) => <button type="button" key={name} onClick={() => openProducts(name)}><span className="tile-icon"><Icon name={icon} size={20}/></span>{name}</button>)}
+      <button type="button" onClick={() => { setFilter('All'); setQuery(''); setPage('directory') }}><span className="tile-icon"><Icon name="arrow" size={20}/></span>All shops</button></div>
 
     <div className="mk-quick">
       <button type="button" onClick={() => setPage('orders')}><strong>My orders</strong><small>{inProgress ? inProgress + ' in progress' : 'View history'}</small></button>
