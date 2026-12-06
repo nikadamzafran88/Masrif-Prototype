@@ -15,6 +15,7 @@ import {
   marketKey, marketStart, orderStage, percentOff, productRating, productsOf, promos, quickMessages, ratingOf, reasons, releaseDate, schools, shopReply, soldOf,
   sorts, stageOffsets, stagesFor, unitPrice,
 } from './data'
+import { ModuleHero, Row, Rows } from '../native'
 import './Market.css'
 
 /* SKEB Market: an online marketplace of halal-certified, campus, student and local shops, with student prices.
@@ -228,10 +229,7 @@ export function Market({go, balance = 0, onSpend, onCredit, role = 'student'}) {
   </FlowStep>
 
   if (page === 'promos') return <FlowStep title="Promotions" back={home} backLabel="Back to SKEB Market">
-    <div className="rw-list">{promos.map(promo => <div className="rw-item mk-promo" key={promo.code}>
-      <span><strong>{promo.title}</strong><small>{promo.text}</small><code className="mk-code">{promo.code}</code></span>
-      <Button kind="secondary" onClick={() => { setCode(promo.code); setApplied(null); setError(''); if (cartCount) setPage('cart'); else openProducts() }}>Use</Button>
-    </div>)}</div>
+    <Rows label="Promotions">{promos.map(promo => <Row key={promo.code} icon="cashback" title={promo.title} sub={<>{promo.text}<code className="mk-code">{promo.code}</code></>} aside={<Button kind="secondary" onClick={() => { setCode(promo.code); setApplied(null); setError(''); if (cartCount) setPage('cart'); else openProducts() }}>Use</Button>}/>)}</Rows>
     <p className="rw-note">Enter the code at checkout. One code per order. You also earn 1% cashback on every order you confirm, or 2% with student status.</p>
   </FlowStep>
 
@@ -263,7 +261,7 @@ export function Market({go, balance = 0, onSpend, onCredit, role = 'student'}) {
     ]
     return <FlowStep title="Get help" back={() => setPage('order')} backLabel={'Back to order ' + order.id}>
       <p className="rw-note">What do you need for order {order.id}?</p>
-      <div className="rw-list">{options.map(([title, text, action]) => <button type="button" className="rw-item rw-item-button" key={title} onClick={action}><span><strong>{title}</strong><small>{text}</small></span><Icon name="arrow" size={18}/></button>)}</div>
+      <Rows label="Help options">{options.map(([title, text, action]) => <Row key={title} icon="help" title={title} sub={text} onClick={action}/>)}</Rows>
     </FlowStep>
   }
 
@@ -312,7 +310,7 @@ export function Market({go, balance = 0, onSpend, onCredit, role = 'student'}) {
           : money(order.total) + ' returned on ' + fmt(order.refundedOn || today) + (order.refundReason ? ' · ' + order.refundReason : '') + '.'}</small>
         {escrow === 'held' && at === 3 && <Button onClick={confirmReceived}>{order.method === 'Delivery' ? 'I received my order' : 'I collected my order'}</Button>}
       </div>
-      <div className="rw-list">{order.items.map(line => <div className="rw-item" key={line.productId}><span><strong>{line.name}</strong><small>{line.qty} × {money(line.price)}</small></span><b>{money(line.qty * line.price)}</b></div>)}</div>
+      <Rows label="Items">{order.items.map(line => <Row key={line.productId} icon="bag" title={line.name} sub={line.qty + ' × ' + money(line.price)} amount={money(line.qty * line.price)}/>)}</Rows>
       <FlowDetails rows={[['Items', money(order.subtotal)], ...(order.discount ? [['Discount' + (order.promo ? ' (' + order.promo + ')' : ''), '−' + money(order.discount)]] : []), [order.method === 'Delivery' ? 'Delivery' : 'Pickup', order.fee ? money(order.fee) : 'Free'], ['Total', money(order.total)], ...(order.address ? [['Delivering to', addressText(order.address)]] : [])]}/>
       {dispute && <div className="module-panel"><h3>Problem reported</h3><p>{dispute.reason}. Reference {dispute.id}. {dispute.status}: we reply within 3 working days.</p></div>}
       <Button kind="secondary" onClick={() => setPage('help')}>Get help</Button>
@@ -324,14 +322,11 @@ export function Market({go, balance = 0, onSpend, onCredit, role = 'student'}) {
 
   if (page === 'orders') return <FlowStep title="My orders" back={home} backLabel="Back to SKEB Market">
     {store.orders.length === 0 ? <p className="rw-note">No orders yet. Orders you place appear here.</p>
-      : <div className="rw-list">{store.orders.map(entry => {
+      : <Rows label="Orders">{store.orders.map(entry => {
           const stages = stagesFor(entry.method), at = orderStage(entry, now)
           const escrow = escrowOf(entry, today)
-          return <button type="button" className="rw-item rw-item-button" key={entry.id} onClick={() => { setOrderId(entry.id); setPage('order') }}>
-            <span><strong>{merchants.find(item => item.id === entry.merchantId)?.name}</strong><small>{entry.id} · {fmt(entry.date)} · {money(entry.total)}</small></span>
-            <span className="mk-chip" data-tone={escrow === 'refunded' ? 'warn' : at === 3 ? 'ok' : 'open'}>{escrow === 'refunded' ? 'Refunded' : stages[at]}</span>
-          </button>
-        })}</div>}
+          return <Row key={entry.id} icon="bag" title={merchants.find(item => item.id === entry.merchantId)?.name} sub={entry.id + ' · ' + fmt(entry.date)} amount={money(entry.total)} direction="out" chip={escrow === 'refunded' ? 'Refunded' : stages[at]} tone={escrow === 'refunded' ? 'warn' : at === 3 ? 'ok' : 'open'} onClick={() => { setOrderId(entry.id); setPage('order') }}/>
+        })}</Rows>}
   </FlowStep>
 
   if (page === 'placed' && order) return <FlowStep title="Order placed">
@@ -385,9 +380,9 @@ export function Market({go, balance = 0, onSpend, onCredit, role = 'student'}) {
         {product.studentPrice && !student && <p className="rw-note">Students pay {money(product.studentPrice)}. <button type="button" className="text-button" onClick={() => setPage('student')}>Verify student status</button></p>}
         {price < product.price && <p className="rw-note">Student price applied.</p>}
       </div>
-      <button type="button" className="rw-item rw-item-button" onClick={() => openShop(merchant.id)}><span><strong>{merchant.name}</strong><small>{merchant.area}</small><span className="mk-row-chips"><HalalChip merchant={merchant}/><Rating merchant={merchant} store={store}/></span></span><Icon name="arrow" size={18}/></button>
+      <Rows label="Shop"><Row icon="home" title={merchant.name} sub={<>{merchant.area}<span className="mk-row-chips"><HalalChip merchant={merchant}/><Rating merchant={merchant} store={store}/></span></>} onClick={() => openShop(merchant.id)}/></Rows>
       <FlowDetails rows={[['Halal', halal === 'valid' ? 'Certified. Certificate valid until ' + fmt(merchant.cert.expires) : halal === 'expired' ? 'Not shown. The shop’s halal certificate has expired.' : 'No halal claim'], ['Get it by', merchant.delivery ? 'Pickup or delivery' : 'Pickup'], ['Payment', 'Held by SKEB until you confirm']]}/>
-      {reviews.length > 0 && <section className="rw-section"><h2>Reviews of this product</h2><div className="rw-list">{reviews.slice(0, 3).map(review => <div className="rw-item" key={review.orderId}><span><strong>{stars(review.rating)}</strong><small>{review.comment || 'No comment'} · {review.name}, {fmt(review.date)}</small></span></div>)}</div></section>}
+      {reviews.length > 0 && <section className="rw-section"><h2>Reviews of this product</h2><Rows label="Reviews">{reviews.slice(0, 3).map(review => <Row key={review.orderId} title={stars(review.rating)} sub={(review.comment || 'No comment') + ' · ' + review.name + ', ' + fmt(review.date)}/>)}</Rows></section>}
       {more.length > 0 && <section className="rw-section"><h2>More from this shop</h2><div className="mk-scroll">{more.slice(0, 6).map(entry => <ProductCard key={entry.id} product={entry} merchant={merchant} student={student} open={() => openProduct(entry.id, merchant.id)}/>)}</div></section>}
       <div className="mk-qty mk-qty-big"><button type="button" aria-label="Fewer" onClick={() => setQty(Math.max(1, qty - 1))}>−</button><b>{qty}</b><button type="button" aria-label="More" onClick={() => setQty(Math.min(Math.max(product.stock, 1), qty + 1))}>+</button></div>
       <div className="mk-cartbar"><Button disabled={product.stock < 1} onClick={() => addToCart()}>{product.stock < 1 ? 'Sold out' : 'Add to cart · ' + money(price * qty)}</Button></div>
@@ -407,7 +402,7 @@ export function Market({go, balance = 0, onSpend, onCredit, role = 'student'}) {
         <div className="mk-grid">{list.map(entry => <ProductCard key={entry.id} product={entry} merchant={merchant} student={student} open={() => openProduct(entry.id, merchant.id)}/>)}</div>
         {list.length === 0 && <p className="rw-note">This shop has no products yet.</p>}
       </section>
-      {reviews.length > 0 && <section className="rw-section"><h2>Reviews</h2><div className="rw-list">{reviews.slice(0, 3).map(review => <div className="rw-item" key={review.orderId}><span><strong>{stars(review.rating)}</strong><small>{review.comment || 'No comment'} · {review.name}, {fmt(review.date)}</small></span></div>)}</div></section>}
+      {reviews.length > 0 && <section className="rw-section"><h2>Reviews</h2><Rows label="Reviews">{reviews.slice(0, 3).map(review => <Row key={review.orderId} title={stars(review.rating)} sub={(review.comment || 'No comment') + ' · ' + review.name + ', ' + fmt(review.date)}/>)}</Rows></section>}
       {cartBar}
     </FlowStep>
   }
@@ -424,10 +419,7 @@ export function Market({go, balance = 0, onSpend, onCredit, role = 'student'}) {
       <div className="rw-chips" role="group" aria-label="Filter shops">{filters.map(name => <button type="button" key={name} aria-pressed={filter === name} onClick={() => setFilter(name)}>{name}</button>)}</div>
       {halalSwitch}
       {shown.length === 0 ? <p className="rw-note">No shops match. Try another filter.</p>
-        : <div className="rw-list">{shown.map(entry => <button type="button" className="rw-item rw-item-button mk-shop-row" key={entry.id} onClick={() => openShop(entry.id)}>
-            <span><strong>{entry.name}</strong><small>{entry.kind} · {entry.category} · {entry.area}</small><span className="mk-row-chips"><HalalChip merchant={entry}/><Rating merchant={entry} store={store}/></span></span>
-            <Icon name="arrow" size={18}/>
-          </button>)}</div>}
+        : <Rows label="Shops">{shown.map(entry => <Row key={entry.id} icon="home" title={entry.name} sub={<>{entry.kind + ' · ' + entry.category + ' · ' + entry.area}<span className="mk-row-chips"><HalalChip merchant={entry}/><Rating merchant={entry} store={store}/></span></>} onClick={() => openShop(entry.id)}/>)}</Rows>}
       {cartBar}
     </FlowStep>
   }
@@ -462,16 +454,16 @@ export function Market({go, balance = 0, onSpend, onCredit, role = 'student'}) {
       <button type="button" className="mk-cart-btn" aria-label={'Cart, ' + cartCount + (cartCount === 1 ? ' item' : ' items')} onClick={() => setPage('cart')}><Icon name="bag" size={22}/>{cartCount > 0 && <span className="mk-badge">{cartCount}</span>}</button>
     </form>
 
+    <ModuleHero label="Your orders" value={inProgress ? inProgress + ' in progress' : 'No open orders'} note="SKEB Market" sub="Payment is held by SKEB until you confirm" actions={[
+      {label: 'Orders', icon: 'bag', badge: inProgress || '', badgeText: 'in progress', onClick: () => setPage('orders')},
+      {label: 'Promos', icon: 'cashback', onClick: () => setPage('promos')},
+      {label: 'Student', icon: 'card', onClick: () => { setError(''); setPage('student') }},
+      {label: 'Sell', icon: 'cart', onClick: () => { setSellerStart('dashboard'); setPage('seller') }}]}/>
+
     <div className="mk-banners" role="group" aria-label="Offers">{banners.map(banner => <button type="button" className="mk-banner" data-tone={banner.tone} key={banner.id} onClick={banner.action}><strong>{banner.title}</strong><small>{banner.text}</small></button>)}</div>
 
     <div className="mk-cats" role="group" aria-label="Categories">{categories.map(([name, icon]) => <button type="button" key={name} onClick={() => openProducts(name)}><span className="tile-icon"><Icon name={icon} size={20}/></span>{name}</button>)}
       <button type="button" onClick={() => { setFilter('All'); setQuery(''); setPage('directory') }}><span className="tile-icon"><Icon name="arrow" size={20}/></span>All shops</button></div>
-
-    <div className="mk-quick">
-      <button type="button" onClick={() => setPage('orders')}><strong>My orders</strong><small>{inProgress ? inProgress + ' in progress' : 'View history'}</small></button>
-      <button type="button" onClick={() => setPage('promos')}><strong>Promotions</strong><small>Codes and offers</small></button>
-      <button type="button" onClick={() => { setError(''); setPage('student') }}><strong>Student prices</strong><small>{student ? 'On' : 'Off · verify'}</small></button>
-    </div>
 
     {halalSwitch}
 

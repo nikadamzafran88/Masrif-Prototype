@@ -4,6 +4,7 @@ import { Dropdown } from '../../Dropdown'
 import { FlowDetails, FlowStep } from '../../FeatureFlow'
 import { money, parseAmount } from '../../demo'
 import { ProductArt } from './Art'
+import { ModuleHero, Row, Rows } from '../native'
 import { shrinkPhoto } from './photo'
 import { fmt, nextSellerAction, sellerCategories, sellerKinds, sellerStatuses } from './data'
 
@@ -122,21 +123,13 @@ export function Seller({store, save, today, start, back, onCredit, alertMe}) {
   </FlowStep>
 
   return <div className="module-flow rw mk">
-    <section className="rw-hero" aria-label="Your shop">
-      <small>Your shop</small>
-      <strong className="rw-hero-value">{seller.shopName}</strong>
-      <span className="rw-hero-sub">{pending} open {pending === 1 ? 'order' : 'orders'} · ready to cash out {money(readyTotal)}</span>
-      <div className="saving-actions">
-        <Button onClick={cashOut} disabled={readyTotal <= 0}>{readyTotal > 0 ? 'Cash out ' + money(readyTotal) : 'Nothing to cash out yet'}</Button>
-        <Button kind="secondary" onClick={() => { setItem(blankProduct); setError(''); setPage('product') }}>Add a product</Button>
-      </div>
-    </section>
+    <ModuleHero label="Your shop" value={seller.shopName} sub={pending + ' open ' + (pending === 1 ? 'order' : 'orders') + ' · ready to cash out ' + money(readyTotal)} actions={[
+      {label: readyTotal > 0 ? 'Cash out' : 'Cash out', icon: 'cashback', disabled: readyTotal <= 0, onClick: cashOut},
+      {label: 'Add product', icon: 'plus', onClick: () => { setItem(blankProduct); setError(''); setPage('product') }},
+      {label: 'Orders', icon: 'bag', badge: pending || '', badgeText: 'open', onClick: () => document.getElementById('mk-seller-orders')?.scrollIntoView()}]}/>
 
-    <section className="rw-section"><h2>Orders</h2>
-      <div className="rw-list">{seller.orders.map(order => <div className="rw-item mk-sorder" key={order.id}>
-        <span><strong>{order.id} · {order.buyer}</strong><small>{order.lines.map(line => line.qty + ' × ' + line.name).join(', ')}</small><small>{order.method} · {fmt(order.date)} · {money(order.total)}{order.paid ? ' · paid out' : ''}</small></span>
-        <span className="mk-sorder-side"><span className="mk-chip" data-tone={tone(order.status)}>{order.status}</span>{nextSellerAction(order.status) && <button type="button" className="text-button" onClick={() => advance(order)}>{nextSellerAction(order.status)}</button>}</span>
-      </div>)}</div>
+    <section className="rw-section" id="mk-seller-orders"><h2>Orders</h2>
+      <Rows label="Shop orders">{seller.orders.map(order => <Row key={order.id} icon="bag" title={order.id + ' · ' + order.buyer} sub={order.lines.map(line => line.qty + ' × ' + line.name).join(', ') + ' · ' + order.method + ' · ' + fmt(order.date) + (order.paid ? ' · paid out' : '')} amount={money(order.total)} direction="in" chip={order.status} tone={tone(order.status)} aside={nextSellerAction(order.status) && <button type="button" className="text-button" onClick={() => advance(order)}>{nextSellerAction(order.status)}</button>}/>)}</Rows>
     </section>
 
     <section className="rw-section"><h2>Products</h2>
@@ -147,7 +140,7 @@ export function Seller({store, save, today, start, back, onCredit, alertMe}) {
     </section>
 
     {store.applications.length > 0 && <section className="rw-section"><h2>Applications</h2>
-      <div className="rw-list">{store.applications.map(entry => <div className="rw-item" key={entry.ref}><span><strong>{entry.name}</strong><small>{entry.ref} · {fmt(entry.date)} · {entry.kind}</small></span><span className="mk-chip" data-tone="warn">{entry.status}</span></div>)}</div>
+      <Rows label="Applications">{store.applications.map(entry => <Row key={entry.ref} icon="statement" title={entry.name} sub={entry.ref + ' · ' + fmt(entry.date) + ' · ' + entry.kind} chip={entry.status} tone="warn"/>)}</Rows>
     </section>}
 
     <p className="rw-note">Paid out so far: {money(seller.paidOut)}. This is a sample shop for the prototype.</p>
