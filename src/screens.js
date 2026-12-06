@@ -40,7 +40,7 @@ export const screenGroups = [
     ['/transfer/result/M1001', 'Transfer result'],
   ]),
   t('Features', [
-    ['/modules', 'Features'], ['/modules/islamic', 'SKEB Islamic'], ['/modules/takaful', 'SKEB Takaful'], ['/modules/zakat', 'Zakat'], 
+    ['/modules', 'Features'], ['/modules/islamic', 'SKEB Islamic'], ['/modules/takaful', 'SKEB Takaful'], ['/modules/smart-money', 'SKEB Smart Money'], ['/modules/zakat', 'Zakat'], 
     ['/modules/companion', 'Muslim Companion'],
     ['/modules/companion/prayer-times', 'Prayer times'], ['/modules/companion/quran', 'Al-Quran'],
     ['/modules/companion/duas', 'Duas'], ['/modules/companion/tasbih', 'Tasbih'],
