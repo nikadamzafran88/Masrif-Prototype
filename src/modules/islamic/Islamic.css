@@ -1,0 +1,28 @@
+.isl-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.isl-tile { display: grid; gap: 4px; justify-items: start; align-content: start; text-align: left; padding: 12px; border-radius: 16px; background: var(--soft); border: 1px solid var(--line); color: var(--ink); min-height: 118px; }
+.isl-tile .tile-icon { margin-bottom: 4px; }
+.isl-tile small { color: var(--muted); font-size: .76rem; line-height: 1.35; }
+.isl-featured { gap: 10px; }
+.isl-featured strong { font-size: 1.05rem; }
+.isl-eyebrow { color: var(--accent); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; font-size: .7rem; }
+.isl-progress { display: grid; gap: 6px; width: 100%; }
+.isl-progress small { color: var(--muted); font-size: .78rem; }
+.isl-help { gap: 8px; }
+.isl-causes { display: grid; gap: 10px; }
+.isl-cause { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 12px; text-align: left; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--soft); color: var(--ink); font: inherit; }
+.isl-cause > span { display: grid; gap: 3px; }
+.isl-cause small { color: var(--muted); font-size: .8rem; line-height: 1.35; }
+.isl-cause b { font-variant-numeric: tabular-nums; color: var(--accent); }
+.isl-cause .isl-progress { grid-column: 1 / -1; }
+.isl-presets { display: flex; gap: 8px; flex-wrap: wrap; }
+.isl-presets button { flex: 1 1 0; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--soft); color: var(--ink); font-weight: 700; }
+.isl-presets button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.dark .isl-presets button[aria-pressed="true"] { color: #0a192f; }
+.isl-plan-actions { display: grid; gap: 2px; justify-items: end; }
+.isl-total { justify-items: center; text-align: center; gap: 2px; }
+.isl-total strong { font-size: 1.8rem; font-variant-numeric: tabular-nums; }
+.isl-total small, .isl-total span { color: var(--muted); }
+.isl-result { gap: 6px; }
+.isl-result[data-result="likely"] { border-left: 4px solid var(--green); }
+.isl-result[data-result="possible"] { border-left: 4px solid var(--accent); }
+.isl-result[data-result="unlikely"] { border-left: 4px solid var(--muted); }
