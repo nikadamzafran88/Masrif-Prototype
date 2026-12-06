@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { canPay } from '../../payments'
 import { Button, Icon } from '../../ui'
 import { Dropdown } from '../../Dropdown'
 import { FlowDetails, FlowStep } from '../../FeatureFlow'
@@ -40,10 +41,9 @@ function Txn({entry}) {
   return <div className="rw-item"><span><strong>{entry.name}</strong><small>{entry.category} · {fmt(entry.date)}{declined ? ' · ' + entry.reason : ''}</small></span><b className={declined ? 'fm-declined' : entry.amount > 0 ? 'fm-in' : ''}>{declined ? 'Declined' : (entry.amount > 0 ? '+' : '−') + money(Math.abs(entry.amount))}</b></div>
 }
 
-export function Family({go, balance = 0, onSpend}) {
+export function Family({go, balance = 0, onSpend, role = 'parent'}) {
   const [store, setStore] = useState(loadStore)
   const [today] = useState(() => isoDay())
-  const [view, setView] = useState('parent')
   const [page, setPage] = useState('home')
   const [childId, setChildId] = useState('')
   const [period, setPeriod] = useState('This month')
@@ -60,6 +60,8 @@ export function Family({go, balance = 0, onSpend}) {
   const ran = useRef(false)
   const save = next => { localStorage.setItem(familyKey, JSON.stringify(next)); setStore(next) }
   const child = store.children.find(entry => entry.id === childId)
+  /* The role decides the view: a parent manages the children, a student sees their own wallet and rules. */
+  const view = role === 'student' ? (store.children[0]?.id || 'none') : 'parent'
   const viewChild = store.children.find(entry => entry.id === view)
   const pending = store.children.flatMap(entry => entry.requests.filter(req => req.status === 'Pending').map(req => ({child: entry, req})))
   const setChild = (id, patch) => save({...store, children: store.children.map(entry => entry.id === id ? {...entry, ...(typeof patch === 'function' ? patch(entry) : patch)} : entry)})
@@ -97,7 +99,7 @@ export function Family({go, balance = 0, onSpend}) {
   }
   function respondInvite(accept) {
     if (accept) { setChild(viewChild.id, {status: 'active', consentAt: today}); alertMe('Family link accepted', viewChild.name + ' accepted your invite.') }
-    else { save({...store, children: store.children.filter(entry => entry.id !== viewChild.id)}); setView('parent') }
+    else { save({...store, children: store.children.filter(entry => entry.id !== viewChild.id)}); setPage('home') }
   }
 
   function saveAllowance() {
@@ -118,7 +120,7 @@ export function Family({go, balance = 0, onSpend}) {
     event.preventDefault()
     const value = penny(amount)
     if (value < 100 || value > 100000) { setError('Enter an amount from RM 1 to RM 1,000.'); return }
-    if (value > balance) { setError('That is more than your current account balance of ' + money(balance) + '.'); return }
+    { const check = canPay({amount: value, balance}); if (!check.ok) { setError(check.reason); return } }
     const id = crypto.randomUUID()
     onSpend({id, name: 'Sent to ' + child.name, category: 'Allowance', amount: value})
     setChild(child.id, entry => ({balance: entry.balance + value, records: [{id, name: 'Money from parent', category: 'Allowance', amount: value, date: today, status: 'Successful'}, ...entry.records]}))
@@ -184,10 +186,9 @@ export function Family({go, balance = 0, onSpend}) {
   }
   const startAsk = (kind, category = '') => { setAsk({kind, category, text: ''}); setAmount(''); setError(''); setPage('ask') }
 
-  const switcher = <div className="rw-chips" role="group" aria-label="View as">
-    <button type="button" aria-pressed={view === 'parent'} onClick={() => { setView('parent'); setPage('home'); setError('') }}>Parent view</button>
-    {store.children.map(entry => <button type="button" key={entry.id} aria-pressed={view === entry.id} onClick={() => { setView(entry.id); setPage('home'); setError('') }}>{entry.name}’s view</button>)}
-  </div>
+  const switcher = <p className="rw-note">You are using SKEB as a {role === 'student' ? 'student' : 'parent'}. Change this in Profile.</p>
+
+  if (view === 'none') return <div className="module-flow rw fm">{switcher}<div className="module-panel"><h3>No parent linked yet</h3><p>When a parent invites you, the invite appears here. To try the parent side, change your role to Parent in Profile.</p></div></div>
 
   /* ---------- child view ---------- */
   if (view !== 'parent' && viewChild) {

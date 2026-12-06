@@ -7,6 +7,8 @@ import { alertsKey, addDemoAlert, biometricKey, setMarketingPreference } from '.
 import { readDemo } from './demoStorage'
 import { ConfirmDialog } from './ConfirmDialog'
 import { DeleteDemoAccount } from './PrivacyPages'
+import { roles } from './roles'
+import { useRole } from './useRole'
 
 const appearanceLabels = {System:'Use device settings',Light:'Light',Dark:'Dark'}
 const notices = [
@@ -39,9 +41,11 @@ function ProfileRow({title,detail,onClick,trailing}) {
 
 export function ProfileMenu({go}) {
  const [confirmLogout,setConfirmLogout] = useState(false)
+ const [role,setRole] = useRole()
  const name = readDemo(demoContactKey,{})?.name || 'Adam Zafran'
  return <section className="stack profile-menu" aria-label="Profile options">
    <div className="profile-card"><span className="avatar" aria-hidden="true">{nameInitials(name)}</span><div><h2>{name}</h2><p>Atlas ••4812</p></div></div>
+   <div className="module-panel role-switch"><h3 id="role-heading">Use SKEB as</h3><div className="rw-chips" role="group" aria-labelledby="role-heading">{roles.map(item=><button type="button" key={item.id} aria-pressed={role===item.id} onClick={()=>setRole(item.id)}>{item.name}</button>)}</div><small>{roles.find(item=>item.id===role).detail}. In the prototype you switch role here. In the real app it comes from your account.</small></div>
    {profileLinks.map(([label,slug])=><ProfileRow title={label} key={slug} onClick={()=>go('/profile/'+slug)}/>)}
    <button className="button logout-row" onClick={()=>setConfirmLogout(true)}>Log out</button>
    {confirmLogout&&<ConfirmDialog title="Log out of SKEB?" action="Log out" onConfirm={()=>{sessionStorage.removeItem(signedInKey);sessionStorage.setItem(signedOutKey,'true');go('/login',true)}} onCancel={()=>setConfirmLogout(false)}><p>You’ll need to sign in again to continue.</p></ConfirmDialog>}

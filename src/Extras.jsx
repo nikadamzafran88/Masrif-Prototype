@@ -17,9 +17,13 @@ import { CompanionTool } from './CompanionTools'
 import { CompanionPrayerHeader } from './CompanionPrayerHeader'
 
 import { modules, tools, companion } from './routes'
+import { visibleModules, canSee } from './roles'
+import { useRole } from './useRole'
 
 export function Extras({path,go,balance,newTransfer,onPayment,dark=false,onCompanionSummary,records=[],onCredit,onGive,onSpend}) {
- if(path==='/modules') return <div className="two module-grid">{modules.map(([name,description,,slug])=><button className="feature-card" key={slug} onClick={()=>go('/modules/'+slug)}>
+ const [role] = useRole()
+ if(path.startsWith('/modules/')&&!canSee(role,path.split('/')[2])) return <div className="stack"><p className="notice">This feature is not available for your role. You can change your role in Profile.</p><Button onClick={()=>go('/modules')}>Back to features</Button></div>
+ if(path==='/modules') return <div className="two module-grid">{visibleModules(modules,role).map(([name,description,,slug])=><button className="feature-card" key={slug} onClick={()=>go('/modules/'+slug)}>
    <span className="feature-card-top">
      <img className="module-tile-art" src={'/masrif/module-'+slug+'-light.svg'} width="48" height="48" alt=""/>
      <span className="feature-card-arrow"><Icon name="arrow" size={15}/></span>
@@ -41,8 +45,8 @@ export function Extras({path,go,balance,newTransfer,onPayment,dark=false,onCompa
  if(path==='/rewards'||path==='/rewards/cashback-rewards') return <Rewards go={go} records={records}/>
  if(path==='/modules/islamic') return <Islamic go={go} records={records} balance={balance} onGive={onGive}/>
  if(path==='/modules/education-fund') return <Fund go={go} balance={balance} onSpend={onSpend} onCredit={onCredit} onGive={onGive}/>
- if(path==='/modules/family') return <Family go={go} balance={balance} onSpend={onSpend}/>
- if(path==='/modules/market') return <Market go={go} balance={balance} onSpend={onSpend} onCredit={onCredit}/>
+ if(path==='/modules/family') return <Family go={go} balance={balance} onSpend={onSpend} role={role}/>
+ if(path==='/modules/market') return <Market go={go} balance={balance} onSpend={onSpend} onCredit={onCredit} role={role}/>
  if(path==='/modules/smart-money') return <SmartMoney go={go} records={records}/>
  if(path==='/modules/takaful') return <Takaful go={go} balance={balance} onSpend={onSpend}/>
  const module = modules.find(([, , ,slug])=>path==='/modules/'+slug)

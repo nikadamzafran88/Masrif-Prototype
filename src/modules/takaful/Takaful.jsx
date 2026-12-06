@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { canPay } from '../../payments'
 import { Button, Icon } from '../../ui'
 import { Dropdown } from '../../Dropdown'
 import { FlowDetails, FlowStep } from '../../FeatureFlow'
@@ -74,7 +75,7 @@ export function Takaful({balance = 0, onSpend}) {
     }
     if (step === 3) {
       if (!(form.agree && form.truth)) return 'Tick both boxes to continue.'
-      if (payNow > balance) return 'That is more than your current account balance of ' + money(balance) + '.'
+      { const check = canPay({amount: payNow, balance}); if (!check.ok) return check.reason }
     }
     return ''
   }
@@ -103,7 +104,7 @@ export function Takaful({balance = 0, onSpend}) {
     const current = policy
     const from = daysUntil(current.validUntil) < 0 ? isoDay() : addDays(current.validUntil, 1)
     const amount = current.annualContribution || current.contribution
-    if (amount > balance) { setError('That is more than your current account balance of ' + money(balance) + '.'); return }
+    { const check = canPay({amount, balance}); if (!check.ok) { setError(check.reason); return } }
     onSpend({id: crypto.randomUUID(), name: operator.name, category: 'Takaful', amount, plan: planById(current.planId).name, certificate: current.id})
     save({...store, policies: store.policies.map(item => item.id === current.id ? {...item, validFrom: daysUntil(item.validUntil) < 0 ? from : item.validFrom, validUntil: addYear(from), contribution: amount} : item)})
     if (alertsOn()) addDemoAlert('Updates', 'Takaful cover renewed', current.id)
