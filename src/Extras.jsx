@@ -7,6 +7,7 @@ import { Cashback, RewardDelivery, Rewards } from './Rewards'
 import { Saving } from './Saving'
 import { Islamic } from './modules/islamic/Islamic'
 import { Takaful } from './modules/takaful/Takaful'
+import { SmartMoney } from './modules/smart-money/SmartMoney'
 import { ApplyAccount, ApplyBusinessCard, ApplyCard } from './Applications'
 import { CompanionTool } from './CompanionTools'
 import { CompanionPrayerHeader } from './CompanionPrayerHeader'
@@ -35,6 +36,7 @@ export function Extras({path,go,balance,newTransfer,onPayment,dark=false,onCompa
  if(path.startsWith('/rewards/delivery/')) return <RewardDelivery key={path} id={path.split('/').pop()} go={go} records={records}/>
  if(path==='/rewards'||path==='/rewards/cashback-rewards') return <Rewards go={go} records={records}/>
  if(path==='/modules/islamic') return <Islamic go={go} records={records} balance={balance} onGive={onGive}/>
+ if(path==='/modules/smart-money') return <SmartMoney go={go} records={records}/>
  if(path==='/modules/takaful') return <Takaful go={go} balance={balance} onSpend={onSpend}/>
  const module = modules.find(([, , ,slug])=>path==='/modules/'+slug)
  if(module) return <ModuleLanding slug={module[3]} dark={dark}/>
