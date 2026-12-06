@@ -204,7 +204,7 @@ export function SmartMoney({go, records = []}) {
       <span className="rw-hero-sub">{doneCount} of {lessons.length} lessons · {earnedCount} of {badges.length} badges</span>
       <div className="saving-actions">
         <Button onClick={() => upNext ? openLesson(upNext.id) : setPage('badges')}>{upNext ? (doneCount === 0 ? 'Start learning' : 'Continue: ' + upNext.title) : 'See your badges'}</Button>
-        <Button kind="secondary" onClick={() => setPage('badges')}>Badges and certificate</Button>
+        {upNext && <Button kind="secondary" onClick={() => setPage('badges')}>Badges and certificate</Button>}
       </div>
     </section>
 

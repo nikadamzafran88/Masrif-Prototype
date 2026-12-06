@@ -432,6 +432,7 @@ export function Market({go, balance = 0, onSpend, onCredit}) {
     </FlowStep>
   }
 
+  const inProgress = store.orders.filter(entry => orderStage(entry, now) < 3 && escrowOf(entry, today) !== 'refunded').length
   const forYou = browseProducts(store, {halalOnly: Boolean(store.halalOnly), student, today}).slice(0, 8)
   const deals = browseProducts(store, {halalOnly: Boolean(store.halalOnly), student, today, sort: 'Price: low to high'}).filter(({product: entry}) => entry.studentPrice).slice(0, 8)
   const banners = [
@@ -452,9 +453,9 @@ export function Market({go, balance = 0, onSpend, onCredit}) {
       <button type="button" role="listitem" onClick={() => { setFilter('All'); setQuery(''); setPage('directory') }}><span className="tile-icon"><Icon name="arrow" size={20}/></span>All shops</button></div>
 
     <div className="mk-quick">
-      <button type="button" onClick={() => setPage('orders')}><strong>{store.orders.length}</strong><small>My orders</small></button>
-      <button type="button" onClick={() => setPage('promos')}><strong>{promos.length}</strong><small>Promotions</small></button>
-      <button type="button" onClick={() => { setError(''); setPage('student') }}><strong>{student ? 'On' : 'Off'}</strong><small>Student prices</small></button>
+      <button type="button" onClick={() => setPage('orders')}><strong>My orders</strong><small>{inProgress ? inProgress + ' in progress' : 'View history'}</small></button>
+      <button type="button" onClick={() => setPage('promos')}><strong>Promotions</strong><small>Codes and offers</small></button>
+      <button type="button" onClick={() => { setError(''); setPage('student') }}><strong>Student prices</strong><small>{student ? 'On' : 'Off · verify'}</small></button>
     </div>
 
     {halalSwitch}

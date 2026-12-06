@@ -301,9 +301,9 @@ export function Fund({go, balance = 0, onSpend, onCredit, onGive}) {
     </section>
     {offers.length > 0 && <section className="rw-section"><h2>Waiting for you</h2><div className="rw-list">{offers.map(entry => <button type="button" className="rw-item rw-item-button" key={entry.id} onClick={() => { setAppId(entry.id); setPage('app') }}><span><strong>Offer: {programmeOf(entry.programmeId).name}</strong><small>{money(programmeOf(entry.programmeId).amount)} · accept to receive it</small></span><span className="mk-chip" data-tone="ok">Offer made</span></button>)}</div></section>}
     <div className="mk-quick">
-      <button type="button" onClick={() => setPage('balance')}><strong>{money(awarded(store.applications) - received(store.applications))}</strong><small>Still to come</small></button>
-      <button type="button" onClick={() => setPage('fees')}><strong>{unpaid.length}</strong><small>Fees to pay</small></button>
-      <button type="button" onClick={() => { setError(''); setPage('sponsors') }}><strong>{sponsors.length}</strong><small>Sponsors</small></button>
+      <button type="button" onClick={() => setPage('balance')}><strong>Bursary</strong><small>{money(awarded(store.applications) - received(store.applications))} to come</small></button>
+      <button type="button" onClick={() => setPage('fees')}><strong>Fees</strong><small>{unpaid.length ? unpaid.length + ' to pay' : 'All paid'}</small></button>
+      <button type="button" onClick={() => { setError(''); setPage('sponsors') }}><strong>Sponsors</strong><small>Give or ask</small></button>
     </div>
     <section className="rw-section"><div className="row"><h2>Closing soon</h2><button type="button" className="text-button" onClick={() => setPage('list')}>See all</button></div>
       <div className="rw-list">{soon.map(entry => <button type="button" className="rw-item rw-item-button" key={entry.id} onClick={() => open(entry.id)}><span><strong>{entry.name}</strong><small>{money(entry.amount)} · closes {fmt(entry.deadline)}</small></span><Fit programme={entry} profile={store.profile} today={today}/></button>)}</div>

@@ -1,0 +1,8 @@
+/* Comfortable touch targets for every module screen: at least 44px high or wide. */
+.module-flow .rw-chips button, .feature-flow-step .rw-chips button { min-height: 44px; }
+.module-flow .text-button, .feature-flow-step .text-button { min-height: 44px; min-width: 44px; }
+.module-flow .mk-qty button, .feature-flow-step .mk-qty button { width: 44px; height: 44px; }
+.module-flow .mk-qty-big button, .feature-flow-step .mk-qty-big button { width: 48px; height: 48px; }
+.module-flow .mk-switch, .feature-flow-step .mk-switch { min-height: 56px; }
+.module-flow .mk-switch input, .feature-flow-step .mk-switch input { width: 24px; height: 24px; }
+.module-flow .rw-section .row .text-button, .feature-flow-step .rw-section .row .text-button { min-width: 44px; justify-content: flex-end; }
