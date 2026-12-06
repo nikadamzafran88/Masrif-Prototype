@@ -1,0 +1,53 @@
+.mk-chip { flex: none; padding: 3px 10px; border-radius: 99px; font-size: .72rem; font-weight: 800; background: var(--soft); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.mk-chip[data-tone="ok"] { background: var(--green-bg); color: var(--green); border-color: transparent; }
+.mk-chip[data-tone="warn"] { background: #fdf1d6; color: #8a5a00; border-color: transparent; }
+.mk-chip[data-tone="open"] { background: var(--tint); color: var(--accent); border-color: transparent; }
+.dark .mk-chip[data-tone="warn"] { background: #3a2f12; color: #e3b84d; }
+.mk-rating { font-size: .85rem; font-weight: 700; color: var(--ink); }
+.mk-rating small { color: var(--muted); font-weight: 400; }
+.mk-price { display: grid; justify-items: end; font-variant-numeric: tabular-nums; }
+.mk-price b { color: var(--accent); }
+.mk-price s { color: var(--muted); font-size: .75rem; }
+.mk-kind { font-size: .72rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); }
+.mk-shop { gap: 8px; }
+.mk-shop p { margin: 0; }
+.mk-shop small { color: var(--muted); }
+.mk-shop-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mk-cert { gap: 8px; border-left: 4px solid var(--green); }
+.mk-cert small { color: var(--muted); }
+.mk-cert-expired { border-left-color: #d9a21b; }
+.mk-shop-row > span:first-child { display: grid; gap: 4px; min-width: 0; }
+.mk-row-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.mk-item { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.mk-item > span:last-child { display: grid; gap: 2px; min-width: 0; }
+.mk-item .tile-icon { width: 36px; height: 36px; flex: none; }
+.mk-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mk-tile { display: grid; gap: 4px; justify-items: start; text-align: left; padding: 12px; border-radius: 16px; background: var(--soft); border: 1px solid var(--line); color: var(--ink); min-height: 108px; align-content: start; }
+.mk-tile .tile-icon { margin-bottom: 4px; }
+.mk-tile small { color: var(--muted); font-size: .76rem; }
+.mk-student-card, .mk-sell { gap: 8px; }
+.mk-product { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mk-qty { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.mk-qty button { width: 36px; height: 36px; min-height: 0; min-width: 0; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--soft); color: var(--ink); font-size: 1.1rem; font-weight: 800; }
+.mk-qty button:disabled { opacity: .4; }
+.mk-qty b { min-width: 26px; text-align: center; font-variant-numeric: tabular-nums; }
+.mk-qty-big { justify-self: center; gap: 10px; }
+.mk-qty-big button { width: 44px; height: 44px; }
+.mk-promo-row { display: flex; align-items: flex-end; gap: 10px; }
+.mk-promo-row label { flex: 1; min-width: 0; }
+.mk-promo { align-items: center; }
+.mk-promo > span { display: grid; gap: 4px; min-width: 0; }
+.mk-code { justify-self: start; padding: 2px 8px; border-radius: 8px; border: 1px dashed var(--accent); color: var(--accent); font-weight: 800; letter-spacing: .05em; font-size: .78rem; }
+.mk-stars { display: flex; gap: 6px; justify-content: center; }
+.mk-stars button { width: 48px; height: 48px; min-height: 0; min-width: 0; padding: 0; border-radius: 12px; border: 1px solid var(--line); background: var(--soft); color: var(--line); font-size: 1.6rem; }
+.mk-stars button[data-on="true"] { color: #e0a81b; border-color: #e0a81b; }
+.mk-head { align-items: center; }
+.mk-stages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; font-size: .72rem; color: var(--muted); }
+.mk-stages li { display: grid; gap: 6px; justify-items: center; font-weight: 600; }
+.mk-stages li span { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--soft); border: 1.5px solid var(--line); font-weight: 800; }
+.mk-stages li[data-state="done"] span { background: var(--green); border-color: var(--green); color: #fff; }
+.mk-stages li[data-state="now"] { color: var(--ink); }
+.mk-stages li[data-state="now"] span { border-color: var(--accent); color: var(--accent); background: var(--tint); }
+.mk-sorder { align-items: flex-start; }
+.mk-sorder > span:first-child { display: grid; gap: 2px; min-width: 0; }
+.mk-sorder-side { display: grid; gap: 6px; justify-items: end; }
