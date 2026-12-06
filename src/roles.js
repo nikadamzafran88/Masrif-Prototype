@@ -20,6 +20,7 @@ export const moduleRoles = {
   family: ['student', 'parent'],
   'education-fund': ['student', 'parent'],
   id: ['student'],
+  campus: ['student', 'parent', 'merchant'],
   companion: ['student', 'parent', 'merchant'],
 }
 

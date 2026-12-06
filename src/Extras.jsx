@@ -11,6 +11,7 @@ import { Takaful } from './modules/takaful/Takaful'
 import { Family } from './modules/family/Family'
 import { Fund } from './modules/education-fund/Fund'
 import { Id } from './modules/id/Id'
+import { Campus } from './modules/campus/Campus'
 import { SmartMoney } from './modules/smart-money/SmartMoney'
 import { Market } from './modules/market/Market'
 import { ApplyAccount, ApplyBusinessCard, ApplyCard } from './Applications'
@@ -46,6 +47,7 @@ export function Extras({path,go,balance,newTransfer,onPayment,dark=false,onCompa
  if(path==='/rewards'||path==='/rewards/cashback-rewards') return <Rewards go={go} records={records}/>
  if(path==='/modules/islamic') return <Islamic go={go} records={records} balance={balance} onGive={onGive}/>
  if(path==='/modules/education-fund') return <Fund go={go} balance={balance} onSpend={onSpend} onCredit={onCredit} onGive={onGive}/>
+ if(path==='/modules/campus') return <Campus go={go} balance={balance} onSpend={onSpend} onCredit={onCredit} role={role}/>
  if(path==='/modules/id') return <Id go={go} balance={balance} onSpend={onSpend}/>
  if(path==='/modules/family') return <Family go={go} balance={balance} onSpend={onSpend} role={role}/>
  if(path==='/modules/market') return <Market go={go} balance={balance} onSpend={onSpend} onCredit={onCredit} role={role}/>

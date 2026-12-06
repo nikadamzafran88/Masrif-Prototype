@@ -1,0 +1,14 @@
+.cp-stall { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cp-stall > span:first-child { display: grid; gap: 2px; min-width: 0; }
+.cp-stall small { color: var(--muted); font-size: .78rem; }
+.cp-stall-chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.cp-queue { display: grid; justify-items: center; gap: 4px; text-align: center; }
+.cp-queue strong { font-size: 2.4rem; letter-spacing: .04em; color: var(--accent); }
+.cp-queue small { color: var(--muted); font-size: .85rem; }
+.cp-active { border-left: 4px solid var(--accent); }
+.cp-order { align-items: flex-start; flex-wrap: wrap; }
+.cp-order > span:first-child { display: grid; gap: 2px; min-width: 0; flex: 1 1 200px; }
+.cp-order-side { display: grid; gap: 6px; justify-items: end; }
+.cp-menu-edit { display: grid; grid-template-columns: 1fr; gap: 8px; align-items: stretch; }
+.cp-price { display: grid; gap: 4px; font-size: .8rem; color: var(--muted); }
+.cp-price input { min-height: 44px; }
