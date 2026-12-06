@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { canPay } from '../../payments'
 import { Button, Icon } from '../../ui'
 import { Dropdown } from '../../Dropdown'
 import { FlowDetails, FlowStep } from '../../FeatureFlow'
@@ -56,8 +57,8 @@ function ProductCard({product, merchant, student, open}) {
   </button>
 }
 
-export function Market({go, balance = 0, onSpend, onCredit}) {
-  const [page, setPage] = useState('home')
+export function Market({go, balance = 0, onSpend, onCredit, role = 'student'}) {
+  const [page, setPage] = useState(role === 'merchant' ? 'seller' : 'home')
   const [store, setStore] = useState(loadStore)
   const [today] = useState(() => isoDay())
   const [now, setNow] = useState(() => new Date().getTime())
@@ -142,7 +143,7 @@ export function Market({go, balance = 0, onSpend, onCredit}) {
 
   function pay() {
     if (method === 'Delivery' && !(address.line1.trim() && /^\d{5}$/.test(address.postcode) && address.city.trim() && states.includes(address.state))) { setError('Enter a delivery address, a five-digit postcode, city or town, and state.'); return }
-    if (total > balance) { setError('That is more than your current account balance of ' + money(balance) + '.'); return }
+    { const check = canPay({amount: total, balance}); if (!check.ok) { setError(check.reason); return } }
     const id = 'MKT-' + crypto.randomUUID().slice(0, 6).toUpperCase()
     const recordId = crypto.randomUUID()
     onSpend({id: recordId, name: cart.merchant.name, category: 'Market', amount: total, orderRef: id})

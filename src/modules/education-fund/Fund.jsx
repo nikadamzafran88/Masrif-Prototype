@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { canPay } from '../../payments'
 import { Button, Icon } from '../../ui'
 import { Dropdown } from '../../Dropdown'
 import { FlowDetails, FlowStep } from '../../FeatureFlow'
@@ -118,7 +119,7 @@ export function Fund({go, balance = 0, onSpend, onCredit, onGive}) {
     const value = parseAmount(gift.trim())
     if (!pool) { setError('Choose where your gift goes.'); return }
     if (value < 1000 || value > 5000000) { setError('Enter an amount from RM 10 to RM 50,000.'); return }
-    if (value > balance) { setError('That is more than your current account balance of ' + money(balance) + '.'); return }
+    { const check = canPay({amount: value, balance}); if (!check.ok) { setError(check.reason); return } }
     const id = crypto.randomUUID()
     onGive({id, name: 'Education Fund · ' + pool, giftType: 'Sponsorship', cause: pool, amount: value})
     save({...store, sponsorships: [{id, pool, amount: value, date: today}, ...store.sponsorships]})
@@ -138,7 +139,7 @@ export function Fund({go, balance = 0, onSpend, onCredit, onGive}) {
     setDone({title: 'Request listed', text: 'Sponsors can now see your request. We tell you when one is interested.', receipt: ''}); setNeed({amount: '', purpose: '', story: '', consent: false}); setError(''); setPage('done')
   }
   function payInvoice() {
-    if (invoice.amount > balance) { setError('That is more than your current account balance of ' + money(balance) + '.'); return }
+    { const check = canPay({amount: invoice.amount, balance}); if (!check.ok) { setError(check.reason); return } }
     const id = crypto.randomUUID()
     onSpend({id, name: invoice.school + ' · ' + invoice.title, category: 'Fees', amount: invoice.amount, invoiceRef: invoice.id})
     save({...store, invoices: store.invoices.map(entry => entry.id === invoice.id ? {...entry, paid: true, paidOn: today, recordId: id} : entry)})

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { canPay } from '../../payments'
 import { Button, Icon } from '../../ui'
 import { FlowDetails, FlowStep } from '../../FeatureFlow'
 import { readDemo } from '../../demoStorage'
@@ -53,7 +54,7 @@ export function Islamic({go, records = [], balance = 0, onGive}) {
     setError(''); setPage('review')
   }
   function confirm() {
-    if (amount <= 0 || amount > balance) { setError('That is more than your current account balance of ' + money(balance) + '.'); return }
+    { const check = canPay({amount, balance}); if (!check.ok) { setError(check.reason); return } }
     const id = crypto.randomUUID()
     const entry = {id, name: cause.org, category: 'Giving', giftType: type.label, cause: cause.name, amount}
     onGive(entry)
