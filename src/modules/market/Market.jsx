@@ -200,7 +200,10 @@ export function Market({go, balance = 0, onSpend, onCredit}) {
     alertMe('Student status verified', verify.school)
     setError(''); setPage('home')
   }
-  const halalSwitch = <label className="mk-switch"><input type="checkbox" checked={Boolean(store.halalOnly)} onChange={() => save({...store, halalOnly: !store.halalOnly})}/><span><strong>Halal-certified shops only</strong><small>Hides shops without a valid certificate everywhere in SKEB Market.</small></span></label>
+  const toggleHalal = () => save({...store, halalOnly: !store.halalOnly})
+  const halalSwitch = store.halalOnly
+    ? <div className="mk-halalbar" role="status"><span>Showing halal-certified shops only</span><button type="button" className="text-button" onClick={toggleHalal}>Turn off</button></div>
+    : <label className="mk-switch"><input type="checkbox" checked={false} onChange={toggleHalal}/><span><strong>Halal-certified shops only</strong><small>Hides shops without a valid certificate everywhere in SKEB Market.</small></span></label>
   const cartBar = cartCount > 0 && <div className="mk-cartbar"><Button onClick={() => setPage('cart')}>View cart ({cartCount}) · {money(cart.subtotal)}</Button></div>
 
   if (page === 'seller') return <Seller store={store} save={save} today={today} start={sellerStart} back={home} onCredit={onCredit} alertMe={alertMe}/>
@@ -240,7 +243,7 @@ export function Market({go, balance = 0, onSpend, onCredit}) {
     <Button type="submit" form="mk-review">Submit review</Button>
   </FlowStep>
 
-  if (page === 'report' && order) return <FlowStep title="Report a problem" back={() => setPage('order')} backLabel="Cancel">
+  if (page === 'report' && order) return <FlowStep title="Report a problem" back={() => setPage('help')} backLabel="Cancel">
     <p className="rw-note">Order {order.id}. Tell us what went wrong and the shop and SKEB will look into it.</p>
     <form id="mk-report" className="module-panel registration-form-card" onSubmit={event => { event.preventDefault(); submitReport() }} noValidate>
       <Dropdown label="What went wrong" value={reason} options={reasons} onChange={value => edit(setReason, value)}/>
@@ -250,7 +253,20 @@ export function Market({go, balance = 0, onSpend, onCredit}) {
     <Button type="submit" form="mk-report">Send report</Button>
   </FlowStep>
 
-  if (page === 'refund' && order) return <FlowStep title="Request a refund" back={() => setPage('order')} backLabel="Cancel">
+  if (page === 'help' && order) {
+    const held = escrowOf(order, today) === 'held'
+    const options = [
+      ...(held ? [['I want my money back', 'Get ' + money(order.total) + ' back now. Possible until ' + fmt(releaseDate(order)) + '.', () => { setReason(''); setDetail(''); setError(''); setPage('refund') }]] : []),
+      ...(!order.dispute ? [['Something is wrong with my order', 'Tell us what went wrong. The shop and SKEB look into it.', () => { setReason(''); setDetail(''); setError(''); setPage('report') }]] : []),
+      ['Ask the shop a question', 'Message the shop about this order.', () => { setError(''); setMessage(''); setPage('chat') }],
+    ]
+    return <FlowStep title="Get help" back={() => setPage('order')} backLabel={'Back to order ' + order.id}>
+      <p className="rw-note">What do you need for order {order.id}?</p>
+      <div className="rw-list">{options.map(([title, text, action]) => <button type="button" className="rw-item rw-item-button" key={title} onClick={action}><span><strong>{title}</strong><small>{text}</small></span><Icon name="arrow" size={18}/></button>)}</div>
+    </FlowStep>
+  }
+
+  if (page === 'refund' && order) return <FlowStep title="Request a refund" back={() => setPage('help')} backLabel="Cancel">
     <p className="rw-note">SKEB is still holding {money(order.total)} for {order.id}. A refund returns all of it to your current account straight away.</p>
     <form id="mk-refund" className="module-panel registration-form-card" onSubmit={event => { event.preventDefault(); submitRefund() }} noValidate>
       <Dropdown label="Why do you want a refund" value={reason} options={reasons} onChange={value => edit(setReason, value)}/>
@@ -290,20 +306,18 @@ export function Market({go, balance = 0, onSpend, onCredit}) {
       <ol className="mk-timeline" aria-label="Order progress">{stages.map((stage, index) => <li key={stage} data-state={index < at ? 'done' : index === at ? 'now' : 'next'}><span className="mk-dot">{index < at ? '✓' : ''}</span><b>{stage}</b><small>{timeFor(index)}</small></li>)}</ol>
       <div className={'module-panel mk-escrow' + (escrow === 'refunded' ? ' mk-escrow-off' : '')}>
         <strong>{escrow === 'held' ? 'SKEB is holding your payment' : escrow === 'released' ? 'Payment released to the shop' : 'Refunded to your current account'}</strong>
-        <small>{escrow === 'held' ? 'The shop is paid when you confirm you got your order, or on ' + fmt(releaseDate(order)) + '. You can ask for a refund until then.'
+        <small>{escrow === 'held' ? 'The shop is paid when you confirm you got your order, or on ' + fmt(releaseDate(order)) + '. Need help? Use Get help below.'
           : escrow === 'released' ? (order.cashback ? 'You earned ' + money(order.cashback) + ' cashback.' : 'The protection window of ' + escrowDays + ' days has ended.')
           : money(order.total) + ' returned on ' + fmt(order.refundedOn || today) + (order.refundReason ? ' · ' + order.refundReason : '') + '.'}</small>
         {escrow === 'held' && at === 3 && <Button onClick={confirmReceived}>{order.method === 'Delivery' ? 'I received my order' : 'I collected my order'}</Button>}
-        {escrow === 'held' && <Button kind="secondary" onClick={() => { setReason(''); setDetail(''); setError(''); setPage('refund') }}>Request a refund</Button>}
       </div>
       <div className="rw-list">{order.items.map(line => <div className="rw-item" key={line.productId}><span><strong>{line.name}</strong><small>{line.qty} × {money(line.price)}</small></span><b>{money(line.qty * line.price)}</b></div>)}</div>
       <FlowDetails rows={[['Items', money(order.subtotal)], ...(order.discount ? [['Discount' + (order.promo ? ' (' + order.promo + ')' : ''), '−' + money(order.discount)]] : []), [order.method === 'Delivery' ? 'Delivery' : 'Pickup', order.fee ? money(order.fee) : 'Free'], ['Total', money(order.total)], ...(order.address ? [['Delivering to', addressText(order.address)]] : [])]}/>
       {dispute && <div className="module-panel"><h3>Problem reported</h3><p>{dispute.reason}. Reference {dispute.id}. {dispute.status}: we reply within 3 working days.</p></div>}
-      <Button kind="secondary" onClick={() => { setError(''); setMessage(''); setPage('chat') }}>Message the shop{(order.messages || []).length ? ' (' + order.messages.length + ')' : ''}</Button>
+      <Button kind="secondary" onClick={() => setPage('help')}>Get help</Button>
       {order.recordId && <Button kind="secondary" onClick={() => go('/receipts/' + order.recordId)}>View receipt</Button>}
       {at === 3 && escrow !== 'refunded' && !order.reviewed && <Button onClick={() => { setRating(0); setComment(''); setError(''); setPage('review') }}>Rate this order</Button>}
       {order.reviewed && <p className="rw-note">Thanks for your review.</p>}
-      {!order.dispute && <Button kind="secondary" onClick={() => { setReason(''); setDetail(''); setError(''); setPage('report') }}>Report a problem</Button>}
     </FlowStep>
   }
 
@@ -473,6 +487,7 @@ export function Market({go, balance = 0, onSpend, onCredit}) {
       <Button onClick={() => { setSellerStart('dashboard'); setPage('seller') }}>Open my shop</Button>
       <Button kind="secondary" onClick={() => { setSellerStart('apply'); setPage('seller') }}>Apply to sell</Button>
     </section>
+    <p className="mk-sample">Prices, ratings and sales figures are sample data.</p>
     {cartBar}
   </div>
 }
