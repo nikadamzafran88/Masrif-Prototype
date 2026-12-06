@@ -1,0 +1,22 @@
+/* Native banking look for module screens: same cards, tiles and rows as Account, Pay and Features. */
+.nv-hero { padding: 20px 18px; }
+.nv-hero .rw-hero-value { font-size: 2.1rem; }
+.nv-actions { margin-top: 2px; }
+.nv-actions .tile { min-height: 44px; position: relative; }
+.nv-actions .tile-icon { position: relative; }
+.nv-badge { position: absolute; top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 99px; background: #e11d48; color: #fff; font-size: .75rem; font-weight: 800; display: grid; place-items: center; line-height: 1; }
+.nv-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.nv-rows { margin: 0; list-style: none; padding: 0 12px; background: linear-gradient(155deg, var(--bg), var(--module-surface)); box-shadow: 0 3px 9px #07173d10; }
+.nv-row { grid-template-columns: auto minmax(0, 1fr) auto; min-height: 62px; padding: 10px 0; color: var(--ink); font-size: .88rem; }
+.nv-row:not(:has(.tile-icon)) { grid-template-columns: minmax(0, 1fr) auto; }
+.nv-row .tile-icon { width: 40px; height: 40px; border-radius: 12px; }
+.nv-text { display: grid; gap: 2px; min-width: 0; }
+.nv-text strong { font-size: .9rem; line-height: 1.25; overflow-wrap: anywhere; }
+.nv-text small { color: var(--muted); font-size: .78rem; line-height: 1.35; margin-top: 0; }
+.nv-side { display: grid; justify-items: end; gap: 4px; }
+.nv-row .record-amount { font-size: .9rem; max-width: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nv-row .record-amount.in { color: var(--green); }
+.nv-row .record-amount.out { color: var(--red); }
+.nv-li:not(:last-child) { border-bottom: 1px solid var(--line); }
+.nv-li { margin: 0; padding: 0; }

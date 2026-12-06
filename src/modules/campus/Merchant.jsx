@@ -3,6 +3,7 @@ import { Button } from '../../ui'
 import { money, parseAmount } from '../../demo'
 import { menuOf, salesFor, stageOf, ordersFor, queueNumber } from './service'
 import { myStall, stalls } from './data'
+import { ModuleHero, Row, Rows } from '../native'
 
 /* The merchant's side of SKEB Campus: incoming orders, the menu and today's sales.
    In a real launch this is a separate tablet or web app that uses the same orders. Here it works on the orders placed on this device. */
@@ -23,18 +24,14 @@ export function Merchant({store, now, today, onAction, onMenu, onLunch}) {
   const sales = salesFor(store.orders, myStall, today, now, stall)
   const menu = menuOf(stall, store.menu)
   return <div className="module-flow rw cp">
-    <section className="rw-hero" aria-label="Merchant"><small>{stall.name}</small><strong className="rw-hero-value">{money(sales.sales)}</strong>
-      <span className="rw-hero-sub">Sales today · {sales.orders} {sales.orders === 1 ? 'order' : 'orders'} · {open.length} open</span></section>
-    <div className="rw-chips" role="group" aria-label="Merchant sections">{[['orders', 'Orders'], ['menu', 'Menu'], ['sales', 'Sales']].map(([id, label]) => <button type="button" key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}</div>
-    {tab === 'orders' && (mine.length === 0 ? <p className="rw-note">No orders yet. Orders placed by a student on this device appear here.</p> : <div className="rw-list">{mine.map(order => {
+    <ModuleHero label={stall.name + ' · sales today'} value={money(sales.sales)} sub={sales.orders + (sales.orders === 1 ? ' order' : ' orders') + ' · ' + open.length + ' open'} note="Merchant"/>
+    <div className="segments" role="group" aria-label="Merchant sections">{[['orders', 'Orders'], ['menu', 'Menu'], ['sales', 'Sales']].map(([id, label]) => <button type="button" key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}</div>
+    {tab === 'orders' && (mine.length === 0 ? <p className="rw-note">No orders yet. Orders placed by a student on this device appear here.</p> : <Rows label="Orders">{mine.map(order => {
       const stage = stageOf(order, now, stall)
-      return <div className="rw-item cp-order" key={order.id}><span><strong>{order.ref} · {queueNumber(order)}</strong><small>{order.lines.map(line => line.qty + ' × ' + line.name).join(', ')} · {money(order.total)} · pickup {order.slot}</small></span>
-        <span className="cp-order-side"><span className="mk-chip" data-tone={tone(stage)}>{stage}</span>
-          {stage === 'Sent' && <><Button kind="secondary" onClick={() => onAction(order, 'accept')}>Accept</Button><Button kind="secondary" onClick={() => onAction(order, 'decline')}>Decline</Button></>}
-          {stage === 'Accepted' && <><Button kind="secondary" onClick={() => onAction(order, 'preparing')}>Start preparing</Button><Button kind="secondary" onClick={() => onAction(order, 'decline')}>Decline</Button></>}
-          {stage === 'Preparing' && <Button kind="secondary" onClick={() => onAction(order, 'ready')}>Mark ready</Button>}
-        </span></div>
-    })}</div>)}
+      const actions = stage === 'Sent' ? [['accept', 'Accept'], ['decline', 'Decline']] : stage === 'Accepted' ? [['preparing', 'Start preparing'], ['decline', 'Decline']] : stage === 'Preparing' ? [['ready', 'Mark ready']] : []
+      return <Row key={order.id} icon="bag" title={order.ref + ' · ' + queueNumber(order)} sub={order.lines.map(line => line.qty + ' × ' + line.name).join(', ') + ' · pickup ' + order.slot} amount={money(order.total)} chip={stage} tone={tone(stage)}
+        aside={actions.length > 0 && <span className="cp-order-side">{actions.map(([action, label]) => <Button kind="secondary" key={action} onClick={() => onAction(order, action)}>{label}</Button>)}</span>}/>
+    })}</Rows>)}
     {tab === 'menu' && <><div className="rw-list">{menu.map(entry => <div className="rw-item cp-menu-edit" key={entry.id}><span><strong>{entry.name}</strong><small>{entry.sold ? 'Sold out' : 'Available'}</small></span>
       <PriceField key={entry.id + entry.price} entry={entry} onSave={price => onMenu(entry.id, {price})}/>
       <label className="check"><input type="checkbox" checked={entry.sold} onChange={event => onMenu(entry.id, {sold: event.target.checked})}/> Sold out</label></div>)}</div>

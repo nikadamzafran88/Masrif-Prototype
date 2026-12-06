@@ -15,6 +15,7 @@ import { fundKey, fundStart } from '../education-fund/data'
 import { campusKey, campusStart, counterPresets, lunchMinute, stages, stalls } from './data'
 import { activityRecord, activityText, canCancel, canCollect, cartCount, cartLines, closedText, hoursText, isFinal, isOpen, isoDay, lineTotal, menuOf, minuteNow, newRef, pickupSlots, queueNumber, refundDue, settleStage, soldOutInCart, stageOf } from './service'
 import { Merchant } from './Merchant'
+import { ModuleHero, Row, Rows } from '../native'
 import '../market/Market.css'
 import './Campus.css'
 
@@ -187,9 +188,7 @@ export function Campus({go, balance = 0, onSpend, onCredit, role = 'student'}) {
   </FlowStep>
 
   const bills = <section className="rw-section"><h2>Hostel and school bills</h2>
-    {fund.invoices.length === 0 ? <p className="rw-note">No bills.</p> : <div className="rw-list">{fund.invoices.map(entry => <button type="button" className="rw-item rw-item-button" key={entry.id} onClick={() => { setInvoiceId(entry.id); go2('bill') }}>
-      <span><strong>{entry.title}</strong><small>{entry.school} · {money(entry.amount)} · {entry.paid ? 'paid' : 'due ' + dueText(entry.due)}</small></span>
-      <span className="mk-chip" data-tone={entry.paid ? 'ok' : 'open'}>{entry.paid ? 'Paid' : 'To pay'}</span></button>)}</div>}</section>
+    {fund.invoices.length === 0 ? <p className="rw-note">No bills.</p> : <Rows label="Bills">{fund.invoices.map(entry => <Row key={entry.id} icon="receipt" title={entry.title} sub={entry.school + ' · ' + (entry.paid ? 'paid' : 'due ' + dueText(entry.due))} amount={money(entry.amount)} chip={entry.paid ? 'Paid' : 'To pay'} tone={entry.paid ? 'ok' : 'open'} onClick={() => { setInvoiceId(entry.id); go2('bill') }}/>)}</Rows>}</section>
   if (page === 'bill' && invoice) return <FlowStep title={invoice.title} back={() => go2(role === 'parent' ? 'home' : 'bills')}>
     <FlowDetails rows={[['School', invoice.school], ['Amount', money(invoice.amount)], ['Due', new Date(invoice.due + 'T00:00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'})], ['Status', invoice.paid ? 'Paid' + (invoice.paidOn ? ' on ' + invoice.paidOn : '') : 'Not paid']]}/>
     {invoice.paid ? (invoice.recordId && <Button kind="secondary" onClick={() => go('/receipts/' + invoice.recordId)}>View receipt</Button>) : <>
@@ -198,14 +197,14 @@ export function Campus({go, balance = 0, onSpend, onCredit, role = 'student'}) {
       <Button onClick={payBill}>Pay {money(invoice.amount)}</Button></>}
   </FlowStep>
   if (role === 'parent') return <div className="module-flow rw cp">
-    <section className="rw-hero" aria-label="SKEB Campus"><small>Campus life</small><strong className="rw-hero-value">SKEB Campus</strong><span className="rw-hero-sub">{unpaid.length ? unpaid.length + (unpaid.length === 1 ? ' bill' : ' bills') + ' to pay' : 'All bills paid'}</span></section>
+    <ModuleHero label="Bills to pay" value={money(unpaid.reduce((sum, entry) => sum + entry.amount, 0))} sub={unpaid.length ? unpaid.length + (unpaid.length === 1 ? ' bill' : ' bills') + ' waiting' : 'All bills paid'}/>
     {bills}<p className="rw-note">Parents pay bills here. Food orders are for students.</p></div>
   if (page === 'bills') return <FlowStep title="Bills" back={home}>{bills}</FlowStep>
 
   /* ---------- student screens ---------- */
   if (page === 'activity') return <FlowStep title="Activity record" back={home}>
     <p>Classes you checked in to, events you registered for and orders you placed, in one place.</p>
-    {record.length === 0 ? <p className="rw-note">No activity yet.</p> : <div className="rw-list">{record.map(entry => <div className="rw-item" key={entry.id}><span><strong>{entry.text}</strong><small>{new Date(entry.at).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})}</small></span><span className="mk-chip">{entry.kind}</span></div>)}</div>}
+    {record.length === 0 ? <p className="rw-note">No activity yet.</p> : <Rows label="Activity">{record.map(entry => <Row key={entry.id} icon={entry.kind === 'Class' ? 'check' : entry.kind === 'Event' ? 'ticket' : 'bag'} title={entry.text} sub={new Date(entry.at).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})} chip={entry.kind}/>)}</Rows>}
     {error && <p className="notice passcode-error" role="alert">{error}</p>}
     <Button kind="secondary" onClick={async () => { try { await saveFile(activityText(name, record), 'campus-activity.txt', 'text/plain', {text: 'Campus activity record'}); setError('') } catch { setError('The record could not be saved. Try again.') } }}>Save my record</Button>
   </FlowStep>
@@ -221,8 +220,7 @@ export function Campus({go, balance = 0, onSpend, onCredit, role = 'student'}) {
   </FlowStep>
 
   if (page === 'orders') return <FlowStep title="My orders" back={home}>
-    {store.orders.length === 0 ? <p className="rw-note">No orders yet.</p> : <div className="rw-list">{store.orders.map(entry => { const stage = stageOf(entry, now, stallOf(entry.stallId)); return <button type="button" className="rw-item rw-item-button" key={entry.id} onClick={() => { setOrderId(entry.id); go2('order') }}>
-      <span><strong>{entry.stallName}</strong><small>{entry.ref} · {money(entry.total)} · pickup {entry.slot}</small></span><span className="mk-chip" data-tone={tone(stage)}>{stage}</span></button> })}</div>}
+    {store.orders.length === 0 ? <p className="rw-note">No orders yet.</p> : <Rows label="Orders">{store.orders.map(entry => { const stage = stageOf(entry, now, stallOf(entry.stallId)); return <Row key={entry.id} icon={stallOf(entry.stallId).icon} title={entry.stallName} sub={entry.ref + ' · pickup ' + entry.slot} amount={money(entry.total)} chip={stage} tone={tone(stage)} onClick={() => { setOrderId(entry.id); go2('order') }}/> })}</Rows>}
   </FlowStep>
 
   if (page === 'order' && order) {
@@ -259,8 +257,7 @@ export function Campus({go, balance = 0, onSpend, onCredit, role = 'student'}) {
       <section className="module-panel cp-stall"><span><strong>{stall.kind}</strong><small>{hoursText(stall)} · {stall.place}</small></span>
         <span className="cp-stall-chips">{stall.halal && <span className="mk-chip" data-tone="ok">Halal</span>}<span className="mk-chip" data-tone={open ? 'ok' : 'warn'}>{open ? 'Open' : 'Closed'}</span></span></section>
       {!open && <p className="notice" role="status">{closedText(stall, minute)}. You can switch on the lunchtime demo clock on the Campus home screen.</p>}
-      <div className="rw-list">{menu.map(entry => <div className="rw-item" key={entry.id}><span><strong>{entry.name}</strong><small>{money(entry.price)}{entry.sold ? ' · sold out' : ''}</small></span>
-        {entry.sold ? <span className="mk-chip" data-tone="warn">Sold out</span> : <span className="mk-qty"><button type="button" aria-label={'Fewer ' + entry.name} disabled={!cart[entry.id]} onClick={() => setQty(entry.id, (cart[entry.id] || 0) - 1)}>−</button><b>{cart[entry.id] || 0}</b><button type="button" aria-label={'More ' + entry.name} disabled={!open} onClick={() => setQty(entry.id, (cart[entry.id] || 0) + 1)}>+</button></span>}</div>)}</div>
+      <Rows label="Menu">{menu.map(entry => <Row key={entry.id} icon={stall.icon} title={entry.name} sub={entry.sold ? 'Sold out' : money(entry.price)} aside={entry.sold ? <span className="mk-chip" data-tone="warn">Sold out</span> : <span className="mk-qty"><button type="button" aria-label={'Fewer ' + entry.name} disabled={!cart[entry.id]} onClick={() => setQty(entry.id, (cart[entry.id] || 0) - 1)}>−</button><b>{cart[entry.id] || 0}</b><button type="button" aria-label={'More ' + entry.name} disabled={!open} onClick={() => setQty(entry.id, (cart[entry.id] || 0) + 1)}>+</button></span>}/>)}</Rows>
       {count > 0 && <div className="mk-cartbar"><Button onClick={() => go2('cart')}>View order · {count} {count === 1 ? 'item' : 'items'} · {money(total)}</Button></div>}
     </FlowStep>
   }
@@ -269,17 +266,10 @@ export function Campus({go, balance = 0, onSpend, onCredit, role = 'student'}) {
   const firstActive = active[0]
   const firstStage = firstActive ? stageOf(firstActive, now, stallOf(firstActive.stallId)) : ''
   return <div className="module-flow rw cp">
-    <section className="rw-hero" aria-label="SKEB Campus"><small>Cashless campus life</small><strong className="rw-hero-value">SKEB Campus</strong>
-      <span className="rw-hero-sub">{child ? 'Paying from ' + child.name + '’s wallet · ' + money(child.balance) : 'Paying from your account · ' + money(balance)}</span>
-      <div className="saving-actions"><Button onClick={() => { setError(''); setPage('counter') }}>Pay at the counter</Button></div></section>
-    {firstActive && <button type="button" className="rw-item rw-item-button cp-active" onClick={() => { setOrderId(firstActive.id); go2('order') }}><span><strong>{firstActive.stallName} · {queueNumber(firstActive)}</strong><small>{firstActive.ref} · pickup {firstActive.slot}</small></span><span className="mk-chip" data-tone={tone(firstStage)}>{firstStage}</span></button>}
-    <div className="mk-quick">
-      <button type="button" onClick={() => go2('orders')}><strong>My orders</strong><small>{active.length ? active.length + ' open' : store.orders.length ? store.orders.length + ' in total' : 'None yet'}</small></button>
-      <button type="button" onClick={() => go2('bills')}><strong>Bills</strong><small>{unpaid.length ? unpaid.length + ' to pay' : 'All paid'}</small></button>
-      <button type="button" onClick={() => go2('activity')}><strong>Activity</strong><small>{record.length ? record.length + ' items' : 'Nothing yet'}</small></button>
-    </div>
-    <section className="rw-section"><h2>Stalls</h2><div className="rw-list">{stalls.map(entry => { const open = isOpen(entry, minute); return <button type="button" className="rw-item rw-item-button" key={entry.id} onClick={() => openStall(entry.id)}>
-      <span><strong>{entry.name}</strong><small>{entry.kind} · {open ? hoursText(entry) : closedText(entry, minute)}{entry.halal ? ' · halal' : ''}</small></span><span className="mk-chip" data-tone={open ? 'ok' : 'warn'}>{open ? 'Open' : 'Closed'}</span></button> })}</div></section>
+    <ModuleHero label={child ? child.name + '’s wallet' : 'Available balance'} value={money(child ? child.balance : balance)} sub={child ? 'Your parent’s limits apply' : 'Paying from your account'} note="SKEB Campus"
+      actions={[{icon: 'scan', label: 'Scan & pay', onClick: () => { setError(''); setPage('counter') }}, {icon: 'bag', label: 'Orders', badge: active.length || '', badgeText: 'open orders', onClick: () => go2('orders')}, {icon: 'receipt', label: 'Bills', badge: unpaid.length || '', badgeText: 'to pay', onClick: () => go2('bills')}, {icon: 'history', label: 'Activity', onClick: () => go2('activity')}]}/>
+    {firstActive && <Rows label="Open order"><Row icon={stallOf(firstActive.stallId).icon} title={firstActive.stallName + ' · ' + queueNumber(firstActive)} sub={firstActive.ref + ' · pickup ' + firstActive.slot} chip={firstStage} tone={tone(firstStage)} onClick={() => { setOrderId(firstActive.id); go2('order') }}/></Rows>}
+    <section className="rw-section"><h2>Stalls</h2><Rows label="Stalls">{stalls.map(entry => { const open = isOpen(entry, minute); return <Row key={entry.id} icon={entry.icon} title={entry.name} sub={entry.kind + ' · ' + (open ? hoursText(entry) : closedText(entry, minute)) + (entry.halal ? ' · halal' : '')} chip={open ? 'Open' : 'Closed'} tone={open ? 'ok' : 'warn'} onClick={() => openStall(entry.id)}/> })}</Rows></section>
     <label className="mk-switch"><input type="checkbox" checked={store.lunch} onChange={event => save({...store, lunch: event.target.checked})}/><span><strong>Pretend it is lunchtime (12:00)</strong><small>For showing the stalls as open at any hour.</small></span></label>
     <p className="rw-note">Sample stalls, prices and bills. A real campus has its own merchants and school systems.</p>
   </div>
