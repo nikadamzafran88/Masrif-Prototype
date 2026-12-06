@@ -16,6 +16,7 @@ import { checkInWindow, doors, events, idKey, idStart, notSharedWithParent, scho
 import { checkIn, checkToken, contactFile, doorCheck, examEligibility, examPapers, fmt, isoDay, issue, newTicket, payloadFor, register, secondsLeft, sessionWindow, statusOf, ticketCode, verifySecondsLeft, clockText } from './service'
 import { fundKey, fundStart } from '../education-fund/data'
 import '../market/Market.css'
+import { ActionTiles, ModuleHero, Row, Rows } from '../native'
 import './Id.css'
 
 /* SKEB ID: one digital student identity. Get it, show it, open doors, check in to class, show an exam pass,
@@ -131,10 +132,10 @@ export function Id({go, balance = 0, onSpend}) {
   if (page === 'doors') return <FlowStep title="Doors" back={home}>
     <p>Hold your phone to a reader. In this prototype, tap a door to try it. It is checked against your ID, the time and the door rule.</p>
     <label className="check"><input type="checkbox" checked={resident} onChange={event => setResident(event.target.checked)}/> I live in the hostel</label>
-    <div className="rw-list">{doors.map(door => <button type="button" className="rw-item rw-item-button" key={door.id} onClick={() => tap(door)}><span><strong>{door.name}</strong><small>{door.from} to {door.to} · {door.note}</small></span><Icon name="arrow" size={18}/></button>)}</div>
+    <Rows label="Doors">{doors.map(door => <Row key={door.id} icon="shield" title={door.name} sub={door.from + ' to ' + door.to + ' · ' + door.note} onClick={() => tap(door)}/>)}</Rows>
     {result && <div className="module-panel id-result" data-ok={result.ok} role="status"><strong>{result.ok ? 'Access granted' : 'Access denied'}</strong><span>{result.door}{result.reason ? ' · ' + result.reason : ''}</span></div>}
     <h3>Recent</h3>
-    {store.accessLog.length === 0 ? <p className="rw-note">No door activity yet.</p> : <div className="rw-list">{store.accessLog.slice(0, 8).map(entry => <div className="rw-item" key={entry.id}><span><strong>{entry.name}</strong><small>{clockText(entry.at)} · {fmt(isoDay(entry.at))}{entry.reason ? ' · ' + entry.reason : ''}</small></span><span className="mk-chip" data-tone={entry.ok ? 'ok' : 'warn'}>{entry.ok ? 'Granted' : 'Denied'}</span></div>)}</div>}
+    {store.accessLog.length === 0 ? <p className="rw-note">No door activity yet.</p> : <Rows label="Recent door activity">{store.accessLog.slice(0, 8).map(entry => <Row key={entry.id} icon="history" title={entry.name} sub={clockText(entry.at) + ' · ' + fmt(isoDay(entry.at)) + (entry.reason ? ' · ' + entry.reason : '')} chip={entry.ok ? 'Granted' : 'Denied'} tone={entry.ok ? 'ok' : 'warn'}/>)}</Rows>}
   </FlowStep>
 
   /* ---------- classes ---------- */
@@ -150,12 +151,12 @@ export function Id({go, balance = 0, onSpend}) {
   }
   if (page === 'classes') return <FlowStep title="Class check-in" back={home}>
     <p>Check in inside the window, 15 minutes before to 15 minutes after the class starts. The live demo class is always open, so you can try it at any time.</p>
-    <div className="rw-list">{sessions.map(session => {
+    <Rows label="Classes">{sessions.map(session => {
       const window = session.id === 'live' ? {open: true} : sessionWindow(session, now, checkInWindow)
       const done = store.attendance.some(entry => entry.sessionId === session.id && entry.date === today)
-      return <div className="rw-item" key={session.id}><span><strong>{session.name}</strong><small>{session.id === 'live' ? 'Open now' : session.start + ' to ' + session.end + ' · ' + session.room}{!window.open && !done ? ' · ' + window.reason : ''}</small></span>
-        {done ? <span className="mk-chip" data-tone="ok">Checked in</span> : <Button kind="secondary" onClick={() => doCheckIn(session)} disabled={!window.open}>Check in</Button>}</div>
-    })}</div>
+      return <Row key={session.id} icon="book" title={session.name} sub={(session.id === 'live' ? 'Open now' : session.start + ' to ' + session.end + ' · ' + session.room) + (!window.open && !done ? ' · ' + window.reason : '')}
+        {...(done ? {chip: 'Checked in', tone: 'ok'} : {aside: <Button kind="secondary" onClick={() => doCheckIn(session)} disabled={!window.open}>Check in</Button>})}/>
+    })}</Rows>
     {error && <p className="notice passcode-error" role="alert">{error}</p>}
     {result?.session && <div className="module-panel id-result" data-ok="true" role="status"><strong>Checked in</strong><span>{result.session}</span></div>}
   </FlowStep>
@@ -166,7 +167,7 @@ export function Id({go, balance = 0, onSpend}) {
     <div className="module-panel id-result" data-ok={exam.eligible} role="status"><strong>{exam.eligible ? 'Eligible to sit exams' : 'Not eligible yet'}</strong>
       <span>{exam.eligible ? 'Your tuition and exam fees are cleared.' : 'Pay ' + exam.owing.map(entry => entry.title).join(' and ') + ' to unlock your exam pass.'}</span></div>
     {!exam.eligible && <Button kind="secondary" onClick={() => go('/modules/education-fund')}>Go to fees</Button>}
-    {exam.eligible && state === 'active' && <div className="rw-list">{examPapers.map(paper => <div className="rw-item" key={paper.id}><span><strong>{paper.paper}</strong><small>{fmt(paper.date)} · {paper.time} · {paper.hall} · seat {paper.seat}</small></span></div>)}</div>}
+    {exam.eligible && state === 'active' && <Rows label="Exam papers">{examPapers.map(paper => <Row key={paper.id} icon="statement" title={paper.paper} sub={fmt(paper.date) + ' · ' + paper.time + ' · ' + paper.hall + ' · seat ' + paper.seat}/>)}</Rows>}
     {exam.eligible && state !== 'active' && <p className="rw-note">You need an active SKEB ID to show your exam pass.</p>}
   </FlowStep>
 
@@ -188,7 +189,7 @@ export function Id({go, balance = 0, onSpend}) {
     setError('')
   }
   if (page === 'events') return <FlowStep title="Events" back={home}>
-    <div className="rw-list">{events.map(entry => { const mine = store.registrations.some(item => item.eventId === entry.id); return <button type="button" className="rw-item rw-item-button" key={entry.id} onClick={() => { setEventId(entry.id); go2('event') }}><span><strong>{entry.name}</strong><small>{fmt(entry.date)} · {entry.time} · {entry.place} · {entry.price ? money(entry.price) : 'Free'}</small></span>{mine ? <span className="mk-chip" data-tone="ok">Registered</span> : <Icon name="arrow" size={18}/>}</button> })}</div>
+    <Rows label="Events">{events.map(entry => { const mine = store.registrations.some(item => item.eventId === entry.id); return <Row key={entry.id} icon="ticket" title={entry.name} sub={fmt(entry.date) + ' · ' + entry.time + ' · ' + entry.place + ' · ' + (entry.price ? money(entry.price) : 'Free')} chip={mine ? 'Registered' : ''} tone="ok" onClick={() => { setEventId(entry.id); go2('event') }}/> })}</Rows>
   </FlowStep>
   if (page === 'event' && event) return <FlowStep title={event.name} back={() => go2('events')}>
     <FlowDetails rows={[['Date', fmt(event.date)], ['Time', event.time], ['Place', event.place], ['Price', event.price ? money(event.price) : 'Free'], ['Places', String(event.seats)]]}/>
@@ -250,26 +251,24 @@ export function Id({go, balance = 0, onSpend}) {
   /* ---------- home ---------- */
   const unpaidFees = exam.owing.length
   return <div className="module-flow rw id">
-    {!credential || state === 'none' ? <section className="rw-hero" aria-label="SKEB ID"><small>Digital student identity</small><strong className="rw-hero-value">SKEB ID</strong>
-      <span className="rw-hero-sub">Show who you are, open doors, check in to class and enter exams.</span>
-      <div className="saving-actions"><Button onClick={() => { setStep(0); setPage('get') }}>Get my SKEB ID</Button></div></section> : <>
+    {!credential || state === 'none' ? <ModuleHero label="Digital student identity" value="SKEB ID" note="SKEB ID" sub="Show who you are, open doors, check in to class and enter exams." actions={[{label: 'Get my SKEB ID', icon: 'card', onClick: () => { setStep(0); setPage('get') }}]}/> : <>
       <Face credential={credential} state={state}/>
       {state === 'active' && <section className="module-panel id-code" aria-label="Your code"><Qr payload={payloadFor(credential, now)} label="Your SKEB ID code. It changes every 30 seconds."/>
         <div className="id-count" role="timer" aria-label={secondsLeft(now) + ' seconds until the code changes'}><div className="rw-bar"><i style={{width: (secondsLeft(now) / 30 * 100) + '%'}}/></div><small>New code in {secondsLeft(now)} seconds. A screenshot stops working.</small></div></section>}
       {state === 'pending' && <section className="module-panel" role="status"><strong>The school is confirming your record</strong><p>About {verifySecondsLeft(credential, now)} seconds left. You will get an alert when it is ready.</p></section>}
       {state === 'lost' && <section className="module-panel"><strong>This ID is switched off</strong><p>Ask for a replacement to get a new one.</p><Button onClick={() => { setStep(0); setConfirmed(false); setPhoto(''); setPage('get') }}>Replace my ID</Button></section>}
       {state === 'expired' && <section className="module-panel"><strong>This ID has expired</strong><p>Ask for a new ID to continue.</p><Button onClick={() => { setStep(0); setConfirmed(false); setPhoto(''); setPage('get') }}>Get a new ID</Button></section>}
-      <div className="mk-quick">
-        <button type="button" onClick={() => go2('doors')}><strong>Doors</strong><small>{store.accessLog.length ? store.accessLog.length + ' recent' : 'Tap to enter'}</small></button>
-        <button type="button" onClick={() => go2('classes')}><strong>Classes</strong><small>{store.attendance.filter(entry => entry.date === today).length} checked in today</small></button>
-        <button type="button" onClick={() => go2('exam')}><strong>Exam pass</strong><small>{exam.eligible ? 'Eligible' : unpaidFees + ' fee' + (unpaidFees === 1 ? '' : 's') + ' to pay'}</small></button>
-      </div>
-      <div className="rw-list">
-        <button type="button" className="rw-item rw-item-button" onClick={() => go2('events')}><span><strong>Events and tickets</strong><small>{store.registrations.length ? store.registrations.length + ' registered' : 'Register for campus events'}</small></span><Icon name="arrow" size={18}/></button>
-        <button type="button" className="rw-item rw-item-button" onClick={() => go2('card')}><span><strong>My business card</strong><small>Choose what you share</small></span><Icon name="arrow" size={18}/></button>
-        <button type="button" className="rw-item rw-item-button" onClick={() => go2('privacy')}><span><strong>Share with my parent</strong><small>{store.shareWithParent ? 'On' : 'Off'}</small></span><Icon name="arrow" size={18}/></button>
-        <button type="button" className="rw-item rw-item-button" onClick={() => go2('lost')}><span><strong>Report lost ID</strong><small>Switch it off at once</small></span><Icon name="arrow" size={18}/></button>
-      </div></>}
+      <ActionTiles actions={[
+        {label: 'Doors', icon: 'shield', onClick: () => go2('doors')},
+        {label: 'Classes', icon: 'book', onClick: () => go2('classes')},
+        {label: 'Exam pass', icon: 'statement', badge: exam.eligible ? '' : unpaidFees, badgeText: 'fees to pay', onClick: () => go2('exam')},
+        {label: 'Events', icon: 'ticket', onClick: () => go2('events')}]}/>
+      <Rows label="More">
+        <Row icon="ticket" title="Events and tickets" sub={store.registrations.length ? store.registrations.length + ' registered' : 'Register for campus events'} onClick={() => go2('events')}/>
+        <Row icon="card" title="My business card" sub="Choose what you share" onClick={() => go2('card')}/>
+        <Row icon="face" title="Share with my parent" sub={store.shareWithParent ? 'On' : 'Off'} onClick={() => go2('privacy')}/>
+        <Row icon="shield" title="Report lost ID" sub="Switch it off at once" onClick={() => go2('lost')}/>
+      </Rows></>}
     <p className="rw-note">Sample school and readers. A real ID is checked by the school and its door readers.</p>
   </div>
 }
