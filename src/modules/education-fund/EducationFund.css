@@ -1,0 +1,10 @@
+/* Chips, timeline and escrow-style panels (mk-*) come from Market.css; it is imported by Fund.jsx. */
+.ef-award { gap: 4px; }
+.ef-award strong { font-size: 1.6rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+.ef-award small { color: var(--muted); }
+.ef-amount { color: var(--accent); }
+.ef-hint { color: var(--muted); }
+.ef-sponsor { gap: 8px; }
+.ef-sponsor small { color: var(--muted); }
+.ef-due { display: grid; gap: 4px; justify-items: end; }
+.ef-zakat { gap: 8px; }
