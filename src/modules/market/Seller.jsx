@@ -3,12 +3,14 @@ import { Button, Icon } from '../../ui'
 import { Dropdown } from '../../Dropdown'
 import { FlowDetails, FlowStep } from '../../FeatureFlow'
 import { money, parseAmount } from '../../demo'
+import { ProductArt } from './Art'
+import { shrinkPhoto } from './photo'
 import { fmt, nextSellerAction, sellerCategories, sellerKinds, sellerStatuses } from './data'
 
 /* Seller side of SKEB Market: apply to sell, run a shop, cash out.
    An application waits for a SKEB admin to approve it. The shop below is a sample approved shop so the dashboard can be tried. */
 
-const blankProduct = {id: '', name: '', price: '', studentPrice: '', stock: '10', note: ''}
+const blankProduct = {id: '', name: '', price: '', studentPrice: '', stock: '10', note: '', photo: '', icon: 'gift'}
 const blankApply = {name: '', kind: '', category: '', about: '', halal: false, certNumber: '', certExpires: '', mobile: '+60 10 000 0000', consent: false}
 const tone = status => status === 'Completed' ? 'ok' : status === 'New' ? 'warn' : 'open'
 
@@ -61,14 +63,21 @@ export function Seller({store, save, today, start, back, onCredit, alertMe}) {
     if (price <= 0) { setError('Enter a price.'); return }
     if (studentPrice !== null && (studentPrice <= 0 || studentPrice >= price)) { setError('The student price must be lower than the normal price.'); return }
     if (!/^\d{1,4}$/.test(item.stock)) { setError('Enter how many are in stock, 0 to 9999.'); return }
-    const entry = {id: item.id || 's' + crypto.randomUUID().slice(0, 6), name: item.name.trim(), price, studentPrice, stock: Number(item.stock), note: item.note.trim(), icon: 'gift'}
-    const products = item.id ? seller.products.map(p => p.id === item.id ? {...p, ...entry, icon: p.icon} : p) : [...seller.products, entry]
+    const entry = {id: item.id || 's' + crypto.randomUUID().slice(0, 6), name: item.name.trim(), price, studentPrice, stock: Number(item.stock), note: item.note.trim(), icon: item.icon || 'gift', photo: item.photo || ''}
+    const products = item.id ? seller.products.map(p => p.id === item.id ? {...p, ...entry} : p) : [...seller.products, entry]
     setSeller({products})
     alertMe(item.id ? 'Product updated' : 'Product listed', entry.name)
     setItem(blankProduct); setPage('dashboard')
   }
+  async function choosePhoto(event) {
+    const file = event.target.files[0]
+    event.target.value = ''
+    if (!file) return
+    if (!file.type.startsWith('image/')) { setError('Choose a picture file (JPG or PNG).'); return }
+    try { editItem('photo', await shrinkPhoto(file)) } catch { setError('That picture could not be read. Try another one.') }
+  }
   const removeItem = () => { setSeller({products: seller.products.filter(p => p.id !== item.id)}); setItem(blankProduct); setPage('dashboard') }
-  const openItem = p => { setItem({id: p.id, name: p.name, price: (p.price / 100).toFixed(2), studentPrice: p.studentPrice ? (p.studentPrice / 100).toFixed(2) : '', stock: String(p.stock), note: p.note}); setError(''); setPage('product') }
+  const openItem = p => { setItem({id: p.id, name: p.name, price: (p.price / 100).toFixed(2), studentPrice: p.studentPrice ? (p.studentPrice / 100).toFixed(2) : '', stock: String(p.stock), note: p.note, photo: p.photo || '', icon: p.icon || 'gift'}); setError(''); setPage('product') }
 
   if (page === 'applied') return <FlowStep title="Application sent">
     <div className="module-panel rw-done"><span className="rw-done-icon"><Icon name="check" size={28}/></span><h3>{submitted.name}</h3><p>A SKEB admin will review your application. We check the details and any halal claim before a shop goes live.</p><strong className="rw-code">{submitted.ref}</strong></div>
@@ -98,6 +107,9 @@ export function Seller({store, save, today, start, back, onCredit, alertMe}) {
 
   if (page === 'product') return <FlowStep title={item.id ? 'Edit product' : 'Add a product'} back={() => { setItem(blankProduct); setError(''); setPage('dashboard') }} backLabel="Cancel">
     <form id="mk-item" className="module-panel registration-form-card" onSubmit={saveItem} noValidate>
+      <div className="mk-photo"><ProductArt product={{id: item.id || 'new', icon: item.icon, photo: item.photo}} size="big"/>
+        <label>Product photo <small>Optional</small><input type="file" accept="image/*" onChange={choosePhoto}/></label>
+        {item.photo && <button type="button" className="text-button" onClick={() => editItem('photo', '')}>Remove photo</button>}</div>
       <label>Product name<input autoComplete="off" maxLength={60} value={item.name} onChange={event => editItem('name', event.target.value)}/></label>
       <label>Price (RM)<input inputMode="decimal" autoComplete="off" placeholder="0.00" maxLength={9} value={item.price} onChange={event => editItem('price', event.target.value)}/></label>
       <label>Student price (RM) <small>Optional</small><input inputMode="decimal" autoComplete="off" placeholder="0.00" maxLength={9} value={item.studentPrice} onChange={event => editItem('studentPrice', event.target.value)}/></label>
@@ -129,7 +141,7 @@ export function Seller({store, save, today, start, back, onCredit, alertMe}) {
 
     <section className="rw-section"><h2>Products</h2>
       <div className="rw-list">{seller.products.map(p => <button type="button" className="rw-item rw-item-button" key={p.id} onClick={() => openItem(p)}>
-        <span><strong>{p.name}</strong><small>{p.stock < 1 ? 'Sold out' : p.stock + ' in stock'}{p.studentPrice ? ' · student ' + money(p.studentPrice) : ''}</small></span><b>{money(p.price)}</b>
+        <span className="mk-item"><ProductArt product={p} size="thumb"/><span><strong>{p.name}</strong><small>{p.stock < 1 ? 'Sold out' : p.stock + ' in stock'}{p.studentPrice ? ' · student ' + money(p.studentPrice) : ''}</small></span></span><b>{money(p.price)}</b>
       </button>)}</div>
       {seller.products.length === 0 && <p className="rw-note">No products yet. Add your first one.</p>}
     </section>

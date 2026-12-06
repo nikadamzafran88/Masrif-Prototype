@@ -53,10 +53,12 @@ export const freeDeliveryOver = 8000
 
 export const marketStart = {
   student: null,
+  halalOnly: false,
+  address: null,
   cart: {merchantId: '', items: []},
   orders: [
     {id:'MKT-5C21A9', merchantId:'m3', items:[{productId:'p8', name:'A4 notebook (3 pack)', qty:1, price:1290}], subtotal:1290, discount:0, fee:0, total:1290, method:'Pickup',
-     placedAt: 0, date:'2026-11-28', address:null, recordId:'', reviewed:false, dispute:'', promo:''},
+     placedAt: 0, date:'2026-11-28', address:null, recordId:'', reviewed:false, dispute:'', promo:'', escrow:'held', messages:[]},
   ],
   reviews: {},
   disputes: [],
@@ -147,4 +149,53 @@ export function orderStage(order, now = Date.now()) {
   if (!order.placedAt) return 3
   const minutes = (now - order.placedAt) / 60000
   return minutes < 1 ? 0 : minutes < 3 ? 1 : minutes < 6 ? 2 : 3
+}
+
+/* ----- product display: sample ratings, sales and colours so the grid looks like a real marketplace ----- */
+const hash = text => [...String(text)].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) % 100003, 7)
+export const toneOf = id => hash(id) % 6
+export const soldOf = id => 20 + hash(id + 's') % 880
+export const productRating = (product, merchant) => Math.min(5, Math.max(3.8, merchant.rating[0] + ((hash(product.id) % 5) - 2) / 10))
+export const percentOff = (product, student) => { const price = unitPrice(product, student); return price < product.price ? Math.round((1 - price / product.price) * 100) : 0 }
+export const categories = [['Food and drink', 'cup'], ['Books and stationery', 'book'], ['Gadgets', 'bolt'], ['Fashion', 'bag'], ['Halal', 'shield'], ['Campus', 'user']]
+export const sorts = ['Best selling', 'Top rated', 'Price: low to high', 'Price: high to low']
+
+export function browseProducts(store, {query = '', category = 'All', sort = 'Best selling', halalOnly = false, student = false, today = isoDay()}) {
+  const text = query.trim().toLowerCase()
+  const list = allMerchants(store).flatMap(merchant => productsOf(store, merchant.id).map(product => ({product, merchant}))).filter(({product, merchant}) => {
+    if (halalOnly && halalStatus(merchant, today) !== 'valid') return false
+    if (category === 'Halal' && halalStatus(merchant, today) !== 'valid') return false
+    if (category === 'Campus' && merchant.kind !== 'Campus') return false
+    if (category !== 'All' && category !== 'Halal' && category !== 'Campus' && merchant.category !== category) return false
+    return !text || (product.name + ' ' + merchant.name + ' ' + merchant.category).toLowerCase().includes(text)
+  })
+  const by = {
+    'Best selling': (a, b) => soldOf(b.product.id) - soldOf(a.product.id),
+    'Top rated': (a, b) => productRating(b.product, b.merchant) - productRating(a.product, a.merchant),
+    'Price: low to high': (a, b) => unitPrice(a.product, student) - unitPrice(b.product, student),
+    'Price: high to low': (a, b) => unitPrice(b.product, student) - unitPrice(a.product, student),
+  }
+  return list.sort(by[sort] || by['Best selling'])
+}
+
+/* ----- escrow: SKEB holds the payment until the buyer confirms, or until the protection window ends ----- */
+export const escrowDays = 15
+export const addDays = (iso, days) => { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + days); return isoDay(d) }
+export const releaseDate = order => addDays(order.date, escrowDays)
+export function escrowOf(order, today = isoDay()) {
+  if (order.escrow === 'refunded' || order.escrow === 'released') return order.escrow
+  return releaseDate(order) < today ? 'released' : 'held'
+}
+export const cashbackFor = (order, student) => Math.round((order.subtotal - order.discount) * (student ? 2 : 1) / 100)
+
+/* ----- order timeline times and chat ----- */
+export const stageOffsets = [0, 1, 3, 6]
+export const clock = ms => new Date(ms).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'})
+export const quickMessages = ['Is my order ready?', 'Can I change the pickup time?', 'Please add less sugar or spice', 'Thank you!']
+export function shopReply(text) {
+  const lower = text.toLowerCase()
+  if (lower.includes('ready')) return 'We are preparing it now. You will get an alert when it is ready.'
+  if (lower.includes('time') || lower.includes('change')) return 'Yes, tell us the time you want and we will try to keep it ready.'
+  if (lower.includes('thank')) return 'You are welcome!'
+  return 'Thanks for your message. We will reply as soon as we can.'
 }
