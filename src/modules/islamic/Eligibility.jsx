@@ -4,6 +4,7 @@ import { Dropdown } from '../../Dropdown'
 import { FlowDetails, FlowStep } from '../../FeatureFlow'
 import { today } from '../../demo'
 import { states } from '../../malaysia'
+import { Row, Rows } from '../native'
 import { eligibilityOptions, indicativeResult } from './data'
 
 const outcomes = {
@@ -75,10 +76,7 @@ export function Eligibility({back, store, saveReferral}) {
     {error && <p className="notice passcode-error" role="alert">{error}</p>}
     <Button type="submit" form="isl-eligibility">See my result</Button>
     {store.referrals.length > 0 && <section className="rw-section"><h2>Your referrals</h2>
-      <div className="rw-list">{store.referrals.map(item => <div className="rw-item" key={item.reference}>
-        <span><strong>{item.reference}</strong><small>{item.state} · {item.date}</small></span>
-        <span className="rw-code-small rw-used">{item.status}</span>
-      </div>)}</div>
+      <Rows label="Referrals">{store.referrals.map(item => <Row key={item.reference} icon="mail" title={item.reference} sub={item.state + ' · ' + item.date} chip={item.status}/>)}</Rows>
     </section>}
   </FlowStep>
 }

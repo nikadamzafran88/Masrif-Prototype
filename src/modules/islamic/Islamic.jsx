@@ -8,6 +8,7 @@ import { money, parseAmount } from '../../demo'
 import { causesFor, featuredCampaign, giftTypes, givingSummary, islamicKey, islamicStart, nextRun, presets, raisedOf } from './data'
 import { Eligibility } from './Eligibility'
 import { downloadGivingStatement } from './statement'
+import { ModuleHero, Row, Rows } from '../native'
 import './Islamic.css'
 
 /* SKEB Islamic: every kind of giving in one place. Zakat keeps its own screens; this module links to them.
@@ -80,21 +81,14 @@ export function Islamic({go, records = [], balance = 0, onGive}) {
     {Object.keys(summary.byType).length > 0 && <FlowDetails rows={Object.entries(summary.byType).map(([label, value]) => [label, money(value)])}/>}
     {summary.items.length === 0
       ? <p className="rw-note">No gifts recorded yet this year. Your zakat and gifts will appear here.</p>
-      : <div className="rw-list">{summary.items.map(item => <button className="rw-item rw-item-button" key={item.id} onClick={() => go('/receipts/' + item.id)}>
-          <span><strong>{item.to}</strong><small>{item.date} · {item.type}{item.detail ? ' · ' + item.detail : ''}</small></span>
-          <b>{money(item.amount)}</b>
-        </button>)}</div>}
+      : <Rows label="Gifts">{summary.items.map(item => <Row key={item.id} icon="gift" direction="out" title={item.to} sub={item.date + ' · ' + item.type + (item.detail ? ' · ' + item.detail : '')} amount={money(item.amount)} onClick={() => go('/receipts/' + item.id)}/>)}</Rows>}
     <Button onClick={() => downloadGivingStatement(summary, year).catch(() => setError('The statement could not be saved. Try again.'))}>Save as PDF</Button>
     {error && <p className="notice passcode-error" role="alert">{error}</p>}
   </FlowStep>
 
   if (page === 'pick') return <FlowStep title={type.label} back={home} backLabel="Back">
     <p className="rw-note">{type.blurb} The organisations shown are samples for this prototype.</p>
-    <div className="isl-causes">{causesFor(type.id).map(item => <button type="button" className="isl-cause" key={item.id} onClick={() => pickCause(item)}>
-      <span><strong>{item.name}</strong><small>{item.org}</small><small>{item.note}</small></span>
-      {item.price ? <b>{money(item.price)}</b> : <Icon name="arrow" size={18}/>}
-      <Progress cause={item} store={store}/>
-    </button>)}</div>
+    <Rows label="Choose where to give">{causesFor(type.id).map(item => <Row key={item.id} icon={type.icon} title={item.name} sub={<>{item.org}<br/>{item.note}<Progress cause={item} store={store}/></>} amount={item.price ? money(item.price) : ''} onClick={() => pickCause(item)}/>)}</Rows>
   </FlowStep>
 
   if (page === 'amount') return <FlowStep title="How much would you like to give?" back={() => setPage('pick')} backLabel="Back">
@@ -126,20 +120,13 @@ export function Islamic({go, records = [], balance = 0, onGive}) {
   </FlowStep>
 
   return <div className="module-flow rw isl">
-    <section className="rw-hero" aria-label="Giving summary">
-      <small>Given in {year}</small>
-      <strong className="rw-hero-value">{money(summary.total)}</strong>
-      <span className="rw-hero-sub">{summary.count} {summary.count === 1 ? 'gift' : 'gifts'} · Zakat {money(summary.zakat)} · Other giving {money(summary.total - summary.zakat)}</span>
-      <div className="saving-actions">
-        <Button onClick={() => go('/modules/zakat')}>Pay or calculate zakat</Button>
-        <Button kind="secondary" onClick={() => setPage('statement')}>Giving statement</Button>
-      </div>
-    </section>
+    <ModuleHero label={'Given in ' + year} value={money(summary.total)} note="Giving summary" sub={summary.count + (summary.count === 1 ? ' gift' : ' gifts') + ' · Zakat ' + money(summary.zakat) + ' · Other giving ' + money(summary.total - summary.zakat)} actions={[
+      {label: 'Zakat', icon: 'calculator', onClick: () => go('/modules/zakat')},
+      {label: 'Statement', icon: 'statement', onClick: () => setPage('statement')},
+      {label: 'Eligibility', icon: 'help', onClick: () => setPage('eligibility')}]}/>
 
     <section className="rw-section"><h2>Ways to give</h2>
-      <div className="isl-tiles">{giftTypes.map(item => <button type="button" className="isl-tile" key={item.id} onClick={() => openType(item)}>
-        <span className="tile-icon"><Icon name={item.icon} size={20}/></span><strong>{item.label}</strong><small>{item.blurb}</small>
-      </button>)}</div>
+      <Rows label="Ways to give">{giftTypes.map(item => <Row key={item.id} icon={item.icon} title={item.label} sub={item.blurb} onClick={() => openType(item)}/>)}</Rows>
     </section>
 
     <section className="rw-card isl-featured" aria-label="Featured Ramadan campaign">
@@ -152,13 +139,10 @@ export function Islamic({go, records = [], balance = 0, onGive}) {
     <section className="rw-section"><h2>Recurring gifts</h2>
       {store.recurring.length === 0
         ? <p className="rw-note">No recurring gifts yet. Choose Repeat this gift when you give sadaqah, infaq, waqf or to a mosque.</p>
-        : <div className="rw-list">{store.recurring.map(plan => <div className="rw-item" key={plan.id}>
-            <span><strong>{money(plan.amount)} {plan.cadence.toLowerCase()}</strong><small>{plan.type} · {plan.cause}{plan.status === 'Active' ? ' · next ' + plan.next : ' · paused'}</small></span>
-            <span className="isl-plan-actions">
+        : <Rows label="Recurring gifts">{store.recurring.map(plan => <Row key={plan.id} icon="history" direction="out" title={money(plan.amount) + ' ' + plan.cadence.toLowerCase()} sub={plan.type + ' · ' + plan.cause + (plan.status === 'Active' ? ' · next ' + plan.next : ' · paused')} aside={<span className="isl-plan-actions">
               <button type="button" className="text-button" onClick={() => togglePlan(plan.id)}>{plan.status === 'Active' ? 'Pause' : 'Resume'}</button>
               <button type="button" className="text-button" onClick={() => removePlan(plan.id)} aria-label={'Remove ' + plan.cause}>Remove</button>
-            </span>
-          </div>)}</div>}
+            </span>}/>)}</Rows>}
       {store.recurring.length > 0 && <p className="rw-note">In this prototype a saved plan does not charge your account on its own.</p>}
     </section>
 
