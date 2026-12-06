@@ -4,7 +4,7 @@
 .isl-tile small { color: var(--muted); font-size: .76rem; line-height: 1.35; }
 .isl-featured { gap: 10px; }
 .isl-featured strong { font-size: 1.05rem; }
-.isl-eyebrow { color: var(--accent); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; font-size: .7rem; }
+.isl-eyebrow { color: var(--accent); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; font-size: .75rem; }
 .isl-progress { display: grid; gap: 6px; width: 100%; }
 .isl-progress small { color: var(--muted); font-size: .78rem; }
 .isl-help { gap: 8px; }

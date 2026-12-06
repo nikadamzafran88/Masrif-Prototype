@@ -8,3 +8,5 @@
 .ef-sponsor small { color: var(--muted); }
 .ef-due { display: grid; gap: 4px; justify-items: end; }
 .ef-zakat { gap: 8px; }
+.ef .rw-item-button > span:first-child { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.ef .rw-item-button > .mk-chip { margin-left: 8px; }

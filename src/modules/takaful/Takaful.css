@@ -10,7 +10,7 @@
 .tk-cert-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .tk-cert-top small { color: var(--muted); }
 .tk-qr { justify-self: center; background: #fff; padding: 8px; border-radius: 12px; image-rendering: pixelated; }
-.tk-chip { flex: none; padding: 3px 10px; border-radius: 99px; font-size: .72rem; font-weight: 800; background: var(--soft); color: var(--muted); border: 1px solid var(--line); }
+.tk-chip { flex: none; padding: 3px 10px; border-radius: 99px; font-size: .75rem; font-weight: 800; background: var(--soft); color: var(--muted); border: 1px solid var(--line); }
 .tk-chip[data-tone="ok"] { background: var(--green-bg); color: var(--green); border-color: transparent; }
 .tk-chip[data-tone="bad"] { background: #fde7e9; color: var(--red); border-color: transparent; }
 .tk-chip[data-tone="ask"] { background: #fdf1d6; color: #8a5a00; border-color: transparent; }
