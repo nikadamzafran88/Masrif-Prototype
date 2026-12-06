@@ -7,6 +7,7 @@ import { money } from '../../demo'
 import { lessons, paths, scenarios } from './content'
 import { award, badges, giftsThisMonth, budgetOptions, challengeStatus, challenges, fmt, isoDay, learnerTitle, nextLesson, passMark, pathComplete, pathDoneCount, pathLessons, present, smartKey, smartStart } from './data'
 import { badgeCount, downloadCertificate } from './certificate'
+import { ModuleHero, Row, Rows } from '../native'
 import './SmartMoney.css'
 
 /* SKEB Smart Money: short lessons, quizzes, a halal or haram game and challenges, rewarded with badges.
@@ -190,33 +191,21 @@ export function SmartMoney({go, records = []}) {
 
   if (page === 'path' && path) return <FlowStep title={path.name} back={home} backLabel="Back to SKEB Smart Money">
     <p className="rw-note">{path.blurb} {pathDoneCount(store, path.id)} of {pathLessons(path.id).length} lessons done.</p>
-    <div className="rw-list">{pathLessons(path.id).map((item, index) => <button type="button" className="rw-item rw-item-button" key={item.id} onClick={() => openLesson(item.id)}>
-      <span><strong>{index + 1}. {item.title}</strong><small>{item.minutes} minute read</small></span>
-      <span className={store.done[item.id] ? 'rw-code-small' : 'rw-code-small rw-used'}>{store.done[item.id] ? 'Done ✓' : 'Start'}</span>
-    </button>)}</div>
+    <Rows label="Lessons">{pathLessons(path.id).map((item, index) => <Row key={item.id} icon={store.done[item.id] ? 'check' : 'book'} title={(index + 1) + '. ' + item.title} sub={item.minutes + ' minute read'} chip={store.done[item.id] ? 'Done ✓' : 'Start'} tone={store.done[item.id] ? 'ok' : 'open'} onClick={() => openLesson(item.id)}/>)}</Rows>
   </FlowStep>
 
   const upNext = nextLesson(store)
   return <div className="module-flow rw sm">
-    <section className="rw-hero" aria-label="Your learning">
-      <small>Your learning</small>
-      <strong className="rw-hero-value">{learnerTitle(earnedCount)}</strong>
-      <span className="rw-hero-sub">{doneCount} of {lessons.length} lessons · {earnedCount} of {badges.length} badges</span>
-      <div className="saving-actions">
-        <Button onClick={() => upNext ? openLesson(upNext.id) : setPage('badges')}>{upNext ? (doneCount === 0 ? 'Start learning' : 'Continue: ' + upNext.title) : 'See your badges'}</Button>
-        {upNext && <Button kind="secondary" onClick={() => setPage('badges')}>Badges and certificate</Button>}
-      </div>
-    </section>
+    <ModuleHero label="Your learning" value={learnerTitle(earnedCount)} sub={doneCount + ' of ' + lessons.length + ' lessons · ' + earnedCount + ' of ' + badges.length + ' badges' + (upNext ? ' · up next: ' + upNext.title : '')} actions={[
+      {label: upNext ? (doneCount === 0 ? 'Start' : 'Continue') : 'Badges', icon: 'book', onClick: () => upNext ? openLesson(upNext.id) : setPage('badges')},
+      {label: 'Play', icon: 'spark', onClick: startGame},
+      {label: 'Badges', icon: 'gift', onClick: () => setPage('badges')}]}/>
 
     <section className="rw-section"><h2>Learning paths</h2>
-      <div className="rw-list">{paths.map(item => {
+      <Rows label="Learning paths">{paths.map(item => {
         const total = pathLessons(item.id).length, done = pathDoneCount(store, item.id)
-        return <button type="button" className="rw-item rw-item-button sm-path" key={item.id} onClick={() => { setPathId(item.id); setPage('path') }}>
-          <span className="sm-path-main"><strong>{item.name}</strong><small>{item.blurb}</small>
-            <span className="rw-bar" role="progressbar" aria-valuenow={Math.round(done / total * 100)} aria-valuemin="0" aria-valuemax="100" aria-label={item.name + ' progress'}><i style={{width: (done / total * 100) + '%'}}/></span></span>
-          <span className="rw-code-small">{done} of {total}</span>
-        </button>
-      })}</div>
+        return <Row key={item.id} icon="book" title={item.name} sub={<>{item.blurb}<span className="rw-bar" role="progressbar" aria-valuenow={Math.round(done / total * 100)} aria-valuemin="0" aria-valuemax="100" aria-label={item.name + ' progress'}><i style={{width: (done / total * 100) + '%'}}/></span></>} chip={done + ' of ' + total} tone={done === total ? 'ok' : 'open'} onClick={() => { setPathId(item.id); setPage('path') }}/>
+      })}</Rows>
     </section>
 
     <section className="rw-card sm-game"><strong>Halal or haram?</strong>
@@ -225,13 +214,10 @@ export function SmartMoney({go, records = []}) {
     </section>
 
     <section className="rw-section"><h2>Challenges</h2>
-      <div className="rw-list">{challenges.map(item => {
+      <Rows label="Challenges">{challenges.map(item => {
         const status = statusOf(item)
-        return <button type="button" className="rw-item rw-item-button" key={item.id} onClick={() => { setChallengeId(item.id); setFresh([]); setPage('challenge') }}>
-          <span><strong>{item.name}</strong><small>{statusText(item, status, entryOf(item.id))}</small></span>
-          <Chip state={status.state}>{status.state === 'new' ? 'Join' : status.state === 'complete' ? 'Collect' : status.state === 'open' ? 'Active' : status.state === 'collected' ? 'Done' : status.state === 'failed' ? 'Over' : 'Ended'}</Chip>
-        </button>
-      })}</div>
+        return <Row key={item.id} icon="cashback" title={item.name} sub={statusText(item, status, entryOf(item.id))} aside={<Chip state={status.state}>{status.state === 'new' ? 'Join' : status.state === 'complete' ? 'Collect' : status.state === 'open' ? 'Active' : status.state === 'collected' ? 'Done' : status.state === 'failed' ? 'Over' : 'Ended'}</Chip>} onClick={() => { setChallengeId(item.id); setFresh([]); setPage('challenge') }}/>
+      })}</Rows>
     </section>
 
     <section className="rw-section"><h2>Your badges</h2>
