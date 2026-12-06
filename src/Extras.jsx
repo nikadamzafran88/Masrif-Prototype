@@ -5,13 +5,14 @@ import { Button, Icon, Tile } from './ui'
 import { ModuleLanding } from './ModuleLanding'
 import { Cashback, RewardDelivery, Rewards } from './Rewards'
 import { Saving } from './Saving'
+import { Islamic } from './modules/islamic/Islamic'
 import { ApplyAccount, ApplyBusinessCard, ApplyCard } from './Applications'
 import { CompanionTool } from './CompanionTools'
 import { CompanionPrayerHeader } from './CompanionPrayerHeader'
 
 import { modules, tools, companion } from './routes'
 
-export function Extras({path,go,balance,newTransfer,onPayment,dark=false,onCompanionSummary,records=[],onCredit}) {
+export function Extras({path,go,balance,newTransfer,onPayment,dark=false,onCompanionSummary,records=[],onCredit,onGive}) {
  if(path==='/modules') return <div className="two module-grid">{modules.map(([name,description,,slug])=><button className="feature-card" key={slug} onClick={()=>go('/modules/'+slug)}>
    <span className="feature-card-top">
      <img className="module-tile-art" src={'/masrif/module-'+slug+'-light.svg'} width="48" height="48" alt=""/>
@@ -32,6 +33,7 @@ export function Extras({path,go,balance,newTransfer,onPayment,dark=false,onCompa
  if(path==='/apply/business-card') return <ApplyBusinessCard go={go}/>
  if(path.startsWith('/rewards/delivery/')) return <RewardDelivery key={path} id={path.split('/').pop()} go={go} records={records}/>
  if(path==='/rewards'||path==='/rewards/cashback-rewards') return <Rewards go={go} records={records}/>
+ if(path==='/modules/islamic') return <Islamic go={go} records={records} balance={balance} onGive={onGive}/>
  const module = modules.find(([, , ,slug])=>path==='/modules/'+slug)
  if(module) return <ModuleLanding slug={module[3]} dark={dark}/>
  if(path==='/pay'||path.startsWith('/pay/')) return <PayViews path={path} dark={dark} go={go} balance={balance} newTransfer={newTransfer} onPayment={onPayment}/>
