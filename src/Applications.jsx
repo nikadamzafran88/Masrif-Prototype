@@ -23,14 +23,14 @@ function saveApplication(entry) {
 }
 const newReference = prefix => prefix+'-'+crypto.randomUUID().slice(0,8).toUpperCase()
 
-function Steps({index,labels}) {
+export function Steps({index,labels}) {
   return <div className="ap-steps" aria-label={'Step '+(index+1)+' of '+labels.length}>
     <small>Step {index+1} of {labels.length} · {labels[index]}</small>
     <div className="rw-bar" role="progressbar" aria-valuenow={index+1} aria-valuemin="1" aria-valuemax={labels.length}><i style={{width:((index+1)/labels.length*100)+'%'}}/></div>
   </div>
 }
 
-function Choices({label,options,value,onChange}) {
+export function Choices({label,options,value,onChange}) {
   return <div className="ap-choices" role="radiogroup" aria-label={label}>{options.map(([id,title,text])=>
     <button type="button" key={id} role="radio" aria-checked={value===id} className="ap-choice" onClick={()=>onChange(id)}>
       <span><strong>{title}</strong><small>{text}</small></span><span className="ap-radio" aria-hidden="true"/>
