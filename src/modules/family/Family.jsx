@@ -24,8 +24,13 @@ const limitText = child => {
 }
 const allowanceText = child => child.allowance?.active ? money(child.allowance.amount) + ' ' + child.allowance.freq.toLowerCase() + ' · next ' + fmt(child.allowance.next) : child.allowance ? 'Allowance paused' : 'No allowance yet'
 const statusChip = child => child.status === 'pending' ? ['warn', 'Invite sent'] : child.allowance && !child.allowance.active ? ['warn', 'Paused'] : ['ok', 'Active']
+const allowancePresets = [2000, 5000, 10000, 20000]
+const sendPresets = [1000, 2000, 5000, 10000]
 const penny = text => { const value = parseAmount(String(text).trim()); return Number.isFinite(value) ? value : 0 }
 
+function Presets({values, amount, onPick}) {
+  return <div className="rw-chips" role="group" aria-label="Quick amounts">{values.map(value => <button type="button" key={value} aria-pressed={penny(amount) === value} onClick={() => onPick((value / 100).toFixed(2))}>{money(value)}</button>)}</div>
+}
 function Bars({rows}) {
   const top = Math.max(1, ...rows.map(row => row[1]))
   return <div className="fm-bars">{rows.length === 0 ? <p className="rw-note">No spending in this period.</p> : rows.map(([name, value]) => <div className="fm-bar" key={name}><span>{name}</span><span className="fm-track"><i style={{width: Math.max(4, value / top * 100) + '%'}}/></span><b>{money(value)}</b></div>)}</div>
@@ -270,6 +275,7 @@ export function Family({go, balance = 0, onSpend}) {
 
   if (page === 'send' && child) return <FlowStep title={'Send to ' + child.name} back={back} backLabel={'Back to ' + child.name}>
     <p className="rw-note">Your current account balance is {money(balance)}. The money reaches {child.name}’s wallet straight away.</p>
+    <Presets values={sendPresets} amount={amount} onPick={value => edit(setAmount, value)}/>
     <form id="fm-send" className="module-panel registration-form-card" onSubmit={sendNow} noValidate>
       <label>Amount (RM)<input inputMode="decimal" autoComplete="off" placeholder="0.00" maxLength={8} value={amount} onChange={event => edit(setAmount, event.target.value)}/></label>
     </form>
@@ -280,6 +286,7 @@ export function Family({go, balance = 0, onSpend}) {
   if (page === 'allowance' && child) return <FlowStep title="Allowance" back={back} backLabel={'Back to ' + child.name}>
     <p className="rw-note">A steady allowance replaces manual top-ups. It is taken from your current account on each date.</p>
     <Choices label="How often" options={[['Weekly', 'Every week', 'Same weekday each week.'], ['Monthly', 'Every month', 'Same day each month.']]} value={freq} onChange={value => edit(setFreq, value)}/>
+    <Presets values={allowancePresets} amount={amount} onPick={value => edit(setAmount, value)}/>
     <form className="module-panel registration-form-card" onSubmit={event => { event.preventDefault(); saveAllowance() }} noValidate>
       <label>Amount each time (RM)<input inputMode="decimal" autoComplete="off" placeholder="0.00" maxLength={8} value={amount} onChange={event => edit(setAmount, event.target.value)}/></label>
       <label>First date<input type="date" min={today} value={first} onChange={event => edit(setFirst, event.target.value)}/></label>
