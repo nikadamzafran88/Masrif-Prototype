@@ -19,6 +19,7 @@ export const moduleRoles = {
   market: ['student', 'parent', 'merchant'],
   family: ['student', 'parent'],
   'education-fund': ['student', 'parent'],
+  id: ['student'],
   companion: ['student', 'parent', 'merchant'],
 }
 

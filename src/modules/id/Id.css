@@ -1,0 +1,24 @@
+.id-card { display: grid; gap: 14px; padding: 16px; border-radius: 18px; background: var(--accent); color: #fff; }
+.dark .id-card { color: #0a192f; }
+.id-card[data-state="lost"], .id-card[data-state="expired"] { opacity: .6; }
+.id-card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.id-card-top strong { font-size: 1.05rem; letter-spacing: .04em; }
+.id-card-body { display: flex; gap: 14px; align-items: center; }
+.id-details { display: grid; gap: 2px; min-width: 0; }
+.id-details strong { font-size: 1.1rem; overflow-wrap: anywhere; }
+.id-details small { font-size: .8rem; color: inherit; }
+.id-card-foot { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: .75rem; font-weight: 700; }
+.id-photo { flex: none; width: 84px; height: 104px; object-fit: cover; border-radius: 10px; background: var(--soft); }
+.id-photo-empty { display: grid; place-items: center; color: var(--muted); }
+.id-photo-large { width: 120px; height: 150px; }
+.id-code { display: grid; justify-items: center; gap: 12px; text-align: center; }
+.id-qr { width: 200px; height: 200px; border-radius: 12px; background: #fff; }
+.id-qr-wait { display: grid; place-items: center; color: #475569; font-size: .85rem; }
+.id-count { width: 100%; display: grid; gap: 6px; }
+.id-count small, .id-ticket small { color: var(--muted); font-size: .78rem; }
+.id-ticket { display: grid; justify-items: center; gap: 10px; text-align: center; }
+.id-result { display: grid; gap: 4px; border-left: 4px solid var(--line); }
+.id-result[data-ok="true"] { border-left-color: var(--green); }
+.id-result[data-ok="false"] { border-left-color: var(--red); }
+.id-checks { display: grid; gap: 4px; }
+.id-confirm { display: grid; gap: 8px; }

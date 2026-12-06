@@ -7,6 +7,8 @@ import { Choices } from '../../Applications'
 import { readDemo } from '../../demoStorage'
 import { addDemoAlert } from '../../profileDemo'
 import { money, parseAmount } from '../../demo'
+import { idKey, idStart } from '../id/data'
+import { visibleToParent } from '../id/service'
 import { categories, familyKey, familyStart, notShared, relations, sharedWithParent, shops } from './data'
 import { categoryTotals, checkPayment, fmt, isoDay, monthStart, newInvite, planAllowance, spentSince, weekStart } from './service'
 import './Family.css'
@@ -336,12 +338,13 @@ export function Family({go, balance = 0, onSpend, role = 'parent'}) {
   if (page === 'child' && child) {
     const [, label] = statusChip(child)
     const since = monthStart(today)
+    const shared = visibleToParent(readDemo(idKey, idStart))
     return <FlowStep title={child.name} back={() => { setError(''); setPage('home') }} backLabel="Back to Family">
       <section className="rw-hero" aria-label={child.name + ' summary'}><small>{child.relation} · age {child.age}</small><strong className="rw-hero-value">{money(child.balance)}</strong>
         <span className="rw-hero-sub">{child.status === 'pending' ? 'Waiting to accept · code ' + child.invite : allowanceText(child)}</span>
         {child.status === 'active' && <div className="saving-actions"><Button onClick={() => { setAmount(''); setError(''); setPage('send') }}>Send money</Button><Button kind="secondary" onClick={openAllowance}>{child.allowance ? 'Change allowance' : 'Set allowance'}</Button></div>}
       </section>
-      {child.status === 'pending' ? <div className="module-panel"><p>{child.name} has not accepted yet. Nothing is shared and no control is active. Choose {child.name}’s view at the top of Family to accept as them.</p></div> : <>
+      {child.status === 'pending' ? <div className="module-panel"><p>{child.name} has not accepted yet. Nothing is shared and no control is active. To try the child’s side, change your role to Student in Profile.</p></div> : <>
         {(child.missedRuns || []).length > 0 && <div className="module-panel mk-escrow mk-escrow-off" role="alert"><strong>Allowance missed</strong><small>Not enough money on {child.missedRuns.map(fmt).join(', ')}. Add money to your account.</small></div>}
         <div className="rw-list">
           <button type="button" className="rw-item rw-item-button" onClick={openLimits}><span><strong>Limits and blocks</strong><small>{limitText(child)}{child.policy.blocked.length ? ' · blocked: ' + child.policy.blocked.join(', ') : ''}</small></span><Icon name="arrow" size={18}/></button>
@@ -350,6 +353,7 @@ export function Family({go, balance = 0, onSpend, role = 'parent'}) {
         </div>
         <section className="rw-section"><h2>This month</h2><Bars rows={categoryTotals(child.records, since)}/></section>
         <section className="rw-section"><h2>Recent</h2><div className="rw-list">{child.records.slice(0, 4).map(entry => <Txn key={entry.id} entry={entry}/>)}</div></section>
+        {store.children[0] && store.children[0].id === child.id && <section className="rw-section"><h2>Check-ins</h2>{shared.length === 0 ? <p className="rw-note">{child.name} has not shared check-ins. They choose this in SKEB ID.</p> : <div className="rw-list">{shared.slice(0, 6).map(entry => <div className="rw-item" key={entry.id}><span><strong>{entry.text}</strong><small>{new Date(entry.at).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})}</small></span></div>)}</div>}</section>}
         <FlowDetails rows={[['Status', label], ['Linked since', child.consentAt ? fmt(child.consentAt) : '—'], ['Allowance', allowanceText(child)]]}/>
         {child.allowance && <Button kind="secondary" onClick={toggleAllowance}>{child.allowance.active ? 'Pause the allowance' : 'Resume the allowance'}</Button>}
       </>}

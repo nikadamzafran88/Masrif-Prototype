@@ -17,6 +17,7 @@ export function receiptDetails(item) {
      ...(item.zakatType?[['Zakat type',item.zakatType]]:[]),
      ...(item.orderRef?[['Order',item.orderRef]]:[]),
      ...(item.invoiceRef?[['Invoice',item.invoiceRef]]:[]),
+     ...(item.ticketRef?[['Ticket',item.ticketRef]]:[]),
      ...(item.certificate?[['Plan',item.plan],['Certificate',item.certificate]]:[]),
      ...(item.giftType?[['Giving type',item.giftType],['Cause',item.cause]]:[]),
      ...(item.bank?[['Bank',item.bank],['Account','•••• '+item.account]]:[]),
