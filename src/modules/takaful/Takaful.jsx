@@ -24,17 +24,27 @@ const buyLabels = ['Your details', 'Your quote', 'Nominee', 'Review and pay']
 const blankForm = {forWhom: 'myself', childName: '', age: '', student: false, tripIndex: 0, tripStart: '', destination: '', frequency: 'Yearly', nominee: '', relationship: '', agree: false, truth: false}
 const renewSoon = 60
 
-function Certificate({policy, children}) {
+function Certificate({policy}) {
   const plan = planById(policy.planId)
   const qr = usePaymentCode('SKEB-TAKAFUL:' + policy.id)
   const status = policyStatus(policy)
-  return <div className="module-panel tk-cert">
-    <div className="tk-cert-top"><small>{operator.name}</small><StatusChip status={status === 'Active' ? 'Paid' : status === 'Cancelled' ? 'Declined' : 'More information needed'} label={status}/></div>
-    <h3>{plan.name}</h3>
-    <FlowDetails rows={[['Certificate', policy.id], ['Covered person', policy.insured || policy.holder], ['Cover', money(plan.cover)], ['Valid', fmt(policy.validFrom) + ' to ' + fmt(policy.validUntil)], ['Nominee', policy.nominee.name + ' (' + policy.nominee.relationship + ')']]}/>
-    {qr?.image && <img className="tk-qr" src={qr.image} width="140" height="140" alt={'QR code for certificate ' + policy.id}/>}
-    {children}
-  </div>
+  return <>
+    <div className="balance-card tk-policy-card" role="group" aria-label={'Takaful certificate ' + policy.id}>
+      <div className="tk-policy-top"><strong>{plan.name}</strong><StatusChip status={status === 'Active' ? 'Paid' : status === 'Cancelled' ? 'Declined' : 'More information needed'} label={status}/></div>
+      <p className="account-number">{policy.id}</p>
+      <small>Cover</small>
+      <span className="balance-number">{money(plan.cover)}</span>
+      <p>{policy.insured || policy.holder} · valid {fmt(policy.validFrom)} to {fmt(policy.validUntil)}</p>
+    </div>
+    <Rows label="Certificate details">
+      <Row icon="card" title="Certificate number" sub={policy.id}/>
+      <Row icon="face" title="Covered person" sub={policy.insured || policy.holder}/>
+      <Row icon="history" title="Valid" sub={fmt(policy.validFrom) + ' to ' + fmt(policy.validUntil)}/>
+      <Row icon="face" title="Nominee" sub={policy.nominee.name + ' (' + policy.nominee.relationship + ')'}/>
+      <Row icon="shield" title="Provided by" sub={operator.name}/>
+    </Rows>
+    {qr?.image && <div className="module-panel tk-qr-panel"><img className="tk-qr" src={qr.image} width="140" height="140" alt={'QR code for certificate ' + policy.id}/><small>Show this code to confirm your cover</small></div>}
+  </>
 }
 
 export function Takaful({go, balance = 0, onSpend}) {
