@@ -20,10 +20,14 @@
 
 /* The standard header is replaced by the banner. The status bar takes the band colour until the page scrolls. */
 .app:has(.mod-banner) .page-header { display: none; }
-.app:has(.mod-banner):not([data-scrolled]) > .screen-status.status-fixed { background: var(--band); }
+.app:has(.mod-banner) > .screen-status.status-fixed { background: var(--band); }
 .app:has(.mod-banner) > .screen-status.status-fixed { color: var(--ink); }
 
 .mod-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* The pinned top bar: band colour, the module title centred, content slides under it. */
+.mod-bar { position: absolute; left: -24px; right: -24px; top: -6px; height: 58px; background: var(--band); display: grid; place-items: center; padding: 0 64px; pointer-events: none; }
+.mod-bar h1 { margin: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.05rem; line-height: 1.2; font-weight: 800; color: var(--bi); }
+.mod-back button { z-index: 1; }
 .mod-back { position: sticky; top: 58px; z-index: 6; height: 0; }
 .mod-back button { position: absolute; left: 0; top: 0; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 0; background: #ffffffcc; color: #0b246e; box-shadow: 0 1px 4px #07173d26; }
 .app.dark .mod-back button { background: #0a192fcc; color: #e6f1ff; }

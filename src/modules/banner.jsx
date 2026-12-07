@@ -100,9 +100,8 @@ const art = {
 export function ModuleBanner({slug, title, go}) {
   const back = () => { if (history.state?.from) history.back(); else go?.('/modules') }
   return <>
-    <div className="mod-back"><button type="button" aria-label="Back" onClick={back}><Icon name="back"/></button></div>
+    <div className="mod-back"><div className="mod-bar"><h1>{title}</h1></div><button type="button" aria-label="Back" onClick={back}><Icon name="back"/></button></div>
     <header className="mod-banner" data-module={slug}>
-      <h1 className="mod-sr">{title}</h1>
       <svg viewBox="0 0 300 160" aria-hidden="true" focusable="false">{art[slug]}</svg>
     </header>
   </>
