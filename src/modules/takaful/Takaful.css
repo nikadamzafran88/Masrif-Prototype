@@ -101,3 +101,21 @@
 .tk-renew { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--tint); border: 1px solid var(--line); color: var(--ink); }
 .tk-renew button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--accent); color: var(--bg); font-weight: 800; }
 .tk-manage[data-danger-last] .nv-li:last-child :is(.nv-text strong, .tile-icon) { color: var(--red); }
+
+/* Policy cards: one navy card per policy, swiped sideways like cards in a wallet. */
+.tk-rail-wrap { display: grid; gap: 8px; }
+.tk-rail { display: flex; gap: 10px; overflow-x: auto; margin: 0 -24px; padding: 4px 24px 10px; scroll-snap-type: x mandatory; scroll-padding-inline: 24px; scrollbar-width: none; }
+.tk-rail::-webkit-scrollbar { display: none; }
+.tk-pcard { flex: 0 0 84%; scroll-snap-align: start; text-align: left; border: 0; cursor: pointer; box-shadow: 0 8px 24px #07173d33; gap: 4px; }
+.tk-rail:has(.tk-pcard:only-child) .tk-pcard { flex-basis: 100%; }
+.tk-pcard > small { margin-top: 0 !important; }
+.tk-pcard-id { font-size: .8rem; font-weight: 600; color: #e0e7f6; }
+.tk-pcard-who { font-size: .85rem; color: #e0e7f6; }
+.tk-pcard .tk-meter { background: #ffffff33; margin: 6px 0 2px; }
+.tk-pcard .tk-meter i { background: #fff; }
+.tk-pcard .tk-chip { border: 0; }
+.tk-pcard[data-status="Expired"], .tk-pcard[data-status="Cancelled"] { filter: saturate(.35) brightness(.9); }
+.tk-dots { display: flex; justify-content: center; gap: 6px; }
+.tk-dots i { width: 7px; height: 7px; border-radius: 99px; background: var(--line); }
+.tk-dots i[data-on] { width: 18px; background: var(--accent); }
+.tk-total { text-align: center; color: var(--muted); font-size: .8rem; }

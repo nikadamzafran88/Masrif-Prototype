@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { canPay } from '../../payments'
 import { Button, Icon } from '../../ui'
 import { Dropdown } from '../../Dropdown'
@@ -49,6 +49,8 @@ function Certificate({policy}) {
 
 export function Takaful({go, balance = 0, onSpend}) {
   const [page, setPage] = useState('home')
+  const rail = useRef(null)
+  const [slide, setSlide] = useState(0)
   const [plan, setPlan] = useState(null)
   const [form, setForm] = useState(blankForm)
   const [step, setStep] = useState(0)
@@ -272,20 +274,32 @@ export function Takaful({go, balance = 0, onSpend}) {
     <Button kind="secondary" onClick={() => setPage('policy')}>Keep my cover</Button>
   </Screen>
 
-  const soonest = [...active].sort((a, b) => a.validUntil < b.validUntil ? -1 : 1)[0]
-  const soonestTrip = soonest && planById(soonest.planId).trip
-  const soonestLeft = soonest ? daysUntil(soonest.validUntil) : 0
   const totalCover = active.reduce((sum, item) => sum + planById(item.planId).cover, 0)
+  const ordered = [...store.policies].sort((a, b) => (policyStatus(b) === 'Active') - (policyStatus(a) === 'Active') || (a.validUntil < b.validUntil ? -1 : 1))
+  const onRail = () => { const box = rail.current, card = box?.firstElementChild; if (card) setSlide(Math.max(0, Math.min(ordered.length - 1, Math.round(box.scrollLeft / (card.offsetWidth + 10))))) }
+  const cardLine = (item, status, left, trip) => status === 'Active' ? left + (left === 1 ? ' day left' : ' days left') + ' · ' + (trip ? 'trip ends ' : 'renews ') + fmt(item.validUntil) : status === 'Starts soon' ? 'Starts ' + fmt(item.validFrom) : status === 'Cancelled' ? 'Cancelled ' + fmt(item.cancelledOn) : 'Ended ' + fmt(item.validUntil)
   const asked = store.claims.find(claim => claim.status === 'More information needed')
   const latest = [...store.claims].sort((a, b) => a.submitted < b.submitted ? 1 : -1)[0]
   return <div className="module-flow rw tk">
     <ModuleBanner slug="takaful" title="SKEB Takaful" go={go} action={help}/>
-    {active.length === 0
+    {ordered.length === 0
       ? <Lead label="Your protection" title="Not covered yet" sub="Choose a plan below to get a quote."/>
-      : <Lead label="Total cover" title={money(totalCover)} sub={active.length + ' active ' + (active.length === 1 ? 'plan' : 'plans') + ' · ' + (soonestTrip ? 'trip ends ' : 'renews ') + fmt(soonest.validUntil)}>
-          {!soonestTrip && <Meter value={soonestLeft / 365 * 100} label="Time left on your nearest cover"/>}
-          <small>{soonestLeft} {soonestLeft === 1 ? 'day' : 'days'} left on your {soonestTrip ? 'trip' : 'nearest'} cover · provided by {operator.name}</small>
-        </Lead>}
+      : <section className="tk-rail-wrap" aria-label="My policies">
+          <div className="tk-rail" ref={rail} onScroll={onRail}>{ordered.map(item => {
+            const plan = planById(item.planId), status = policyStatus(item), left = daysUntil(item.validUntil), trip = plan.trip
+            return <button type="button" key={item.id} className="balance-card tk-pcard" data-status={status} onClick={() => { setPolicyId(item.id); setError(''); setPage('policy') }}>
+              <span className="tk-policy-top"><strong>{plan.name}</strong><StatusChip status={status === 'Active' ? 'Paid' : status === 'Cancelled' ? 'Declined' : 'More information needed'} label={status}/></span>
+              <span className="tk-pcard-id">{item.id}</span>
+              <small>Cover</small>
+              <span className="balance-number">{money(plan.cover)}</span>
+              <span className="tk-pcard-who">{item.insured || item.holder}</span>
+              {status === 'Active' && !trip && <Meter value={left / 365 * 100} label={'Time left on ' + plan.name}/>}
+              <small>{cardLine(item, status, left, trip)}</small>
+            </button>
+          })}</div>
+          {ordered.length > 1 && <div className="tk-dots" role="img" aria-label={'Policy ' + (slide + 1) + ' of ' + ordered.length}>{ordered.map((item, index) => <i key={item.id} data-on={index === slide ? '' : undefined}/>)}</div>}
+          {active.length > 1 && <small className="tk-total">Total cover {money(totalCover)} across {active.length} plans</small>}
+        </section>}
 
     {asked && <button type="button" className="tk-alert" onClick={() => { setClaimId(asked.id); setPage('claim') }}>
       <Icon name="history" size={20}/><span><strong>1 claim needs a document</strong><small>{asked.kind} · {asked.request}</small></span><Icon name="chevron" size={18}/>
@@ -300,13 +314,6 @@ export function Takaful({go, balance = 0, onSpend}) {
         <span className="tk-claimcard-top"><span><strong>{latest.kind}</strong><small>{money(latest.claimed)} · submitted {fmt(latest.submitted)}</small></span><StatusChip status={latest.status} label={latest.status === 'More information needed' ? 'Needs document' : latest.status}/></span>
         <span className="tk-mini" role="img" aria-label={'Progress: ' + claimStages[Math.min(stageIndex(latest.status), 3)] + ', step ' + (stageIndex(latest.status) + 1) + ' of 4'}>{claimStages.map((stage, index) => <span key={stage} data-state={index < stageIndex(latest.status) ? 'done' : index === stageIndex(latest.status) ? 'now' : 'next'}><i/><em>{stage}</em></span>)}</span>
       </button>
-    </section>}
-
-    {store.policies.length > 0 && <section className="rw-section"><h2>My protection</h2>
-      <Rows label="My protection">{store.policies.map(item => {
-        const status = policyStatus(item), left = daysUntil(item.validUntil), trip = planById(item.planId).trip
-        return <Row key={item.id} icon="shield" title={planById(item.planId).name} sub={(item.insured || item.holder) + ' · ' + (status === 'Active' && !trip && left <= renewSoon ? 'renews in ' + left + ' days' : 'until ' + fmt(item.validUntil))} aside={<StatusChip status={status === 'Active' ? 'Paid' : status === 'Cancelled' ? 'Declined' : 'More information needed'} label={status}/>} onClick={() => { setPolicyId(item.id); setError(''); setPage('policy') }}/>
-      })}</Rows>
     </section>}
 
     <section className="rw-section"><h2>Find the right cover</h2>
