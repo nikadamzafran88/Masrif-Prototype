@@ -13,7 +13,7 @@ import { ClaimDetail, ClaimList, NewClaim, StatusChip } from './Claims'
 import { downloadCertificate } from './certificate'
 import { ActionTiles, Row, Rows } from '../native'
 import { ModuleBanner } from '../banner'
-import { Lead, Meter, PlanCard, Screen } from './parts'
+import { Lattice, Lead, Meter, PlanCard, Screen, Seal } from './parts'
 import './Takaful.css'
 
 /* SKEB Takaful: plans, buying, certificates and claims.
@@ -24,17 +24,29 @@ const buyLabels = ['Your details', 'Your quote', 'Nominee', 'Review and pay']
 const blankForm = {forWhom: 'myself', childName: '', age: '', student: false, tripIndex: 0, tripStart: '', destination: '', frequency: 'Yearly', nominee: '', relationship: '', agree: false, truth: false}
 const renewSoon = 60
 
-function Certificate({policy, children}) {
+function Certificate({policy}) {
   const plan = planById(policy.planId)
   const qr = usePaymentCode('SKEB-TAKAFUL:' + policy.id)
   const status = policyStatus(policy)
-  return <div className="module-panel tk-cert">
-    <div className="tk-cert-top"><small>{operator.name}</small><StatusChip status={status === 'Active' ? 'Paid' : status === 'Cancelled' ? 'Declined' : 'More information needed'} label={status}/></div>
-    <h3>{plan.name}</h3>
-    <FlowDetails rows={[['Certificate', policy.id], ['Covered person', policy.insured || policy.holder], ['Cover', money(plan.cover)], ['Valid', fmt(policy.validFrom) + ' to ' + fmt(policy.validUntil)], ['Nominee', policy.nominee.name + ' (' + policy.nominee.relationship + ')']]}/>
-    {qr?.image && <img className="tk-qr" src={qr.image} width="140" height="140" alt={'QR code for certificate ' + policy.id}/>}
-    {children}
-  </div>
+  const tone = status === 'Active' ? 'ok' : status === 'Cancelled' ? 'bad' : 'off'
+  return <article className="tk-cert" aria-label={'Takaful certificate ' + policy.id}>
+    <Lattice/>
+    <div className="tk-cert-body">
+      <small className="tk-cert-op">{operator.name}</small>
+      <h3 className="tk-cert-title">Certificate of cover</h3>
+      <Seal tone={tone}/>
+      <span className="tk-cert-status" data-tone={tone}>{status}</span>
+      <p className="tk-cert-for">{policy.insured || policy.holder}</p>
+      <p className="tk-cert-plan">{plan.name}</p>
+      <dl className="tk-cert-rows">
+        <div><dt>Certificate</dt><dd>{policy.id}</dd></div>
+        <div><dt>Cover</dt><dd>{money(plan.cover)}</dd></div>
+        <div><dt>Valid</dt><dd>{fmt(policy.validFrom)} to {fmt(policy.validUntil)}</dd></div>
+        <div><dt>Nominee</dt><dd>{policy.nominee.name} ({policy.nominee.relationship})</dd></div>
+      </dl>
+      {qr?.image && <figure className="tk-cert-qr"><img src={qr.image} width="120" height="120" alt={'QR code for certificate ' + policy.id}/><figcaption>Show this code to confirm your cover</figcaption></figure>}
+    </div>
+  </article>
 }
 
 export function Takaful({go, balance = 0, onSpend}) {
@@ -269,7 +281,7 @@ export function Takaful({go, balance = 0, onSpend}) {
     <ModuleBanner slug="takaful" title="SKEB Takaful" go={go}/>
     {active.length === 0
       ? <Lead label="Your protection" title="Not covered yet" sub="Choose a plan below to get a quote."/>
-      : <Lead label="Total cover" title={money(totalCover)} sub={active.length + ' active ' + (active.length === 1 ? 'plan' : 'plans') + ' · ' + (soonestTrip ? 'trip ends ' : 'renews ') + fmt(soonest.validUntil)}>
+      : <Lead seal label="Total cover" title={money(totalCover)} sub={active.length + ' active ' + (active.length === 1 ? 'plan' : 'plans') + ' · ' + (soonestTrip ? 'trip ends ' : 'renews ') + fmt(soonest.validUntil)}>
           {!soonestTrip && <Meter value={soonestLeft / 365 * 100} label="Time left on your nearest cover"/>}
           <small>{soonestLeft} {soonestLeft === 1 ? 'day' : 'days'} left on your {soonestTrip ? 'trip' : 'nearest'} cover · provided by {operator.name}</small>
         </Lead>}
