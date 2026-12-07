@@ -1,6 +1,4 @@
 import { ModuleBanner } from '../banner'
-import { Icon } from '../../ui'
-import { planIcon } from './data'
 
 /* Shared pieces for the Takaful screens: a slim banner page, a white lead card that overlaps the band, and the plan pictures. */
 
@@ -22,7 +20,49 @@ export function Lead({label, title, sub, tone, center, children}) {
 export const Meter = ({value, label}) => <div className="tk-meter" role="progressbar" aria-label={label} aria-valuenow={Math.round(value)} aria-valuemin="0" aria-valuemax="100"><i style={{width: Math.max(0, Math.min(100, value)) + '%'}}/></div>
 
 
-export const PlanTile = ({plan, onClick, price}) => <button type="button" className="tk-pc" data-plan={plan.id} onClick={onClick}>
-  <span className="tk-pc-icon"><Icon name={planIcon[plan.id] || 'shield'} size={22}/></span>
-  <strong>{plan.name}</strong><small>{plan.tag}</small><b>{price}</b>
+const ink = {stroke: 'var(--bi)', strokeWidth: 3, strokeLinecap: 'round', strokeLinejoin: 'round'}
+const card = {...ink, fill: 'var(--bc)'}
+const acc = {...ink, fill: 'var(--pa)'}
+const line = {...ink, fill: 'none'}
+
+/* One drawn picture per plan. Colours come from the card (--pa) and the banner palette, so they follow dark mode. */
+const art = {
+  student: <>
+    <path d="M70 26L118 46L70 66L22 46Z" {...acc}/>
+    <path d="M44 56v20c0 10 52 10 52 0V56" {...card}/>
+    <path d="M118 46v26" {...line}/><circle cx="118" cy="76" r="4.5" {...card}/>
+    <path d="M104 88l14-5 14 5v12c0 10-8 15-14 18-6-3-14-8-14-18Z" {...card} transform="translate(-6 -6) scale(.9)"/>
+  </>,
+  personal: <>
+    <path d="M24 62a46 46 0 0 1 92 0Z" {...acc}/>
+    <path d="M70 62v34a7 7 0 0 1-14 0" {...line}/>
+    <circle cx="100" cy="82" r="10" {...card}/>
+    <path d="M82 116v-8a18 18 0 0 1 36 0v8Z" {...card}/>
+  </>,
+  education: <>
+    <path d="M18 40q26-10 50 0V96q-24-10-50 0Z" {...card}/>
+    <path d="M68 40q26-10 50 0V96q-24-10-50 0Z" {...card}/>
+    <path d="M68 40v56" {...line}/>
+    <path d="M30 56q14-4 26 0M30 68q14-4 26 0M80 56q14-4 26 0" {...line} strokeWidth={2}/>
+    <ellipse cx="108" cy="104" rx="20" ry="7" {...acc}/><ellipse cx="108" cy="96" rx="20" ry="7" {...acc}/>
+    <path d="M100 30v-8M96 26h8" {...line} strokeWidth={3}/>
+  </>,
+  travel: <>
+    <rect x="30" y="56" width="64" height="48" rx="8" {...acc}/>
+    <path d="M52 56v-9a6 6 0 0 1 6-6h12a6 6 0 0 1 6 6v9M30 76h64M46 56v48M78 56v48" {...line}/>
+    <path d="M102 38l22-10-4 6 14 4-4 5-14-2-6 8-4-1 4-10z" {...card} transform="translate(-10 -4)"/>
+    <path d="M118 78a9 9 0 1 1 18 0c0 7-9 16-9 16s-9-9-9-16Z" {...card} transform="translate(-8 4)"/>
+  </>,
+  family: <>
+    <path d="M14 56a56 56 0 0 1 112 0Z" {...acc}/>
+    <circle cx="48" cy="76" r="9" {...card}/><path d="M32 112v-8a16 16 0 0 1 32 0v8Z" {...card}/>
+    <circle cx="92" cy="76" r="9" {...card}/><path d="M76 112v-8a16 16 0 0 1 32 0v8Z" {...card}/>
+    <circle cx="70" cy="90" r="6.5" {...acc}/><path d="M59 112v-5a11 11 0 0 1 22 0v5Z" {...acc}/>
+  </>,
+}
+
+/* A full-width plan card: name, one line, price, and a drawn picture over a soft blob. */
+export const PlanCard = ({plan, onClick, price}) => <button type="button" className="tk-pc" data-plan={plan.id} onClick={onClick}>
+  <span className="tk-pc-text"><strong>{plan.name}</strong><small>{plan.blurb}</small><b>{price}</b></span>
+  <svg viewBox="0 0 140 120" aria-hidden="true" focusable="false">{art[plan.id] || art.student}</svg>
 </button>

@@ -96,6 +96,5 @@ export function stageIndex(status) {
   return 3
 }
 
-/* Icons used on the plan pictures and the benefit rows. */
-export const planIcon = {student: 'card', personal: 'face', education: 'statement', travel: 'rocket', family: 'umbrella'}
+/* Icons used on the benefit rows. */
 export const benefitIcons = ['shield', 'receipt', 'home', 'phone']

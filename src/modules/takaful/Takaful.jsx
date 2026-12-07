@@ -13,7 +13,7 @@ import { ClaimDetail, ClaimList, NewClaim, StatusChip } from './Claims'
 import { downloadCertificate } from './certificate'
 import { ActionTiles, Row, Rows } from '../native'
 import { ModuleBanner } from '../banner'
-import { Lead, Meter, PlanTile, Screen } from './parts'
+import { Lead, Meter, PlanCard, Screen } from './parts'
 import './Takaful.css'
 
 /* SKEB Takaful: plans, buying, certificates and claims.
@@ -286,7 +286,7 @@ export function Takaful({go, balance = 0, onSpend}) {
     </section>}
 
     <section className="rw-section"><h2>Find the right cover</h2>
-      <div className="tk-hs">{plans.map(item => <PlanTile key={item.id} plan={item} price={planPrice(item)} onClick={() => { setPlan(item); setPage('plan') }}/>)}</div>
+      <div className="tk-plans">{plans.map(item => <PlanCard key={item.id} plan={item} price={planPrice(item)} onClick={() => { setPlan(item); setPage('plan') }}/>)}</div>
     </section>
 
     <ActionTiles actions={[

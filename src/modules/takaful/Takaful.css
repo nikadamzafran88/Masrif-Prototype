@@ -43,26 +43,26 @@
 .tk-alert small { font-size: .78rem; line-height: 1.35; }
 .dark .tk-alert { background: #3a2f12; border-color: #5c4a1c; color: #f2d58a; }
 
-/* Plan pictures: one colour per plan, swiped sideways. */
-.tk-hs { display: flex; gap: 10px; overflow-x: auto; margin: 0 -24px; padding: 2px 24px 8px; scroll-snap-type: x proximity; scrollbar-width: none; }
-.tk-hs::-webkit-scrollbar { display: none; }
-.tk-pc { --pc: #D6E4FF; flex: none; width: 150px; min-height: 150px; scroll-snap-align: start; display: grid; align-content: start; justify-items: start; gap: 3px; text-align: left; padding: 14px; border: 0; border-radius: 18px; background: var(--pc); color: #0b246e; }
-.tk-pc strong { font-size: .92rem; line-height: 1.25; }
-.tk-pc small { font-size: .78rem; opacity: .85; }
-.tk-pc b { margin-top: auto; font-size: .8rem; }
-.tk-pc-icon { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; background: #ffffffb3; margin-bottom: 6px; }
-.tk-pc[data-plan="student"] { --pc: #D6E4FF; }
-.tk-pc[data-plan="personal"] { --pc: #E5DAFF; }
-.tk-pc[data-plan="education"] { --pc: #CFF1F5; }
-.tk-pc[data-plan="travel"] { --pc: #FFD9CF; }
-.tk-pc[data-plan="family"] { --pc: #FFE8B8; }
-.dark .tk-pc { color: #dce6ff; }
-.dark .tk-pc-icon { background: #ffffff1f; }
-.dark .tk-pc[data-plan="student"] { --pc: #17315F; }
-.dark .tk-pc[data-plan="personal"] { --pc: #30265F; }
-.dark .tk-pc[data-plan="education"] { --pc: #103F4A; }
-.dark .tk-pc[data-plan="travel"] { --pc: #4D241C; }
-.dark .tk-pc[data-plan="family"] { --pc: #4A3810; }
+/* Plan cards: full width, text on the left, a drawn picture over a soft blob on the right. */
+.tk-plans { display: grid; gap: 12px; }
+.tk-pc { --pc: #D6E4FF; --pa: #7EA6F5; position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) 128px; align-items: center; gap: 4px; text-align: left; min-height: 132px; padding: 16px 8px 16px 18px; border: 1px solid var(--line); border-radius: 22px; background: #fff; color: var(--ink); box-shadow: 0 3px 12px #07173d14; }
+.dark .tk-pc { background: var(--soft); }
+.tk-pc::before { content: ""; position: absolute; right: -36px; top: -24px; bottom: -24px; width: 62%; border-radius: 50% 0 0 50% / 46% 0 0 54%; background: var(--pc); opacity: .85; }
+.tk-pc-text { position: relative; display: grid; gap: 4px; }
+.tk-pc strong { font-size: 1rem; line-height: 1.25; }
+.tk-pc small { color: var(--muted); font-size: .8rem; line-height: 1.4; }
+.tk-pc b { color: var(--accent); font-size: .85rem; margin-top: 2px; }
+.tk-pc svg { position: relative; width: 128px; height: auto; display: block; }
+.tk-pc[data-plan="student"] { --pc: #D6E4FF; --pa: #7EA6F5; }
+.tk-pc[data-plan="personal"] { --pc: #E5DAFF; --pa: #B49CF2; }
+.tk-pc[data-plan="education"] { --pc: #CFF1F5; --pa: #6FCBD8; }
+.tk-pc[data-plan="travel"] { --pc: #FFD9CF; --pa: #F59C86; }
+.tk-pc[data-plan="family"] { --pc: #FFE8B8; --pa: #F2C25C; }
+.dark .tk-pc[data-plan="student"] { --pc: #17315F; --pa: #3E66B8; }
+.dark .tk-pc[data-plan="personal"] { --pc: #30265F; --pa: #6A52B8; }
+.dark .tk-pc[data-plan="education"] { --pc: #103F4A; --pa: #2A8A9A; }
+.dark .tk-pc[data-plan="travel"] { --pc: #4D241C; --pa: #B8573F; }
+.dark .tk-pc[data-plan="family"] { --pc: #4A3810; --pa: #A8801F; }
 
 /* Claim progress, top to bottom. */
 .tk-timeline { list-style: none; margin: 0; padding: 0 0 0 4px; display: grid; gap: 0; }
