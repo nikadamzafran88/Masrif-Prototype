@@ -2,9 +2,9 @@ import { ModuleBanner } from '../banner'
 
 /* Shared pieces for the Takaful screens: a slim banner page, a white lead card that overlaps the band, and the plan pictures. */
 
-export function Screen({title, back, go, children}) {
+export function Screen({title, back, go, action, children}) {
   return <div className="module-flow rw tk">
-    <ModuleBanner slug="takaful" title={title} go={go} onBack={back} compact/>
+    <ModuleBanner slug="takaful" title={title} go={go} onBack={back} compact action={action}/>
     {children}
   </div>
 }

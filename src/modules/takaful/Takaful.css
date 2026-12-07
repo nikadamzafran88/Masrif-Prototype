@@ -80,3 +80,24 @@
 .tk-policy-card .tk-chip { border: 0; }
 .tk-qr-panel { justify-items: center; text-align: center; gap: 8px; }
 .tk-qr-panel small { color: var(--muted); }
+
+/* Home actions: a calm claim row, the latest claim as a status card, and a renew banner on the policy page. */
+.tk-claimrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; text-align: left; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--tint); color: var(--ink); min-height: 64px; }
+.tk-claimrow > span:nth-child(2) { display: grid; gap: 2px; }
+.tk-claimrow small { color: var(--muted); font-size: .8rem; }
+.tk-sechead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tk-sechead .text-button { min-height: 44px; }
+.tk-claimcard { display: grid; gap: 14px; width: 100%; text-align: left; padding: 14px; border-radius: 18px; border: 1px solid var(--line); background: var(--soft); color: var(--ink); }
+.tk-claimcard-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tk-claimcard-top > span:first-child { display: grid; gap: 2px; min-width: 0; }
+.tk-claimcard small { color: var(--muted); font-size: .8rem; }
+.tk-mini { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.tk-mini > span { display: grid; gap: 5px; justify-items: start; font-size: .72rem; color: var(--muted); }
+.tk-mini i { display: block; width: 100%; height: 5px; border-radius: 99px; background: var(--line); }
+.tk-mini em { font-style: normal; }
+.tk-mini > span[data-state="done"] i { background: var(--green); }
+.tk-mini > span[data-state="now"] i { background: var(--accent); }
+.tk-mini > span[data-state="now"] { color: var(--ink); font-weight: 700; }
+.tk-renew { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--tint); border: 1px solid var(--line); color: var(--ink); }
+.tk-renew button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--accent); color: var(--bg); font-weight: 800; }
+.tk-manage[data-danger-last] .nv-li:last-child :is(.nv-text strong, .tile-icon) { color: var(--red); }

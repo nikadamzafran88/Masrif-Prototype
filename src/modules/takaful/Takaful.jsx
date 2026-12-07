@@ -8,10 +8,10 @@ import { readDemo } from '../../demoStorage'
 import { addDemoAlert } from '../../profileDemo'
 import { money } from '../../demo'
 import { usePaymentCode } from '../../paymentCodes'
-import { addDays, addYear, benefitIcons, daysUntil, fmt, ineligible, isoDay, monthlyOf, operator, planById, plans, policyStatus, quote, relationships, takafulKey, takafulStart, tripPrices } from './data'
+import { addDays, addYear, benefitIcons, claimStages, stageIndex, daysUntil, fmt, ineligible, isoDay, monthlyOf, operator, planById, plans, policyStatus, quote, relationships, takafulKey, takafulStart, tripPrices } from './data'
 import { ClaimDetail, ClaimList, NewClaim, StatusChip } from './Claims'
 import { downloadCertificate } from './certificate'
-import { ActionTiles, Row, Rows } from '../native'
+import { Row, Rows } from '../native'
 import { ModuleBanner } from '../banner'
 import { Lead, Meter, PlanCard, Screen } from './parts'
 import './Takaful.css'
@@ -66,7 +66,6 @@ export function Takaful({go, balance = 0, onSpend}) {
   const monthly = monthlyOf(annual)
   const payNow = plan && !plan.trip && form.frequency === 'Monthly' ? monthly : annual
   const active = store.policies.filter(item => policyStatus(item) === 'Active')
-  const openClaims = store.claims.filter(claim => !['Paid', 'Declined'].includes(claim.status))
   const home = () => { setPage('home'); setPlan(null); setStep(0); setError('') }
 
   function startBuy(next) { setPlan(next); setForm(blankForm); setStep(0); setError(''); setPage('details') }
@@ -136,7 +135,8 @@ export function Takaful({go, balance = 0, onSpend}) {
   const updateClaim = (id, patch) => save({...store, claims: store.claims.map(claim => claim.id === id ? {...claim, ...patch} : claim)})
 
   const planPrice = item => item.trip ? 'From ' + money(tripPrices[0][1]) + ' a trip' : 'From ' + money(item.annual) + ' a year'
-  const claimCount = n => n + (n === 1 ? ' claim' : ' claims')
+  const help = {label: 'Contact the operator', icon: 'phone', onClick: () => setPage('contact')}
+  const callHref = 'tel:' + operator.phone.replace(/[^\d+]/g, '')
   const startClaim = () => { setPolicyId(''); setPage('claim-new') }
 
   if (page === 'claim-new') return <NewClaim go={go} policies={store.policies} policyId={policyId} submit={submitClaim} back={() => setPage(policyId ? 'policy' : 'home')} done={id => { setClaimId(id); setPage('claim') }}/>
@@ -233,7 +233,7 @@ export function Takaful({go, balance = 0, onSpend}) {
     const trip = planById(policy.planId).trip
     const canRenew = !trip && !policy.cancelled && left <= renewSoon
     const headline = status === 'Active' ? left + (left === 1 ? ' day left' : ' days left') : status === 'Starts soon' ? 'Starts ' + fmt(policy.validFrom) : status === 'Cancelled' ? 'Cover cancelled' : 'Cover ended'
-    return <Screen title="Your certificate" back={home} go={go}>
+    return <Screen title="Your certificate" back={home} go={go} action={help}>
       <Lead label={planById(policy.planId).name} title={headline} sub={'Valid until ' + fmt(policy.validUntil)} tone={status === 'Active' ? 'ok' : 'off'}>
         <StatusChip status={status === 'Active' ? 'Paid' : status === 'Cancelled' ? 'Declined' : 'More information needed'} label={status}/>
         {status === 'Active' && !trip && <Meter value={left / 365 * 100} label="Time left on this cover"/>}
@@ -241,14 +241,16 @@ export function Takaful({go, balance = 0, onSpend}) {
         {status === 'Expired' && <small>This cover has ended. Renew to be covered again.</small>}
         {status === 'Cancelled' && <small>Cancelled on {fmt(policy.cancelledOn)}. Cover ended that day.</small>}
       </Lead>
-      {status === 'Active' && <Button onClick={() => setPage('claim-new')}>Make a claim</Button>}
-      {canRenew && <Button kind={status === 'Active' ? 'secondary' : 'primary'} onClick={() => { setError(''); setPage('renew') }}>Renew cover</Button>}
+      {canRenew && <div className="tk-renew"><Icon name="history" size={18}/><strong>{status === 'Expired' ? 'This cover has ended' : 'Renews in ' + left + (left === 1 ? ' day' : ' days')}</strong><button type="button" onClick={() => { setError(''); setPage('renew') }}>Renew</button></div>}
       <Certificate policy={policy}/>
       {error && <p className="notice passcode-error" role="alert">{error}</p>}
-      <div className="tk-links">
-        <button type="button" className="text-button" onClick={() => downloadCertificate(policy).catch(() => setError('The certificate could not be saved. Try again.'))}>Save as PDF</button>
-        {status === 'Active' && <button type="button" className="text-button tk-danger" onClick={() => setPage('cancel')}>Cancel this cover</button>}
-      </div>
+      <section className="rw-section tk-manage" data-danger-last={status === 'Active' ? '' : undefined}><h2>Manage this cover</h2>
+        <Rows label="Manage this cover">
+          {status === 'Active' && <Row icon="shield" title="Make a claim" sub="On this policy" aside={<Icon name="chevron" size={18}/>} onClick={() => setPage('claim-new')}/>}
+          <Row icon="receipt" title="Save certificate as PDF" aside={<Icon name="chevron" size={18}/>} onClick={() => downloadCertificate(policy).catch(() => setError('The certificate could not be saved. Try again.'))}/>
+          {status === 'Active' && <Row icon="trash" title="Cancel this cover" aside={<Icon name="chevron" size={18}/>} onClick={() => setPage('cancel')}/>}
+        </Rows>
+      </section>
     </Screen>
   }
 
@@ -275,8 +277,9 @@ export function Takaful({go, balance = 0, onSpend}) {
   const soonestLeft = soonest ? daysUntil(soonest.validUntil) : 0
   const totalCover = active.reduce((sum, item) => sum + planById(item.planId).cover, 0)
   const asked = store.claims.find(claim => claim.status === 'More information needed')
+  const latest = [...store.claims].sort((a, b) => a.submitted < b.submitted ? 1 : -1)[0]
   return <div className="module-flow rw tk">
-    <ModuleBanner slug="takaful" title="SKEB Takaful" go={go}/>
+    <ModuleBanner slug="takaful" title="SKEB Takaful" go={go} action={help}/>
     {active.length === 0
       ? <Lead label="Your protection" title="Not covered yet" sub="Choose a plan below to get a quote."/>
       : <Lead label="Total cover" title={money(totalCover)} sub={active.length + ' active ' + (active.length === 1 ? 'plan' : 'plans') + ' · ' + (soonestTrip ? 'trip ends ' : 'renews ') + fmt(soonest.validUntil)}>
@@ -288,11 +291,16 @@ export function Takaful({go, balance = 0, onSpend}) {
       <Icon name="history" size={20}/><span><strong>1 claim needs a document</strong><small>{asked.kind} · {asked.request}</small></span><Icon name="chevron" size={18}/>
     </button>}
 
-    <ActionTiles actions={[
-      {label: 'Make a claim', icon: 'shield', disabled: active.length === 0, onClick: startClaim},
-      {label: 'My claims', icon: 'statement', badge: openClaims.length || '', badgeText: 'open', onClick: () => setPage('claims')},
-      {label: 'Contact', icon: 'phone', onClick: () => setPage('contact')}]}/>
-    {openClaims.length > 0 && <p className="rw-note">You have {claimCount(openClaims.length)} open.</p>}
+    {active.length > 0 && <button type="button" className="tk-claimrow" onClick={startClaim}>
+      <span className="tile-icon"><Icon name="shield" size={20}/></span><span><strong>Make a claim</strong><small>Had an accident or a hospital stay?</small></span><Icon name="chevron" size={18}/>
+    </button>}
+
+    {latest && <section className="rw-section"><div className="tk-sechead"><h2>Claims</h2><button type="button" className="text-button" onClick={() => setPage('claims')}>See all</button></div>
+      <button type="button" className="tk-claimcard" onClick={() => { setClaimId(latest.id); setPage('claim') }}>
+        <span className="tk-claimcard-top"><span><strong>{latest.kind}</strong><small>{money(latest.claimed)} · submitted {fmt(latest.submitted)}</small></span><StatusChip status={latest.status} label={latest.status === 'More information needed' ? 'Needs document' : latest.status}/></span>
+        <span className="tk-mini" role="img" aria-label={'Progress: ' + claimStages[Math.min(stageIndex(latest.status), 3)] + ', step ' + (stageIndex(latest.status) + 1) + ' of 4'}>{claimStages.map((stage, index) => <span key={stage} data-state={index < stageIndex(latest.status) ? 'done' : index === stageIndex(latest.status) ? 'now' : 'next'}><i/><em>{stage}</em></span>)}</span>
+      </button>
+    </section>}
 
     {store.policies.length > 0 && <section className="rw-section"><h2>My protection</h2>
       <Rows label="My protection">{store.policies.map(item => {
@@ -303,6 +311,10 @@ export function Takaful({go, balance = 0, onSpend}) {
 
     <section className="rw-section"><h2>Find the right cover</h2>
       <div className="tk-plans">{plans.map(item => <PlanCard key={item.id} plan={item} price={planPrice(item)} onClick={() => { setPlan(item); setPage('plan') }}/>)}</div>
+    </section>
+
+    <section className="rw-section"><h2>Need help?</h2>
+      <div className="tk-call"><a className="button secondary" href={callHref}>Call</a><a className="button secondary" href={'mailto:' + operator.email}>Email</a></div>
     </section>
 
   </div>
