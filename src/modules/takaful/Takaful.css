@@ -1,3 +1,7 @@
+.tk-cert { gap: 10px; }
+.tk-cert-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tk-cert-top small { color: var(--muted); }
+.tk-qr { justify-self: center; background: #fff; padding: 8px; border-radius: 12px; image-rendering: pixelated; }
 .tk-chip { flex: none; padding: 3px 10px; border-radius: 99px; font-size: .75rem; font-weight: 800; background: var(--soft); color: var(--muted); border: 1px solid var(--line); }
 .tk-chip[data-tone="ok"] { background: var(--green-bg); color: var(--green); border-color: transparent; }
 .tk-chip[data-tone="bad"] { background: #fde7e9; color: var(--red); border-color: transparent; }
@@ -70,44 +74,3 @@
 .tk-timeline li[data-state="done"] span { background: var(--green); border-color: var(--green); color: var(--bg); }
 .tk-timeline li[data-state="now"] { color: var(--ink); }
 .tk-timeline li[data-state="now"] span { border-color: var(--accent); color: var(--accent); background: var(--tint); }
-
-/* Certificate: a document you would show someone. Cool white paper, navy ink, a teal seal with a gold ring. */
-.tk { --tk-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif; }
-.tk-lead { position: relative; }
-.tk-lead-seal { position: absolute; top: 14px; right: 14px; }
-.tk-cert { background: #fdfefd; color: #0b246e; border: 1px solid #c9d6d2; border-radius: 14px; overflow: hidden; box-shadow: 0 6px 20px #07173d1a; }
-.tk-lattice { display: block; background: #e3f1ee; border-bottom: 1px solid #c9d6d2; color: #0f7a63; }
-.tk-lat-star { fill: none; stroke: currentColor; stroke-width: 1.2; }
-.tk-lat-dot { fill: #c9a227; }
-.tk-cert-body { display: grid; justify-items: center; gap: 6px; padding: 18px 18px 20px; text-align: center; }
-.tk-cert-op { color: #44506f; font-size: .78rem; }
-.tk-cert-title { margin: 0; font-family: var(--tk-serif); font-weight: 600; font-size: 1.15rem; letter-spacing: .01em; }
-.tk-seal { margin: 6px 0 0; }
-.tk-seal-star { fill: #0f7a63; stroke: #c9a227; stroke-width: 2.5; stroke-linejoin: round; }
-.tk-seal-ring { fill: none; stroke: #fff; stroke-width: 2.5; }
-.tk-seal-mark { fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
-.tk-seal[data-tone="off"] .tk-seal-star { fill: #6b7690; }
-.tk-seal[data-tone="bad"] .tk-seal-star { fill: #b3372f; }
-.tk-cert-status { font-weight: 800; font-size: .8rem; color: #0a5a49; }
-.tk-cert-status[data-tone="off"] { color: #4a5470; }
-.tk-cert-status[data-tone="bad"] { color: #962b24; }
-.tk-cert-for { margin: 8px 0 0; font-family: var(--tk-serif); font-size: 1.55rem; line-height: 1.15; font-weight: 600; }
-.tk-cert-plan { margin: 0; color: #44506f; font-size: .9rem; }
-.tk-cert-rows { width: 100%; margin: 12px 0 0; display: grid; text-align: left; border-top: 1px solid #c9d6d2; }
-.tk-cert-rows div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; padding: 9px 0; border-bottom: 1px solid #dfe8e5; }
-.tk-cert-rows dt { color: #44506f; font-size: .8rem; }
-.tk-cert-rows dd { margin: 0; font-weight: 700; font-size: .88rem; overflow-wrap: anywhere; }
-.tk-cert-qr { margin: 10px 0 0; display: grid; justify-items: center; gap: 6px; }
-.tk-cert-qr img { background: #fff; padding: 6px; border: 1px solid #c9d6d2; border-radius: 8px; image-rendering: pixelated; }
-.tk-cert-qr figcaption { color: #44506f; font-size: .78rem; }
-.dark .tk-cert { background: #10223f; color: #e6f1ff; border-color: #2f4a6e; }
-.dark .tk-lattice { background: #0f3a35; border-color: #2f4a6e; color: #3cc9b6; }
-.dark .tk-cert-op, .dark .tk-cert-plan, .dark .tk-cert-rows dt, .dark .tk-cert-qr figcaption { color: #a9bddb; }
-.dark .tk-cert-rows, .dark .tk-cert-rows div { border-color: #2f4a6e; }
-.dark .tk-cert-status { color: #6fe0c8; }
-.dark .tk-cert-status[data-tone="off"] { color: #b4c0d8; }
-.dark .tk-cert-status[data-tone="bad"] { color: #ff9b93; }
-.dark .tk-seal-star { fill: #1fa588; }
-.dark .tk-seal[data-tone="off"] .tk-seal-star { fill: #6b7690; }
-.dark .tk-seal[data-tone="bad"] .tk-seal-star { fill: #c24a41; }
-.tk-lead:has(.tk-lead-seal) > :is(small, .tk-lead-title, .tk-lead-sub) { max-width: calc(100% - 64px); }

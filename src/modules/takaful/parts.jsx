@@ -10,9 +10,8 @@ export function Screen({title, back, go, children}) {
 }
 
 /* The first card on a page. It leads with the one thing the person needs most. */
-export function Lead({label, title, sub, tone, center, seal, children}) {
+export function Lead({label, title, sub, tone, center, children}) {
   return <section className={'tk-lead' + (center ? ' center' : '')} data-tone={tone}>
-    {seal && <span className="tk-lead-seal"><Seal size={56}/></span>}
     {label && <small>{label}</small>}{title && <strong className="tk-lead-title">{title}</strong>}{sub && <span className="tk-lead-sub">{sub}</span>}{children}
   </section>
 }
@@ -25,24 +24,6 @@ const ink = {stroke: 'var(--bi)', strokeWidth: 3, strokeLinecap: 'round', stroke
 const card = {...ink, fill: 'var(--bc)'}
 const acc = {...ink, fill: 'var(--pa)'}
 const line = {...ink, fill: 'none'}
-
-/* The seal: an eight-point star with a ring and a mark. It says whether the cover is in force. */
-export function Seal({tone = 'ok', size = 88}) {
-  const mark = tone === 'ok' ? 'M37 51l9 9 17-20' : tone === 'bad' ? 'M39 39l22 22M61 39L39 61' : 'M38 50h24'
-  return <svg className="tk-seal" data-tone={tone} width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-    <g className="tk-seal-star"><rect x="18" y="18" width="64" height="64" rx="6"/><rect x="18" y="18" width="64" height="64" rx="6" transform="rotate(45 50 50)"/></g>
-    <circle cx="50" cy="50" r="27" className="tk-seal-ring"/>
-    <path d={mark} className="tk-seal-mark"/>
-  </svg>
-}
-
-/* A strip of eight-point stars for the top edge of the certificate. */
-export const Lattice = () => <svg className="tk-lattice" width="100%" height="30" aria-hidden="true" focusable="false">
-  <defs><pattern id="tk-lat" width="30" height="30" patternUnits="userSpaceOnUse">
-    <polygon points="15.0,3.0 17.4,9.1 23.5,6.5 20.9,12.6 27.0,15.0 20.9,17.4 23.5,23.5 17.4,20.9 15.0,27.0 12.6,20.9 6.5,23.5 9.1,17.4 3.0,15.0 9.1,12.6 6.5,6.5 12.6,9.1" className="tk-lat-star"/><circle cx="15" cy="15" r="2" className="tk-lat-dot"/>
-  </pattern></defs>
-  <rect width="100%" height="30" fill="url(#tk-lat)"/>
-</svg>
 
 /* One drawn picture per plan. Colours come from the card (--pa) and the banner palette, so they follow dark mode. */
 const art = {
