@@ -32,37 +32,34 @@
 .tk-call { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-top: 8px; }
 .tk-call .button { display: grid; place-items: center; text-decoration: none; min-height: 44px; }
 .tk-toggle { display: grid; grid-template-columns: 1fr 1fr; width: 100%; margin-top: 8px; padding: 4px; border-radius: 14px; background: var(--tint); gap: 4px; }
-.tk-toggle button { min-height: 44px; border: 0; border-radius: 11px; background: transparent; color: var(--muted); font-weight: 800; font-size: .88rem; }
+.tk-toggle button { min-height: 44px; border: 0; border-radius: 11px; background: transparent; color: var(--muted); font-weight: 800; font-size: .88rem; display: grid; place-items: center; align-content: center; padding: 6px; }
+.tk-toggle small { font-size: .78rem; font-weight: 600; }
 .tk-toggle button[aria-checked="true"] { background: var(--bg); color: var(--accent); box-shadow: 0 1px 4px #07173d26; }
 .tk-links { display: flex; justify-content: space-between; gap: 12px; }
 .tk-links .text-button { min-height: 44px; }
 .tk-quick { display: flex; gap: 14px; margin-top: -6px; }
 .tk-quick .text-button { min-height: 44px; }
-.tk-alert { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; text-align: left; padding: 12px 14px; border-radius: 16px; background: #fff6e0; border: 1px solid #f1d6a0; color: #6b4300; }
-.tk-alert span { display: grid; gap: 2px; min-width: 0; }
-.tk-alert small { font-size: .78rem; line-height: 1.35; }
-.dark .tk-alert { background: #3a2f12; border-color: #5c4a1c; color: #f2d58a; }
 
-/* Plan cards: full width, text on the left, a drawn picture over a soft blob on the right. */
+/* Plan cards: text on the left, the plan's own colour as a soft shape on the right with its picture on top. */
 .tk-plans { display: grid; gap: 12px; }
-.tk-pc { --pc: #D6E4FF; --pa: #7EA6F5; position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) 128px; align-items: center; gap: 4px; text-align: left; min-height: 132px; padding: 16px 8px 16px 18px; border: 1px solid var(--line); border-radius: 22px; background: #fff; color: var(--ink); box-shadow: 0 3px 12px #07173d14; }
+.tk-pc { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) 116px; align-items: center; gap: 8px; text-align: left; min-height: 140px; padding: 16px 8px 16px 18px; border: 1px solid var(--line); border-radius: 22px; background: #fff; color: var(--ink); box-shadow: 0 3px 12px #07173d14; }
 .dark .tk-pc { background: var(--soft); }
-.tk-pc::before { content: ""; position: absolute; right: -36px; top: -24px; bottom: -24px; width: 62%; border-radius: 50% 0 0 50% / 46% 0 0 54%; background: var(--pc); opacity: .85; }
+.tk-pc::before { content: ""; position: absolute; right: -30px; top: -20px; bottom: -20px; width: 154px; border-radius: 50% 0 0 50% / 46% 0 0 54%; background: var(--pc); }
 .tk-pc-text { position: relative; display: grid; gap: 4px; }
 .tk-pc strong { font-size: 1rem; line-height: 1.25; }
 .tk-pc small { color: var(--muted); font-size: .8rem; line-height: 1.4; }
 .tk-pc b { color: var(--accent); font-size: .85rem; margin-top: 2px; }
-.tk-pc svg { position: relative; width: 128px; height: auto; display: block; }
-.tk-pc[data-plan="student"] { --pc: #D6E4FF; --pa: #7EA6F5; }
-.tk-pc[data-plan="personal"] { --pc: #E5DAFF; --pa: #B49CF2; }
-.tk-pc[data-plan="education"] { --pc: #CFF1F5; --pa: #6FCBD8; }
-.tk-pc[data-plan="travel"] { --pc: #FFD9CF; --pa: #F59C86; }
-.tk-pc[data-plan="family"] { --pc: #FFE8B8; --pa: #F2C25C; }
-.dark .tk-pc[data-plan="student"] { --pc: #17315F; --pa: #3E66B8; }
-.dark .tk-pc[data-plan="personal"] { --pc: #30265F; --pa: #6A52B8; }
-.dark .tk-pc[data-plan="education"] { --pc: #103F4A; --pa: #2A8A9A; }
-.dark .tk-pc[data-plan="travel"] { --pc: #4D241C; --pa: #B8573F; }
-.dark .tk-pc[data-plan="family"] { --pc: #4A3810; --pa: #A8801F; }
+.tk-pc img { position: relative; width: 116px; height: 100px; object-fit: contain; display: block; }
+.tk-pc[data-plan="student"] { --pc: #D6E4FF; }
+.tk-pc[data-plan="personal"] { --pc: #E5DAFF; }
+.tk-pc[data-plan="education"] { --pc: #CFF1F5; }
+.tk-pc[data-plan="travel"] { --pc: #FFD9CF; }
+.tk-pc[data-plan="family"] { --pc: #FFE8B8; }
+.dark .tk-pc[data-plan="student"] { --pc: #17315F; }
+.dark .tk-pc[data-plan="personal"] { --pc: #30265F; }
+.dark .tk-pc[data-plan="education"] { --pc: #103F4A; }
+.dark .tk-pc[data-plan="travel"] { --pc: #4D241C; }
+.dark .tk-pc[data-plan="family"] { --pc: #4A3810; }
 
 /* Claim progress, top to bottom. */
 .tk-timeline { list-style: none; margin: 0; padding: 0 0 0 4px; display: grid; gap: 0; }
@@ -82,9 +79,6 @@
 .tk-qr-panel small { color: var(--muted); }
 
 /* Home actions: a calm claim row, the latest claim as a status card, and a renew banner on the policy page. */
-.tk-claimrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; text-align: left; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--tint); color: var(--ink); min-height: 64px; }
-.tk-claimrow > span:nth-child(2) { display: grid; gap: 2px; }
-.tk-claimrow small { color: var(--muted); font-size: .8rem; }
 .tk-sechead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .tk-sechead .text-button { min-height: 44px; }
 .tk-claimcard { display: grid; gap: 14px; width: 100%; text-align: left; padding: 14px; border-radius: 18px; border: 1px solid var(--line); background: var(--soft); color: var(--ink); }
@@ -98,8 +92,6 @@
 .tk-mini > span[data-state="done"] i { background: var(--green); }
 .tk-mini > span[data-state="now"] i { background: var(--accent); }
 .tk-mini > span[data-state="now"] { color: var(--ink); font-weight: 700; }
-.tk-renew { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--tint); border: 1px solid var(--line); color: var(--ink); }
-.tk-renew button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--accent); color: var(--bg); font-weight: 800; }
 .tk-manage[data-danger-last] .nv-li:last-child :is(.nv-text strong, .tile-icon) { color: var(--red); }
 
 /* Policy cards: one navy card per policy, swiped sideways like cards in a wallet. */
@@ -119,3 +111,36 @@
 .tk-dots i { width: 7px; height: 7px; border-radius: 99px; background: var(--line); }
 .tk-dots i[data-on] { width: 18px; background: var(--accent); }
 .tk-total { text-align: center; color: var(--muted); font-size: .8rem; }
+
+/* Pages that open on a plain heading sit below the band instead of overlapping it. */
+.tk-flat .mod-banner { padding-bottom: 0; }
+.tk-flat .mod-banner + * { margin-top: 0; }
+.tk-head { display: grid; gap: 8px; }
+.tk-head small, .tk-help { color: var(--muted); font-size: .8rem; }
+.tk-head h2 { margin: 4px 0 0; font-size: 1.35rem; line-height: 1.2; }
+.tk-help a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-weight: 700; }
+.tk textarea { display: block; width: 100%; min-height: 96px; padding: 11px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; resize: vertical; }
+.tk-claimcard[data-ask] { background: #fff6e0; border-color: #f1d6a0; }
+.tk-claimcard-ask { display: flex; align-items: flex-start; gap: 8px; color: #6b4300; font-size: .82rem; font-weight: 700; line-height: 1.35; }
+.tk-claimcard-ask svg { flex: none; }
+.dark .tk-claimcard[data-ask] { background: #3a2f12; border-color: #5c4a1c; }
+.dark .tk-claimcard-ask { color: #f2d58a; }
+.tk-list { margin: 0; padding-left: 18px; display: grid; gap: 8px; line-height: 1.45; }
+.tk .tk-field-error { margin: -4px 0 0; color: var(--red); font-size: .82rem; font-weight: 700; line-height: 1.35; }
+.tk input[aria-invalid="true"] { border-color: var(--red); }
+.tk .button.danger { background: var(--red-bg); color: var(--red); border: 1px solid var(--red); }
+.tk-nowrap { white-space: nowrap; }
+
+/* Task steps: no tab bar, and the main button stays at the bottom of the screen. */
+.app:has(.tk-focus) > .footer, .app:has(.tk-focus) .footer { display: none; }
+.tk-actions { position: sticky; bottom: 0; z-index: 3; display: grid; margin: 0 -24px; padding: 10px 24px calc(12px + env(safe-area-inset-bottom)); background: var(--bg); }
+
+/* No certificate yet: one question that narrows the plans. It sits below the band, not over it. */
+.tk .mod-banner + .tk-start { margin-top: 0; }
+.tk-start { display: grid; gap: 10px; }
+.tk-start h2 { margin: 0; font-size: 1.35rem; line-height: 1.2; }
+.tk-who { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tk-who button { min-height: 52px; border-radius: 14px; border: 1px solid var(--line); background: var(--soft); color: var(--ink); font-weight: 800; }
+.tk-who button[aria-pressed="true"] { border-color: var(--accent); background: var(--tint); color: var(--accent); }
+.tk-link { justify-self: start; min-height: 44px; text-align: left; }
+.tk-pending { margin: 0; padding: 12px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: .85rem; }

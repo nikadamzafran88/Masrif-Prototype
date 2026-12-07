@@ -19,7 +19,7 @@ export function FlowStep({title,children,back,backLabel='Back'}) {
   </section>
 }
 
-export function DemoDocument({label,onComplete,onCancel}) {
+export function DemoDocument({label,onComplete,onCancel,failurePreview=true}) {
   const [phase,setPhase] = useState('choose')
   const fileName = 'skeb-sample-'+label.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.pdf'
   useEffect(()=>{
@@ -36,7 +36,7 @@ export function DemoDocument({label,onComplete,onCancel}) {
     </div>
     {phase==='choose'&&<Button onClick={()=>setPhase('review')}>Choose sample PDF</Button>}
     {(phase==='review'||phase==='error')&&<Button onClick={()=>setPhase('sending')}>{phase==='error'?'Retry upload':'Upload sample document'}</Button>}
-    {phase==='review'&&<Button kind="secondary" onClick={()=>setPhase('error')}>Preview upload failure</Button>}
+    {failurePreview&&phase==='review'&&<Button kind="secondary" onClick={()=>setPhase('error')}>Preview upload failure</Button>}
     {phase==='done'&&<Button onClick={()=>onComplete(fileName)}>Done</Button>}
   </FlowStep>
 }
