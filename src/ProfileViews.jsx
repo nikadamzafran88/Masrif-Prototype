@@ -39,7 +39,7 @@ function ProfileRow({title,detail,onClick,trailing}) {
  return onClick?<button className="module-row profile-row" onClick={onClick}>{content}</button>:<div className="module-row profile-row">{content}</div>
 }
 
-export function ProfileMenu({go}) {
+export function ProfileMenu({go,dark,applyAppearance}) {
  const [confirmLogout,setConfirmLogout] = useState(false)
  const [role,setRole] = useRole()
  const name = readDemo(demoContactKey,{})?.name || 'Adam Zafran'
@@ -47,6 +47,8 @@ export function ProfileMenu({go}) {
    <div className="profile-card"><span className="avatar" aria-hidden="true">{nameInitials(name)}</span><div><h2>{name}</h2><p>Atlas ••4812</p></div></div>
    <div className="module-panel role-switch"><h3 id="role-heading">Use SKEB as</h3><div className="rw-chips" role="group" aria-labelledby="role-heading">{roles.map(item=><button type="button" key={item.id} aria-pressed={role===item.id} onClick={()=>setRole(item.id)}>{item.name}</button>)}</div><small>{roles.find(item=>item.id===role).detail}. In the prototype you switch role here. In the real app it comes from your account.</small></div>
    {profileLinks.map(([label,slug])=><ProfileRow title={label} key={slug} onClick={()=>go('/profile/'+slug)}/>)}
+   <div className="module-row profile-row theme-row"><span><strong id="theme-label">Dark mode</strong><small>{dark?'On. Easier on the eyes at night.':'Off. Using the light look.'}</small></span>
+     <button type="button" role="switch" className="theme-switch" aria-checked={dark} aria-labelledby="theme-label" onClick={()=>applyAppearance(dark?'Light':'Dark')}><span aria-hidden="true"/></button></div>
    <button className="button logout-row" onClick={()=>setConfirmLogout(true)}>Log out</button>
    {confirmLogout&&<ConfirmDialog title="Log out of SKEB?" action="Log out" onConfirm={()=>{sessionStorage.removeItem(signedInKey);sessionStorage.setItem(signedOutKey,'true');go('/login',true)}} onCancel={()=>setConfirmLogout(false)}><p>You’ll need to sign in again to continue.</p></ConfirmDialog>}
  </section>

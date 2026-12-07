@@ -414,7 +414,7 @@ export default function App({preview=false}) {
 
     </>}
     {item.status!=='Failed'&&<Button kind="secondary" onClick={()=>go(paymentResult||draft.origin==='/pay'?'/pay':'/account')}>{result?'Done':paymentResult?'Back to Pay':'Back to Account'}</Button>}</>:<><p className="notice">This demo transaction could not be found.</p><Button onClick={()=>go('/account')}>Back to Account</Button></>}</div>}
-    {path==='/profile'&&<ProfileMenu go={go}/>}
+    {path==='/profile'&&<ProfileMenu go={go} dark={dark} applyAppearance={applyAppearance}/>}
     {profileSection&&<ProfilePage key={profileSection} section={profileSection} go={go} appearance={appearance} applyAppearance={applyAppearance} records={records} reset={()=>{
       setRecords(seed)
       setHidden(true)
