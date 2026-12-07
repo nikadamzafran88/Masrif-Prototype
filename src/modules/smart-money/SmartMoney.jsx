@@ -8,6 +8,7 @@ import { lessons, paths, scenarios } from './content'
 import { award, badges, giftsThisMonth, budgetOptions, challengeStatus, challenges, fmt, isoDay, learnerTitle, nextLesson, passMark, pathComplete, pathDoneCount, pathLessons, present, smartKey, smartStart } from './data'
 import { badgeCount, downloadCertificate } from './certificate'
 import { ModuleHero, Row, Rows } from '../native'
+import { ModuleBanner } from '../banner'
 import './SmartMoney.css'
 
 /* SKEB Smart Money: short lessons, quizzes, a halal or haram game and challenges, rewarded with badges.
@@ -196,7 +197,8 @@ export function SmartMoney({go, records = []}) {
 
   const upNext = nextLesson(store)
   return <div className="module-flow rw sm">
-    <ModuleHero label="Your learning" value={learnerTitle(earnedCount)} sub={doneCount + ' of ' + lessons.length + ' lessons · ' + earnedCount + ' of ' + badges.length + ' badges' + (upNext ? ' · up next: ' + upNext.title : '')} actions={[
+    <ModuleBanner slug="smart-money" title="SKEB Smart Money" go={go}/>
+    <ModuleHero eyebrow="SKEB Smart Money" label="Your learning" value={learnerTitle(earnedCount)} sub={doneCount + ' of ' + lessons.length + ' lessons · ' + earnedCount + ' of ' + badges.length + ' badges' + (upNext ? ' · up next: ' + upNext.title : '')} actions={[
       {label: upNext ? (doneCount === 0 ? 'Start' : 'Continue') : 'Badges', icon: 'book', onClick: () => upNext ? openLesson(upNext.id) : setPage('badges')},
       {label: 'Play', icon: 'spark', onClick: startGame},
       {label: 'Badges', icon: 'gift', onClick: () => setPage('badges')}]}/>

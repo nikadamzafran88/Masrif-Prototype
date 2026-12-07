@@ -16,6 +16,7 @@ import {
   sorts, stageOffsets, stagesFor, unitPrice,
 } from './data'
 import { ModuleHero, Row, Rows } from '../native'
+import { ModuleBanner } from '../banner'
 import './Market.css'
 
 /* SKEB Market: an online marketplace of halal-certified, campus, student and local shops, with student prices.
@@ -449,12 +450,13 @@ export function Market({go, balance = 0, onSpend, onCredit, role = 'student'}) {
     {id: 'delivery', tone: 3, title: 'Free delivery over RM 80', text: 'Flat RM 5 under that.', action: () => openProducts()},
   ]
   return <div className="module-flow rw mk">
+    <ModuleBanner slug="market" title="SKEB Market" go={go}/>
     <form className="mk-top" role="search" onSubmit={event => { event.preventDefault(); openProducts('All', query) }}>
       <label className="rw-search"><Icon name="search" size={18}/><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search products and shops" aria-label="Search products and shops"/></label>
       <button type="button" className="mk-cart-btn" aria-label={'Cart, ' + cartCount + (cartCount === 1 ? ' item' : ' items')} onClick={() => setPage('cart')}><Icon name="bag" size={22}/>{cartCount > 0 && <span className="mk-badge">{cartCount}</span>}</button>
     </form>
 
-    <ModuleHero label="Your orders" value={inProgress ? inProgress + ' in progress' : 'No open orders'} note="SKEB Market" sub="Payment is held by SKEB until you confirm" actions={[
+    <ModuleHero eyebrow="SKEB Market" label="Your orders" value={inProgress ? inProgress + ' in progress' : 'No open orders'} note="SKEB Market" sub="Payment is held by SKEB until you confirm" actions={[
       {label: 'Orders', icon: 'bag', badge: inProgress || '', badgeText: 'in progress', onClick: () => setPage('orders')},
       {label: 'Promos', icon: 'cashback', onClick: () => setPage('promos')},
       {label: 'Student', icon: 'card', onClick: () => { setError(''); setPage('student') }},

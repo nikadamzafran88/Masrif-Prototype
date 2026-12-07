@@ -4,6 +4,7 @@ import { money, parseAmount } from '../../demo'
 import { menuOf, salesFor, stageOf, ordersFor, queueNumber } from './service'
 import { myStall, stalls } from './data'
 import { ModuleHero, Row, Rows } from '../native'
+import { ModuleBanner } from '../banner'
 
 /* The merchant's side of SKEB Campus: incoming orders, the menu and today's sales.
    In a real launch this is a separate tablet or web app that uses the same orders. Here it works on the orders placed on this device. */
@@ -17,14 +18,15 @@ function PriceField({entry, onSave}) {
   return <label className="cp-price">Price (RM)<input inputMode="decimal" autoComplete="off" maxLength={7} value={text} onChange={event => setText(event.target.value)} onBlur={commit} onKeyDown={event => { if (event.key === 'Enter') event.currentTarget.blur() }}/></label>
 }
 
-export function Merchant({store, now, today, onAction, onMenu, onLunch}) {
+export function Merchant({go, store, now, today, onAction, onMenu, onLunch}) {
   const [tab, setTab] = useState('orders')
   const mine = ordersFor(store.orders, myStall)
   const open = mine.filter(order => !['Collected', 'Declined', 'Cancelled'].includes(stageOf(order, now, stall)))
   const sales = salesFor(store.orders, myStall, today, now, stall)
   const menu = menuOf(stall, store.menu)
   return <div className="module-flow rw cp">
-    <ModuleHero label={stall.name + ' · sales today'} value={money(sales.sales)} sub={sales.orders + (sales.orders === 1 ? ' order' : ' orders') + ' · ' + open.length + ' open'} note="Merchant"/>
+    <ModuleBanner slug="campus" title="SKEB Campus" go={go}/>
+    <ModuleHero eyebrow="SKEB Campus" label={stall.name + ' · sales today'} value={money(sales.sales)} sub={sales.orders + (sales.orders === 1 ? ' order' : ' orders') + ' · ' + open.length + ' open'} note="Merchant"/>
     <div className="segments" role="group" aria-label="Merchant sections">{[['orders', 'Orders'], ['menu', 'Menu'], ['sales', 'Sales']].map(([id, label]) => <button type="button" key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}</div>
     {tab === 'orders' && (mine.length === 0 ? <p className="rw-note">No orders yet. Orders placed by a student on this device appear here.</p> : <Rows label="Orders">{mine.map(order => {
       const stage = stageOf(order, now, stall)

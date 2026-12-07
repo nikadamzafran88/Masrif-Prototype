@@ -12,6 +12,7 @@ import { addDays, addYear, daysUntil, fmt, ineligible, isoDay, monthlyOf, operat
 import { ClaimDetail, ClaimList, NewClaim, StatusChip } from './Claims'
 import { downloadCertificate } from './certificate'
 import { ModuleHero, Row, Rows } from '../native'
+import { ModuleBanner } from '../banner'
 import './Takaful.css'
 
 /* SKEB Takaful: plans, buying, certificates and claims.
@@ -35,7 +36,7 @@ function Certificate({policy, children}) {
   </div>
 }
 
-export function Takaful({balance = 0, onSpend}) {
+export function Takaful({go, balance = 0, onSpend}) {
   const [page, setPage] = useState('home')
   const [plan, setPlan] = useState(null)
   const [form, setForm] = useState(blankForm)
@@ -223,7 +224,8 @@ export function Takaful({balance = 0, onSpend}) {
   </FlowStep>
 
   return <div className="module-flow rw tk">
-    <ModuleHero label="Your protection" value={active.length + ' active ' + (active.length === 1 ? 'plan' : 'plans')} sub={(openClaims.length === 0 ? 'No open claims' : openClaims.length + ' open ' + (openClaims.length === 1 ? 'claim' : 'claims')) + ' · provided by ' + operator.name} actions={[
+    <ModuleBanner slug="takaful" title="SKEB Takaful" go={go}/>
+    <ModuleHero eyebrow="SKEB Takaful" label="Your protection" value={active.length + ' active ' + (active.length === 1 ? 'plan' : 'plans')} sub={(openClaims.length === 0 ? 'No open claims' : openClaims.length + ' open ' + (openClaims.length === 1 ? 'claim' : 'claims')) + ' · provided by ' + operator.name} actions={[
       {label: 'Make a claim', icon: 'shield', disabled: active.length === 0, onClick: () => { setPolicyId(''); setPage('claim-new') }},
       {label: 'My claims', icon: 'statement', badge: openClaims.length || '', badgeText: 'open', onClick: () => setPage('claims')},
       {label: 'Contact', icon: 'phone', onClick: () => setPage('contact')}]}/>

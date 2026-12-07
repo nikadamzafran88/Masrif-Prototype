@@ -9,6 +9,7 @@ import { causesFor, featuredCampaign, giftTypes, givingSummary, islamicKey, isla
 import { Eligibility } from './Eligibility'
 import { downloadGivingStatement } from './statement'
 import { ModuleHero, Row, Rows } from '../native'
+import { ModuleBanner } from '../banner'
 import './Islamic.css'
 
 /* SKEB Islamic: every kind of giving in one place. Zakat keeps its own screens; this module links to them.
@@ -120,7 +121,8 @@ export function Islamic({go, records = [], balance = 0, onGive}) {
   </FlowStep>
 
   return <div className="module-flow rw isl">
-    <ModuleHero label={'Given in ' + year} value={money(summary.total)} note="Giving summary" sub={summary.count + (summary.count === 1 ? ' gift' : ' gifts') + ' · Zakat ' + money(summary.zakat) + ' · Other giving ' + money(summary.total - summary.zakat)} actions={[
+    <ModuleBanner slug="islamic" title="SKEB Islamic" go={go}/>
+    <ModuleHero eyebrow="SKEB Islamic" label={'Given in ' + year} value={money(summary.total)} note="Giving summary" sub={summary.count + (summary.count === 1 ? ' gift' : ' gifts') + ' · Zakat ' + money(summary.zakat) + ' · Other giving ' + money(summary.total - summary.zakat)} actions={[
       {label: 'Zakat', icon: 'calculator', onClick: () => go('/modules/zakat')},
       {label: 'Statement', icon: 'statement', onClick: () => setPage('statement')},
       {label: 'Eligibility', icon: 'help', onClick: () => setPage('eligibility')}]}/>

@@ -13,6 +13,7 @@ import { fundKey, fundStart, levels, pools, programmes, sponsorPresets, sponsors
 import { awarded, daysLeft, dueItems, fmt, isoDay, matchProgramme, received, scheduleFor, stageLabel, stageOf } from './service'
 import '../market/Market.css'
 import { ModuleHero, Row, Rows } from '../native'
+import { ModuleBanner } from '../banner'
 import './EducationFund.css'
 
 /* SKEB Education Fund: find scholarships and bursaries, check eligibility, apply, track the decision, accept an offer,
@@ -290,7 +291,8 @@ export function Fund({go, balance = 0, onSpend, onCredit, onGive}) {
   const soon = programmes.filter(entry => entry.deadline >= today).sort((a, b) => a.deadline.localeCompare(b.deadline)).slice(0, 3)
   const unpaid = store.invoices.filter(entry => !entry.paid)
   return <div className="module-flow rw ef">
-    <ModuleHero label="Bursary received" value={money(received(store.applications))} note="SKEB Education Fund" sub={money(awarded(store.applications) - received(store.applications)) + ' still to come · ' + store.applications.length + (store.applications.length === 1 ? ' application' : ' applications')} actions={[
+    <ModuleBanner slug="education-fund" title="SKEB Education Fund" go={go}/>
+    <ModuleHero eyebrow="SKEB Education Fund" label="Bursary received" value={money(received(store.applications))} note="SKEB Education Fund" sub={money(awarded(store.applications) - received(store.applications)) + ' still to come · ' + store.applications.length + (store.applications.length === 1 ? ' application' : ' applications')} actions={[
       {label: 'Scholarships', icon: 'search', onClick: () => { setError(''); setPage('list') }},
       {label: 'Applications', icon: 'statement', onClick: () => setPage('apps'), badge: offers.length || '', badgeText: offers.length === 1 ? 'offer waiting' : 'offers waiting'},
       {label: 'Fees', icon: 'receipt', onClick: () => setPage('fees'), badge: unpaid.length || '', badgeText: 'to pay'},

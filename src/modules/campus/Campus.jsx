@@ -16,6 +16,7 @@ import { campusKey, campusStart, counterPresets, lunchMinute, stages, stalls } f
 import { activityRecord, activityText, canCancel, canCollect, cartCount, cartLines, closedText, hoursText, isFinal, isOpen, isoDay, lineTotal, menuOf, minuteNow, newRef, pickupSlots, queueNumber, refundDue, settleStage, soldOutInCart, stageOf } from './service'
 import { Merchant } from './Merchant'
 import { ModuleHero, Row, Rows } from '../native'
+import { ModuleBanner } from '../banner'
 import '../market/Market.css'
 import './Campus.css'
 
@@ -179,7 +180,7 @@ export function Campus({go, balance = 0, onSpend, onCredit, role = 'student'}) {
   const record = activityRecord({...readDemo(idKey, idStart), events: idEvents, orders: store.orders})
 
   /* ---------- merchant ---------- */
-  if (role === 'merchant') return <Merchant store={store} now={now} today={today} onAction={merchantAction} onMenu={editMenu} onLunch={lunch => save({...store, lunch})}/>
+  if (role === 'merchant') return <Merchant go={go} store={store} now={now} today={today} onAction={merchantAction} onMenu={editMenu} onLunch={lunch => save({...store, lunch})}/>
 
   /* ---------- shared screens ---------- */
   if (page === 'done' && done) return <FlowStep title="Done" back={home} backLabel="Back to Campus">
@@ -197,7 +198,8 @@ export function Campus({go, balance = 0, onSpend, onCredit, role = 'student'}) {
       <Button onClick={payBill}>Pay {money(invoice.amount)}</Button></>}
   </FlowStep>
   if (role === 'parent') return <div className="module-flow rw cp">
-    <ModuleHero label="Bills to pay" value={money(unpaid.reduce((sum, entry) => sum + entry.amount, 0))} sub={unpaid.length ? unpaid.length + (unpaid.length === 1 ? ' bill' : ' bills') + ' waiting' : 'All bills paid'}/>
+    <ModuleBanner slug="campus" title="SKEB Campus" go={go}/>
+    <ModuleHero eyebrow="SKEB Campus" label="Bills to pay" value={money(unpaid.reduce((sum, entry) => sum + entry.amount, 0))} sub={unpaid.length ? unpaid.length + (unpaid.length === 1 ? ' bill' : ' bills') + ' waiting' : 'All bills paid'}/>
     {bills}<p className="rw-note">Parents pay bills here. Food orders are for students.</p></div>
   if (page === 'bills') return <FlowStep title="Bills" back={home}>{bills}</FlowStep>
 
@@ -266,7 +268,8 @@ export function Campus({go, balance = 0, onSpend, onCredit, role = 'student'}) {
   const firstActive = active[0]
   const firstStage = firstActive ? stageOf(firstActive, now, stallOf(firstActive.stallId)) : ''
   return <div className="module-flow rw cp">
-    <ModuleHero label={child ? child.name + '’s wallet' : 'Available balance'} value={money(child ? child.balance : balance)} sub={child ? 'Your parent’s limits apply' : 'Paying from your account'} note="SKEB Campus"
+    <ModuleBanner slug="campus" title="SKEB Campus" go={go}/>
+    <ModuleHero eyebrow="SKEB Campus" label={child ? child.name + '’s wallet' : 'Available balance'} value={money(child ? child.balance : balance)} sub={child ? 'Your parent’s limits apply' : 'Paying from your account'} note="SKEB Campus"
       actions={[{icon: 'scan', label: 'Scan & pay', onClick: () => { setError(''); setPage('counter') }}, {icon: 'bag', label: 'Orders', badge: active.length || '', badgeText: 'open orders', onClick: () => go2('orders')}, {icon: 'receipt', label: 'Bills', badge: unpaid.length || '', badgeText: 'to pay', onClick: () => go2('bills')}, {icon: 'history', label: 'Activity', onClick: () => go2('activity')}]}/>
     {firstActive && <Rows label="Open order"><Row icon={stallOf(firstActive.stallId).icon} title={firstActive.stallName + ' · ' + queueNumber(firstActive)} sub={firstActive.ref + ' · pickup ' + firstActive.slot} chip={firstStage} tone={tone(firstStage)} onClick={() => { setOrderId(firstActive.id); go2('order') }}/></Rows>}
     <section className="rw-section"><h2>Stalls</h2><Rows label="Stalls">{stalls.map(entry => { const open = isOpen(entry, minute); return <Row key={entry.id} icon={entry.icon} title={entry.name} sub={entry.kind + ' · ' + (open ? hoursText(entry) : closedText(entry, minute)) + (entry.halal ? ' · halal' : '')} chip={open ? 'Open' : 'Closed'} tone={open ? 'ok' : 'warn'} onClick={() => openStall(entry.id)}/> })}</Rows></section>

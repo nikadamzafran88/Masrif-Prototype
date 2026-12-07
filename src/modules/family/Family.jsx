@@ -12,6 +12,7 @@ import { visibleToParent } from '../id/service'
 import { categories, familyKey, familyStart, notShared, relations, sharedWithParent, shops } from './data'
 import { categoryTotals, fmt, isoDay, monthStart, newInvite, payFromChild, planAllowance, spentSince, weekStart } from './service'
 import { ModuleHero, Row, Rows } from '../native'
+import { ModuleBanner } from '../banner'
 import './Family.css'
 
 /* SKEB Family: a parent funds a linked child on a schedule, sets limits and blocked categories, and sees where the money goes.
@@ -189,12 +190,13 @@ export function Family({go, balance = 0, onSpend, role = 'parent'}) {
   }
   const startAsk = (kind, category = '') => { setAsk({kind, category, text: ''}); setAmount(''); setError(''); setPage('ask') }
 
-  if (view === 'none') return <div className="module-flow rw fm"><div className="module-panel"><h3>No parent linked yet</h3><p>When a parent invites you, the invite appears here. To try the parent side, change your role to Parent in Profile.</p></div></div>
+  if (view === 'none') return <div className="module-flow rw fm"><ModuleBanner slug="family" title="SKEB Family" go={go}/><div className="module-panel"><h3>No parent linked yet</h3><p>When a parent invites you, the invite appears here. To try the parent side, change your role to Parent in Profile.</p></div></div>
 
   /* ---------- child view ---------- */
   if (view !== 'parent' && viewChild) {
     if (viewChild.status === 'pending') return <div className="module-flow rw fm">
-      <ModuleHero label="Family invite" value="Link with your parent" sub={'Invite code ' + viewChild.invite}/>
+      <ModuleBanner slug="family" title="SKEB Family" go={go}/>
+      <ModuleHero eyebrow="SKEB Family" label="Family invite" value="Link with your parent" sub={'Invite code ' + viewChild.invite}/>
       <div className="module-panel"><h3>Your parent can see</h3><ul className="fm-list">{sharedWithParent.map(text => <li key={text}>{text}</li>)}</ul></div>
       <div className="module-panel"><h3>Your parent cannot see</h3><ul className="fm-list">{notShared.map(text => <li key={text}>{text}</li>)}</ul></div>
       <p className="rw-note">You can ask your parent for more money or to unblock something. You choose whether to accept.</p>
@@ -233,7 +235,8 @@ export function Family({go, balance = 0, onSpend, role = 'parent'}) {
     const mine = viewChild
     const week = spentSince(mine.records, weekStart(today))
     return <div className="module-flow rw fm">
-      <ModuleHero label={mine.name + '’s wallet'} value={money(mine.balance)} note="My wallet" sub={allowanceText(mine) + ' · spent ' + money(week) + ' this week'} actions={[
+      <ModuleBanner slug="family" title="SKEB Family" go={go}/>
+      <ModuleHero eyebrow="SKEB Family" label={mine.name + '’s wallet'} value={money(mine.balance)} note="My wallet" sub={allowanceText(mine) + ' · spent ' + money(week) + ' this week'} actions={[
         {label: 'Pay a shop', icon: 'scan', onClick: () => { setResult(null); setShopId(''); setAmount(''); setError(''); setPage('pay') }},
         {label: 'Ask for money', icon: 'cashback', onClick: () => startAsk('Money')}]}/>
       <section className="rw-section"><h2>Your rules</h2>
@@ -355,7 +358,8 @@ export function Family({go, balance = 0, onSpend, role = 'parent'}) {
   }
 
   return <div className="module-flow rw fm">
-    <ModuleHero label="In your children’s wallets" value={money(store.children.reduce((sum, entry) => sum + (entry.status === 'active' ? entry.balance : 0), 0))} note="SKEB Family" sub={(store.children.length === 0 ? 'Link a child to start' : store.children.length + (store.children.length === 1 ? ' child linked' : ' children linked')) + (pending.length ? ' · ' + pending.length + ' request' + (pending.length === 1 ? '' : 's') + ' waiting' : '')} actions={[
+    <ModuleBanner slug="family" title="SKEB Family" go={go}/>
+    <ModuleHero eyebrow="SKEB Family" label="In your children’s wallets" value={money(store.children.reduce((sum, entry) => sum + (entry.status === 'active' ? entry.balance : 0), 0))} note="SKEB Family" sub={(store.children.length === 0 ? 'Link a child to start' : store.children.length + (store.children.length === 1 ? ' child linked' : ' children linked')) + (pending.length ? ' · ' + pending.length + ' request' + (pending.length === 1 ? '' : 's') + ' waiting' : '')} actions={[
       {label: 'Add a child', icon: 'face', onClick: () => { setError(''); setPage('add') }},
       {label: 'Requests', icon: 'mail', onClick: () => { setError(''); setPage('requests') }, badge: pending.length || '', badgeText: 'waiting'}]}/>
     {store.children.length === 0 ? <p className="rw-note">No children linked yet.</p>

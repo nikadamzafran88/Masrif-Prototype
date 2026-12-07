@@ -1,0 +1,40 @@
+/* Picture header for the new modules. Generated colours per module, then the shared layout. */
+.app { --bi: #0b246e; --bc: #ffffff; }
+.app.dark { --bi: #dce6ff; --bc: #1f3066; }
+.app:has(.mod-banner[data-module="islamic"]) { --band: #CDEFE8; --ba: #2FB5A5; --bs: #FBE3A6; }
+.app.dark:has(.mod-banner[data-module="islamic"]) { --band: #0F3A35; --ba: #3CC9B6; --bs: #8a6d1f; }
+.app:has(.mod-banner[data-module="takaful"]) { --band: #D6E4FF; --ba: #5B8DEF; --bs: #FFE08A; }
+.app.dark:has(.mod-banner[data-module="takaful"]) { --band: #17315F; --ba: #6EA0FF; --bs: #8a6d1f; }
+.app:has(.mod-banner[data-module="smart-money"]) { --band: #FFE8B8; --ba: #F5A524; --bs: #BFE6D2; }
+.app.dark:has(.mod-banner[data-module="smart-money"]) { --band: #4A3810; --ba: #F2B84B; --bs: #2f6b52; }
+.app:has(.mod-banner[data-module="market"]) { --band: #FFD9CF; --ba: #F26D4F; --bs: #FFE08A; }
+.app.dark:has(.mod-banner[data-module="market"]) { --band: #4D241C; --ba: #F58266; --bs: #8a6d1f; }
+.app:has(.mod-banner[data-module="family"]) { --band: #E5DAFF; --ba: #8F6BE8; --bs: #FFC6D6; }
+.app.dark:has(.mod-banner[data-module="family"]) { --band: #30265F; --ba: #A687F0; --bs: #8a3a55; }
+.app:has(.mod-banner[data-module="education-fund"]) { --band: #CFF1F5; --ba: #2AA7C0; --bs: #FFE08A; }
+.app.dark:has(.mod-banner[data-module="education-fund"]) { --band: #103F4A; --ba: #44BCD6; --bs: #8a6d1f; }
+.app:has(.mod-banner[data-module="id"]) { --band: #DDE3F2; --ba: #4F6BED; --bs: #BFE6D2; }
+.app.dark:has(.mod-banner[data-module="id"]) { --band: #1F2A47; --ba: #6C84F5; --bs: #2f6b52; }
+.app:has(.mod-banner[data-module="campus"]) { --band: #D9F2C9; --ba: #5DB84A; --bs: #FFE08A; }
+.app.dark:has(.mod-banner[data-module="campus"]) { --band: #28411A; --ba: #75CC61; --bs: #8a6d1f; }
+
+/* The standard header is replaced by the banner. The status bar takes the band colour until the page scrolls. */
+.app:has(.mod-banner) .page-header { display: none; }
+.app:has(.mod-banner):not([data-scrolled]) > .screen-status.status-fixed { background: var(--band); }
+.app:has(.mod-banner) > .screen-status.status-fixed { color: var(--ink); }
+
+.mod-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.mod-back { position: sticky; top: 58px; z-index: 6; height: 0; }
+.mod-back button { position: absolute; left: 0; top: 0; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 0; background: #ffffffcc; color: #0b246e; box-shadow: 0 1px 4px #07173d26; }
+.app.dark .mod-back button { background: #0a192fcc; color: #e6f1ff; }
+.mod-back button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.mod-banner { margin: -16px -24px 0; padding: 62px 24px 60px; background: var(--band); display: grid; place-items: center; }
+.mod-banner svg { width: min(280px, 100%); height: auto; display: block; }
+.mod-banner + * { position: relative; z-index: 1; margin-top: -44px; }
+.mod-banner ~ .nv-hero { background: #fff; color: var(--ink); border: 1px solid var(--line); box-shadow: 0 8px 24px #07173d1f; }
+.app.dark .mod-banner ~ .nv-hero { background: var(--soft); }
+.mod-banner ~ .nv-hero small, .mod-banner ~ .nv-hero .rw-hero-sub { color: var(--muted); }
+.mod-banner ~ .nv-hero .rw-hero-value { color: var(--ink); }
+.mod-banner ~ .nv-hero .nv-eyebrow { color: var(--accent); }
+.nv-eyebrow { font-size: .78rem; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; }
+@media (max-height: 700px) { .mod-banner { padding-top: 56px; padding-bottom: 48px; } .mod-banner svg { width: min(220px, 100%); } }
