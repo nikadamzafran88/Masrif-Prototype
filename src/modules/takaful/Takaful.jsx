@@ -2,17 +2,18 @@ import { useState } from 'react'
 import { canPay } from '../../payments'
 import { Button, Icon } from '../../ui'
 import { Dropdown } from '../../Dropdown'
-import { FlowDetails, FlowStep } from '../../FeatureFlow'
+import { FlowDetails } from '../../FeatureFlow'
 import { Steps, Choices } from '../../Applications'
 import { readDemo } from '../../demoStorage'
 import { addDemoAlert } from '../../profileDemo'
 import { money } from '../../demo'
 import { usePaymentCode } from '../../paymentCodes'
-import { addDays, addYear, daysUntil, fmt, ineligible, isoDay, monthlyOf, operator, planById, plans, policyStatus, quote, relationships, takafulKey, takafulStart, tripPrices } from './data'
+import { addDays, addYear, benefitIcons, daysUntil, fmt, ineligible, isoDay, monthlyOf, operator, planById, plans, policyStatus, quote, relationships, takafulKey, takafulStart, tripPrices } from './data'
 import { ClaimDetail, ClaimList, NewClaim, StatusChip } from './Claims'
 import { downloadCertificate } from './certificate'
-import { ModuleHero, Row, Rows } from '../native'
+import { ActionTiles, Row, Rows } from '../native'
 import { ModuleBanner } from '../banner'
+import { Lead, Meter, PlanTile, Screen } from './parts'
 import './Takaful.css'
 
 /* SKEB Takaful: plans, buying, certificates and claims.
@@ -124,31 +125,50 @@ export function Takaful({go, balance = 0, onSpend}) {
   }
   const updateClaim = (id, patch) => save({...store, claims: store.claims.map(claim => claim.id === id ? {...claim, ...patch} : claim)})
 
-  if (page === 'claim-new') return <NewClaim policies={store.policies} policyId={policyId} submit={submitClaim} back={() => setPage(policyId ? 'policy' : 'home')} done={id => { setClaimId(id); setPage('claim') }}/>
-  if (page === 'claims') return <ClaimList claims={store.claims} policies={store.policies} open={id => { setClaimId(id); setPage('claim') }} back={home}/>
+  const planPrice = item => item.trip ? 'From ' + money(tripPrices[0][1]) + ' a trip' : 'From ' + money(item.annual) + ' a year'
+  const claimCount = n => n + (n === 1 ? ' claim' : ' claims')
+  const startClaim = () => { setPolicyId(''); setPage('claim-new') }
+
+  if (page === 'claim-new') return <NewClaim go={go} policies={store.policies} policyId={policyId} submit={submitClaim} back={() => setPage(policyId ? 'policy' : 'home')} done={id => { setClaimId(id); setPage('claim') }}/>
+  if (page === 'claims') return <ClaimList go={go} claims={store.claims} policies={store.policies} open={id => { setClaimId(id); setPage('claim') }} back={home} canClaim={active.length > 0} newClaim={startClaim}/>
   if (page === 'claim') {
     const claim = store.claims.find(item => item.id === claimId)
-    return claim ? <ClaimDetail claim={claim} policies={store.policies} update={updateClaim} back={() => setPage('claims')}/> : home()
+    return claim ? <ClaimDetail go={go} claim={claim} policies={store.policies} update={updateClaim} back={() => setPage('claims')}/> : home()
   }
 
-  if (page === 'contact') return <FlowStep title="Contact the operator" back={home} backLabel="Back to SKEB Takaful">
-    <div className="module-panel"><h3>{operator.name}</h3><p>Sample contact details for the prototype.</p></div>
+  if (page === 'contact') return <Screen title="Contact" back={home} go={go}>
+    <Lead center label={operator.name} title="Talk to the operator" sub={operator.hours}>
+      <div className="tk-call">
+        <a className="button primary" href={'tel:' + operator.phone.replace(/[^\d+]/g, '')}>Call</a>
+        <a className="button secondary" href={'mailto:' + operator.email}>Email</a>
+      </div>
+    </Lead>
     <FlowDetails rows={[['Phone', operator.phone], ['Email', operator.email], ['Hours', operator.hours]]}/>
-  </FlowStep>
+    {active[0] && <p className="rw-note">Have your certificate number ready: {active[0].id}</p>}
+    <p className="rw-note">Sample contact details for the prototype.</p>
+  </Screen>
 
-  if (page === 'plan') return <FlowStep title={plan.name} back={home} backLabel="Back">
-    <div className="module-panel tk-plan-top"><span className="tile-icon"><Icon name="shield" size={22}/></span><span><strong>{money(plan.cover)} cover</strong><small>{plan.tag}</small></span></div>
-    <p>{plan.blurb}</p>
-    <section className="rw-section"><h2>What it covers</h2><ul className="tight">{plan.covers.map(item => <li key={item}>{item}</li>)}</ul></section>
-    <FlowDetails rows={[['From', plan.trip ? money(tripPrices[0][1]) + ' a trip' : money(plan.annual) + ' a year'], ['Ages', plan.minAge + ' to ' + plan.maxAge], ['Provided by', operator.name]]}/>
+  if (page === 'plan') return <Screen title={plan.name} back={home} go={go}>
+    <Lead center label="Cover up to" title={money(plan.cover)} sub={planPrice(plan) + ' · ages ' + plan.minAge + ' to ' + plan.maxAge}/>
+    <p className="tk-blurb">{plan.blurb}</p>
+    <section className="rw-section"><h2>What you get</h2>
+      <Rows label="What the plan covers">{plan.covers.map((item, index) => <Row key={item} icon={benefitIcons[index % benefitIcons.length]} title={item}/>)}</Rows>
+    </section>
+    <FlowDetails rows={[['Provided by', operator.name]]}/>
     <p className="rw-note">Sample plan and price for the prototype. The final price depends on the age you enter.</p>
     <Button onClick={() => startBuy(plan)}>Get a quote</Button>
-  </FlowStep>
+  </Screen>
 
   if (page === 'details' || (page === 'buy')) {
     const usesForm = step === 0 || step === 2
-    return <FlowStep title={['Tell us about the cover', 'Your quote', 'Who should receive the benefit?', 'Check and pay'][step]} back={goBack} backLabel={step === 0 ? 'Back' : 'Back'}>
-      <Steps index={step} labels={buyLabels}/>
+    const monthlyChosen = !plan.trip && form.frequency === 'Monthly'
+    return <Screen title={buyLabels[step]} back={goBack} go={go}>
+      {step === 1
+        ? <Lead center label="Your contribution" title={money(payNow)} sub={plan.trip ? 'for the trip · ' + money(plan.cover) + ' cover' : (monthlyChosen ? 'a month · first payment now' : 'a year') + ' · ' + money(plan.cover) + ' cover'}>
+            {!plan.trip && <div className="tk-toggle" role="radiogroup" aria-label="How you pay">{[['Yearly', 'Yearly'], ['Monthly', 'Monthly ' + money(monthly)]].map(([value, text]) => <button type="button" role="radio" aria-checked={form.frequency === value} key={value} onClick={() => edit('frequency', value)}>{text}</button>)}</div>}
+          </Lead>
+        : <Lead title={['Tell us about the cover', '', 'Who should receive the benefit?', 'Check and pay'][step]}><Steps index={step} labels={buyLabels}/></Lead>}
+      {step === 1 && <Steps index={step} labels={buyLabels}/>}
       {step === 0 && <form id="tk-buy-form" className="module-panel registration-form-card" onSubmit={next} noValidate>
         <p className="rw-note">{plan.name}</p>
         <Choices label="Who is it for" options={[['myself', 'Myself', 'You are the covered person.'], ['child', 'My child', 'You are the policyholder. The child is covered.']]} value={form.forWhom} onChange={value => edit('forWhom', value)}/>
@@ -162,9 +182,14 @@ export function Takaful({go, balance = 0, onSpend}) {
         </>}
       </form>}
       {step === 1 && <>
-        <FlowDetails rows={[['Plan', plan.name], ['Covered person', forChild ? form.childName.trim() + ' (child)' : 'Adam Zafran'], ['Cover', money(plan.cover)], [plan.trip ? 'Trip' : 'Period', plan.trip ? tripPrices[form.tripIndex][0] + ' from ' + fmt(form.tripStart) : '1 year from today'], [plan.trip ? 'Contribution' : 'Yearly contribution', money(annual)]]}/>
-        {!plan.trip && <Choices label="How you pay" options={[['Yearly', 'Pay yearly, ' + money(annual), 'One payment for the whole year.'], ['Monthly', 'Pay monthly, ' + money(monthly), 'You pay the first month now.']]} value={form.frequency} onChange={value => edit('frequency', value)}/>}
-        {!plan.trip && form.frequency === 'Monthly' && <p className="rw-note">In this prototype the later monthly contributions are not charged by themselves.</p>}
+        <section className="rw-section"><h2>Included</h2>
+          <Rows label="Included in this quote">
+            <Row icon="shield" title={plan.name} sub={'For ' + (forChild ? form.childName.trim() + ' (child)' : 'Adam Zafran')}/>
+            <Row icon="check" title={money(plan.cover) + ' cover'} sub={plan.trip ? tripPrices[form.tripIndex][0] + ' from ' + fmt(form.tripStart) : '1 year from today'}/>
+            {plan.covers.slice(1, 3).map((item, index) => <Row key={item} icon={benefitIcons[(index + 1) % benefitIcons.length]} title={item}/>)}
+          </Rows>
+        </section>
+        {monthlyChosen && <p className="rw-note">In this prototype the later monthly contributions are not charged by themselves.</p>}
       </>}
       {step === 2 && <form id="tk-buy-form" className="module-panel registration-form-card" onSubmit={next} noValidate>
         <label>Nominee’s full name<input autoComplete="off" maxLength={60} value={form.nominee} onChange={event => edit('nominee', event.target.value)}/></label>
@@ -179,78 +204,95 @@ export function Takaful({go, balance = 0, onSpend}) {
       </>}
       {error && <p className="notice passcode-error" role="alert">{error}</p>}
       <Button type={usesForm ? 'submit' : 'button'} form={usesForm ? 'tk-buy-form' : undefined} onClick={usesForm ? undefined : next}>{step === 3 ? 'Pay ' + money(payNow) : step === 1 ? 'Accept this quote' : 'Continue'}</Button>
-    </FlowStep>
+    </Screen>
   }
 
-  if (page === 'done') return <FlowStep title="You are covered">
-    <div className="module-panel rw-done"><span className="rw-done-icon"><Icon name="check" size={28}/></span><h3>{planById(bought.planId).name}</h3><p>Your certificate is ready. Cover runs {fmt(bought.validFrom)} to {fmt(bought.validUntil)}.</p><strong className="rw-code">{bought.id}</strong></div>
+  if (page === 'done') return <Screen title="You are covered" back={home} go={go}>
+    <Lead center tone="ok" label="Cover confirmed" title={planById(bought.planId).name} sub={'Cover runs ' + fmt(bought.validFrom) + ' to ' + fmt(bought.validUntil)}>
+      <span className="tk-done-mark"><Icon name="check" size={26}/></span>
+      <strong className="rw-code">{bought.id}</strong>
+    </Lead>
+    <p className="rw-note">Your certificate is ready.</p>
     <Button onClick={() => { setPolicyId(bought.id); setPage('policy') }}>View certificate</Button>
     <Button kind="secondary" onClick={home}>Back to SKEB Takaful</Button>
-  </FlowStep>
+  </Screen>
 
   if (page === 'policy' && policy) {
     const status = policyStatus(policy)
     const left = daysUntil(policy.validUntil)
     const trip = planById(policy.planId).trip
     const canRenew = !trip && !policy.cancelled && left <= renewSoon
-    return <FlowStep title="Your certificate" back={() => setPage('home')} backLabel="Back to SKEB Takaful">
-      <Certificate policy={policy}>
-        {status === 'Active' && !trip && left <= renewSoon && <p className="rw-note">Renews in {left} {left === 1 ? 'day' : 'days'}.</p>}
-        {status === 'Expired' && <p className="rw-note">This cover has ended. Renew to be covered again.</p>}
-        {status === 'Cancelled' && <p className="rw-note">Cancelled on {fmt(policy.cancelledOn)}. Cover ended that day.</p>}
-      </Certificate>
+    const headline = status === 'Active' ? left + (left === 1 ? ' day left' : ' days left') : status === 'Starts soon' ? 'Starts ' + fmt(policy.validFrom) : status === 'Cancelled' ? 'Cover cancelled' : 'Cover ended'
+    return <Screen title="Your certificate" back={home} go={go}>
+      <Lead label={planById(policy.planId).name} title={headline} sub={'Valid until ' + fmt(policy.validUntil)} tone={status === 'Active' ? 'ok' : 'off'}>
+        <StatusChip status={status === 'Active' ? 'Paid' : status === 'Cancelled' ? 'Declined' : 'More information needed'} label={status}/>
+        {status === 'Active' && !trip && <Meter value={left / 365 * 100} label="Time left on this cover"/>}
+        {status === 'Active' && !trip && left <= renewSoon && <small>Renews in {left} {left === 1 ? 'day' : 'days'}.</small>}
+        {status === 'Expired' && <small>This cover has ended. Renew to be covered again.</small>}
+        {status === 'Cancelled' && <small>Cancelled on {fmt(policy.cancelledOn)}. Cover ended that day.</small>}
+      </Lead>
+      {status === 'Active' && <Button onClick={() => setPage('claim-new')}>Make a claim</Button>}
+      {canRenew && <Button kind={status === 'Active' ? 'secondary' : 'primary'} onClick={() => { setError(''); setPage('renew') }}>Renew cover</Button>}
+      <Certificate policy={policy}/>
       {error && <p className="notice passcode-error" role="alert">{error}</p>}
-      <Button onClick={() => downloadCertificate(policy).catch(() => setError('The certificate could not be saved. Try again.'))}>Save certificate as PDF</Button>
-      {status === 'Active' && <Button kind="secondary" onClick={() => setPage('claim-new')}>Make a claim</Button>}
-      {canRenew && <Button kind="secondary" onClick={() => { setError(''); setPage('renew') }}>Renew cover</Button>}
-      {status === 'Active' && <button type="button" className="text-button tk-danger" onClick={() => setPage('cancel')}>Cancel this cover</button>}
-    </FlowStep>
+      <div className="tk-links">
+        <button type="button" className="text-button" onClick={() => downloadCertificate(policy).catch(() => setError('The certificate could not be saved. Try again.'))}>Save as PDF</button>
+        {status === 'Active' && <button type="button" className="text-button tk-danger" onClick={() => setPage('cancel')}>Cancel this cover</button>}
+      </div>
+    </Screen>
   }
 
   if (page === 'renew' && policy) {
     const amount = policy.annualContribution || policy.contribution
     const from = daysUntil(policy.validUntil) < 0 ? isoDay() : addDays(policy.validUntil, 1)
-    return <FlowStep title="Renew your cover" back={() => setPage('policy')} backLabel="Back">
-      <FlowDetails rows={[['Plan', planById(policy.planId).name], ['New period', fmt(from) + ' to ' + fmt(addYear(from))], ['Contribution', money(amount)], ['From', 'Current account']]}/>
+    return <Screen title="Renew cover" back={() => setPage('policy')} go={go}>
+      <Lead center label={planById(policy.planId).name} title={money(amount)} sub={'New period ' + fmt(from) + ' to ' + fmt(addYear(from))}/>
+      <FlowDetails rows={[['Plan', planById(policy.planId).name], ['Contribution', money(amount)], ['From', 'Current account']]}/>
       <p className="rw-note">Your current account balance is {money(balance)}.</p>
       {error && <p className="notice passcode-error" role="alert">{error}</p>}
       <Button onClick={renew}>Renew for {money(amount)}</Button>
-    </FlowStep>
+    </Screen>
   }
 
-  if (page === 'cancel' && policy) return <FlowStep title="Cancel this cover?" back={() => setPage('policy')} backLabel="Keep my cover">
-    <div className="module-panel"><h3>{planById(policy.planId).name}</h3><p>Cover ends today. Any refund follows the operator’s terms, which the prototype does not calculate.</p></div>
+  if (page === 'cancel' && policy) return <Screen title="Cancel cover" back={() => setPage('policy')} go={go}>
+    <Lead tone="warn" label={planById(policy.planId).name} title="Cancel this cover?" sub="Cover ends today. Any refund follows the operator’s terms, which the prototype does not calculate."/>
     <Button onClick={cancel}>Cancel cover</Button>
-  </FlowStep>
+    <Button kind="secondary" onClick={() => setPage('policy')}>Keep my cover</Button>
+  </Screen>
 
+  const soonest = [...active].sort((a, b) => a.validUntil < b.validUntil ? -1 : 1)[0]
+  const soonestTrip = soonest && planById(soonest.planId).trip
+  const soonestLeft = soonest ? daysUntil(soonest.validUntil) : 0
+  const totalCover = active.reduce((sum, item) => sum + planById(item.planId).cover, 0)
+  const asked = store.claims.find(claim => claim.status === 'More information needed')
   return <div className="module-flow rw tk">
     <ModuleBanner slug="takaful" title="SKEB Takaful" go={go}/>
-    <ModuleHero label="Your protection" value={active.length + ' active ' + (active.length === 1 ? 'plan' : 'plans')} sub={(openClaims.length === 0 ? 'No open claims' : openClaims.length + ' open ' + (openClaims.length === 1 ? 'claim' : 'claims')) + ' · provided by ' + operator.name} actions={[
-      {label: 'Make a claim', icon: 'shield', disabled: active.length === 0, onClick: () => { setPolicyId(''); setPage('claim-new') }},
+    {active.length === 0
+      ? <Lead label="Your protection" title="Not covered yet" sub="Choose a plan below to get a quote."/>
+      : <Lead label="Total cover" title={money(totalCover)} sub={active.length + ' active ' + (active.length === 1 ? 'plan' : 'plans') + ' · ' + (soonestTrip ? 'trip ends ' : 'renews ') + fmt(soonest.validUntil)}>
+          {!soonestTrip && <Meter value={soonestLeft / 365 * 100} label="Time left on your nearest cover"/>}
+          <small>{soonestLeft} {soonestLeft === 1 ? 'day' : 'days'} left on your {soonestTrip ? 'trip' : 'nearest'} cover · provided by {operator.name}</small>
+        </Lead>}
+
+    {asked && <button type="button" className="tk-alert" onClick={() => { setClaimId(asked.id); setPage('claim') }}>
+      <Icon name="history" size={20}/><span><strong>1 claim needs a document</strong><small>{asked.kind} · {asked.request}</small></span><Icon name="chevron" size={18}/>
+    </button>}
+
+    {store.policies.length > 0 && <section className="rw-section"><h2>My protection</h2>
+      <Rows label="My protection">{store.policies.map(item => {
+        const status = policyStatus(item), left = daysUntil(item.validUntil), trip = planById(item.planId).trip
+        return <Row key={item.id} icon="shield" title={planById(item.planId).name} sub={(item.insured || item.holder) + ' · ' + (status === 'Active' && !trip && left <= renewSoon ? 'renews in ' + left + ' days' : 'until ' + fmt(item.validUntil))} aside={<StatusChip status={status === 'Active' ? 'Paid' : status === 'Cancelled' ? 'Declined' : 'More information needed'} label={status}/>} onClick={() => { setPolicyId(item.id); setError(''); setPage('policy') }}/>
+      })}</Rows>
+    </section>}
+
+    <section className="rw-section"><h2>Find the right cover</h2>
+      <div className="tk-hs">{plans.map(item => <PlanTile key={item.id} plan={item} price={planPrice(item)} onClick={() => { setPlan(item); setPage('plan') }}/>)}</div>
+    </section>
+
+    <ActionTiles actions={[
+      {label: 'Make a claim', icon: 'shield', disabled: active.length === 0, onClick: startClaim},
       {label: 'My claims', icon: 'statement', badge: openClaims.length || '', badgeText: 'open', onClick: () => setPage('claims')},
       {label: 'Contact', icon: 'phone', onClick: () => setPage('contact')}]}/>
-
-    <section className="rw-section"><h2>My protection</h2>
-      {store.policies.length === 0
-        ? <p className="rw-note">You have no cover yet. Choose a plan below to get a quote.</p>
-        : <Rows label="My protection">{store.policies.map(item => {
-            const status = policyStatus(item), left = daysUntil(item.validUntil), trip = planById(item.planId).trip
-            return <Row key={item.id} icon="shield" title={planById(item.planId).name} sub={(item.insured || item.holder) + ' · ' + (status === 'Active' && !trip && left <= renewSoon ? 'renews in ' + left + ' days' : 'until ' + fmt(item.validUntil))} aside={<StatusChip status={status === 'Active' ? 'Paid' : status === 'Cancelled' ? 'Declined' : 'More information needed'} label={status}/>} onClick={() => { setPolicyId(item.id); setError(''); setPage('policy') }}/>
-          })}</Rows>}
-    </section>
-
-    <section className="rw-section"><h2>Choose a plan</h2>
-      <div className="tk-plans">{plans.map(item => <button type="button" className="tk-plan" key={item.id} onClick={() => { setPlan(item); setPage('plan') }}>
-        <span className="tile-icon"><Icon name="shield" size={20}/></span>
-        <strong>{item.name}</strong><small>{item.tag} · {money(item.cover)} cover</small>
-        <b>{item.trip ? 'From ' + money(tripPrices[0][1]) + ' a trip' : 'From ' + money(item.annual) + ' a year'}</b>
-      </button>)}</div>
-    </section>
-
-    <section className="rw-card tk-help">
-      <strong>Need to speak to someone?</strong>
-      <small>See how to reach the takaful operator about a plan or a claim.</small>
-      <Button kind="secondary" onClick={() => setPage('contact')}>Contact the operator</Button>
-    </section>
+    {openClaims.length > 0 && <p className="rw-note">You have {claimCount(openClaims.length)} open.</p>}
   </div>
 }

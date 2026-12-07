@@ -95,3 +95,7 @@ export function stageIndex(status) {
   if (status === 'Approved') return 2
   return 3
 }
+
+/* Icons used on the plan pictures and the benefit rows. */
+export const planIcon = {student: 'card', personal: 'face', education: 'statement', travel: 'rocket', family: 'umbrella'}
+export const benefitIcons = ['shield', 'receipt', 'home', 'phone']

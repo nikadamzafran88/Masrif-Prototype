@@ -33,6 +33,7 @@
 .app.dark .mod-back button { background: #0a192fcc; color: #e6f1ff; }
 .mod-back button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .mod-banner { margin: -16px -24px 0; padding: 62px 24px 60px; background: var(--band); display: grid; place-items: center; }
+.mod-banner[data-compact] { padding: 62px 24px 50px; }
 .mod-banner svg { width: min(280px, 100%); height: auto; display: block; }
 .mod-banner + * { position: relative; z-index: 1; margin-top: -44px; }
 .mod-banner ~ .nv-hero { background: #fff; color: var(--ink); border: 1px solid var(--line); box-shadow: 0 8px 24px #07173d1f; }
