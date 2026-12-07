@@ -39,6 +39,4 @@
 .app.dark .mod-banner ~ .nv-hero { background: var(--soft); }
 .mod-banner ~ .nv-hero small, .mod-banner ~ .nv-hero .rw-hero-sub { color: var(--muted); }
 .mod-banner ~ .nv-hero .rw-hero-value { color: var(--ink); }
-.mod-banner ~ .nv-hero .nv-eyebrow { color: var(--accent); }
-.nv-eyebrow { font-size: .78rem; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; }
 @media (max-height: 700px) { .mod-banner { padding-top: 56px; padding-bottom: 48px; } .mod-banner svg { width: min(220px, 100%); } }

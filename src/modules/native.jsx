@@ -12,9 +12,9 @@ export function ActionTiles({actions = []}) {
 }
 
 /* A navy card that leads with a number or a status, then up to four round icon actions underneath, like the Account screen. */
-export function ModuleHero({eyebrow, label, value, sub, note, actions = []}) {
+export function ModuleHero({label, value, sub, note, actions = []}) {
   return <>
-    <section className="rw-hero nv-hero" aria-label={note || label}>{eyebrow && <span className="nv-eyebrow">{eyebrow}</span>}<small>{label}</small><strong className="rw-hero-value">{value}</strong>{sub && <span className="rw-hero-sub">{sub}</span>}</section>
+    <section className="rw-hero nv-hero" aria-label={note || label}><small>{label}</small><strong className="rw-hero-value">{value}</strong>{sub && <span className="rw-hero-sub">{sub}</span>}</section>
     <ActionTiles actions={actions}/>
   </>
 }

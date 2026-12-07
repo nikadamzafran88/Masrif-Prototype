@@ -122,7 +122,7 @@ export function Islamic({go, records = [], balance = 0, onGive}) {
 
   return <div className="module-flow rw isl">
     <ModuleBanner slug="islamic" title="SKEB Islamic" go={go}/>
-    <ModuleHero eyebrow="SKEB Islamic" label={'Given in ' + year} value={money(summary.total)} note="Giving summary" sub={summary.count + (summary.count === 1 ? ' gift' : ' gifts') + ' · Zakat ' + money(summary.zakat) + ' · Other giving ' + money(summary.total - summary.zakat)} actions={[
+    <ModuleHero label={'Given in ' + year} value={money(summary.total)} note="Giving summary" sub={summary.count + (summary.count === 1 ? ' gift' : ' gifts') + ' · Zakat ' + money(summary.zakat) + ' · Other giving ' + money(summary.total - summary.zakat)} actions={[
       {label: 'Zakat', icon: 'calculator', onClick: () => go('/modules/zakat')},
       {label: 'Statement', icon: 'statement', onClick: () => setPage('statement')},
       {label: 'Eligibility', icon: 'help', onClick: () => setPage('eligibility')}]}/>

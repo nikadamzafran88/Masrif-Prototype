@@ -225,7 +225,7 @@ export function Takaful({go, balance = 0, onSpend}) {
 
   return <div className="module-flow rw tk">
     <ModuleBanner slug="takaful" title="SKEB Takaful" go={go}/>
-    <ModuleHero eyebrow="SKEB Takaful" label="Your protection" value={active.length + ' active ' + (active.length === 1 ? 'plan' : 'plans')} sub={(openClaims.length === 0 ? 'No open claims' : openClaims.length + ' open ' + (openClaims.length === 1 ? 'claim' : 'claims')) + ' · provided by ' + operator.name} actions={[
+    <ModuleHero label="Your protection" value={active.length + ' active ' + (active.length === 1 ? 'plan' : 'plans')} sub={(openClaims.length === 0 ? 'No open claims' : openClaims.length + ' open ' + (openClaims.length === 1 ? 'claim' : 'claims')) + ' · provided by ' + operator.name} actions={[
       {label: 'Make a claim', icon: 'shield', disabled: active.length === 0, onClick: () => { setPolicyId(''); setPage('claim-new') }},
       {label: 'My claims', icon: 'statement', badge: openClaims.length || '', badgeText: 'open', onClick: () => setPage('claims')},
       {label: 'Contact', icon: 'phone', onClick: () => setPage('contact')}]}/>

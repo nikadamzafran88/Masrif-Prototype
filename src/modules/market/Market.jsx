@@ -456,7 +456,7 @@ export function Market({go, balance = 0, onSpend, onCredit, role = 'student'}) {
       <button type="button" className="mk-cart-btn" aria-label={'Cart, ' + cartCount + (cartCount === 1 ? ' item' : ' items')} onClick={() => setPage('cart')}><Icon name="bag" size={22}/>{cartCount > 0 && <span className="mk-badge">{cartCount}</span>}</button>
     </form>
 
-    <ModuleHero eyebrow="SKEB Market" label="Your orders" value={inProgress ? inProgress + ' in progress' : 'No open orders'} note="SKEB Market" sub="Payment is held by SKEB until you confirm" actions={[
+    <ModuleHero label="Your orders" value={inProgress ? inProgress + ' in progress' : 'No open orders'} note="SKEB Market" sub="Payment is held by SKEB until you confirm" actions={[
       {label: 'Orders', icon: 'bag', badge: inProgress || '', badgeText: 'in progress', onClick: () => setPage('orders')},
       {label: 'Promos', icon: 'cashback', onClick: () => setPage('promos')},
       {label: 'Student', icon: 'card', onClick: () => { setError(''); setPage('student') }},

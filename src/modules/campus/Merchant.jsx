@@ -26,7 +26,7 @@ export function Merchant({go, store, now, today, onAction, onMenu, onLunch}) {
   const menu = menuOf(stall, store.menu)
   return <div className="module-flow rw cp">
     <ModuleBanner slug="campus" title="SKEB Campus" go={go}/>
-    <ModuleHero eyebrow="SKEB Campus" label={stall.name + ' · sales today'} value={money(sales.sales)} sub={sales.orders + (sales.orders === 1 ? ' order' : ' orders') + ' · ' + open.length + ' open'} note="Merchant"/>
+    <ModuleHero label={stall.name + ' · sales today'} value={money(sales.sales)} sub={sales.orders + (sales.orders === 1 ? ' order' : ' orders') + ' · ' + open.length + ' open'} note="Merchant"/>
     <div className="segments" role="group" aria-label="Merchant sections">{[['orders', 'Orders'], ['menu', 'Menu'], ['sales', 'Sales']].map(([id, label]) => <button type="button" key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}</div>
     {tab === 'orders' && (mine.length === 0 ? <p className="rw-note">No orders yet. Orders placed by a student on this device appear here.</p> : <Rows label="Orders">{mine.map(order => {
       const stage = stageOf(order, now, stall)

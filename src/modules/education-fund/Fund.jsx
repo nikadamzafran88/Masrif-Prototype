@@ -292,7 +292,7 @@ export function Fund({go, balance = 0, onSpend, onCredit, onGive}) {
   const unpaid = store.invoices.filter(entry => !entry.paid)
   return <div className="module-flow rw ef">
     <ModuleBanner slug="education-fund" title="SKEB Education Fund" go={go}/>
-    <ModuleHero eyebrow="SKEB Education Fund" label="Bursary received" value={money(received(store.applications))} note="SKEB Education Fund" sub={money(awarded(store.applications) - received(store.applications)) + ' still to come · ' + store.applications.length + (store.applications.length === 1 ? ' application' : ' applications')} actions={[
+    <ModuleHero label="Bursary received" value={money(received(store.applications))} note="SKEB Education Fund" sub={money(awarded(store.applications) - received(store.applications)) + ' still to come · ' + store.applications.length + (store.applications.length === 1 ? ' application' : ' applications')} actions={[
       {label: 'Scholarships', icon: 'search', onClick: () => { setError(''); setPage('list') }},
       {label: 'Applications', icon: 'statement', onClick: () => setPage('apps'), badge: offers.length || '', badgeText: offers.length === 1 ? 'offer waiting' : 'offers waiting'},
       {label: 'Fees', icon: 'receipt', onClick: () => setPage('fees'), badge: unpaid.length || '', badgeText: 'to pay'},

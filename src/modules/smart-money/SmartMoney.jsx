@@ -198,7 +198,7 @@ export function SmartMoney({go, records = []}) {
   const upNext = nextLesson(store)
   return <div className="module-flow rw sm">
     <ModuleBanner slug="smart-money" title="SKEB Smart Money" go={go}/>
-    <ModuleHero eyebrow="SKEB Smart Money" label="Your learning" value={learnerTitle(earnedCount)} sub={doneCount + ' of ' + lessons.length + ' lessons · ' + earnedCount + ' of ' + badges.length + ' badges' + (upNext ? ' · up next: ' + upNext.title : '')} actions={[
+    <ModuleHero label="Your learning" value={learnerTitle(earnedCount)} sub={doneCount + ' of ' + lessons.length + ' lessons · ' + earnedCount + ' of ' + badges.length + ' badges' + (upNext ? ' · up next: ' + upNext.title : '')} actions={[
       {label: upNext ? (doneCount === 0 ? 'Start' : 'Continue') : 'Badges', icon: 'book', onClick: () => upNext ? openLesson(upNext.id) : setPage('badges')},
       {label: 'Play', icon: 'spark', onClick: startGame},
       {label: 'Badges', icon: 'gift', onClick: () => setPage('badges')}]}/>

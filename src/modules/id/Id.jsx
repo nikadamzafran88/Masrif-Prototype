@@ -253,7 +253,7 @@ export function Id({go, balance = 0, onSpend}) {
   const unpaidFees = exam.owing.length
   return <div className="module-flow rw id">
     <ModuleBanner slug="id" title="SKEB ID" go={go}/>
-    {!credential || state === 'none' ? <ModuleHero eyebrow="SKEB ID" label="Digital student identity" value="SKEB ID" note="SKEB ID" sub="Show who you are, open doors, check in to class and enter exams." actions={[{label: 'Get my SKEB ID', icon: 'card', onClick: () => { setStep(0); setPage('get') }}]}/> : <>
+    {!credential || state === 'none' ? <ModuleHero label="Digital student identity" value="SKEB ID" note="SKEB ID" sub="Show who you are, open doors, check in to class and enter exams." actions={[{label: 'Get my SKEB ID', icon: 'card', onClick: () => { setStep(0); setPage('get') }}]}/> : <>
       <Face credential={credential} state={state}/>
       {state === 'active' && <section className="module-panel id-code" aria-label="Your code"><Qr payload={payloadFor(credential, now)} label="Your SKEB ID code. It changes every 30 seconds."/>
         <div className="id-count" role="timer" aria-label={secondsLeft(now) + ' seconds until the code changes'}><div className="rw-bar"><i style={{width: (secondsLeft(now) / 30 * 100) + '%'}}/></div><small>New code in {secondsLeft(now)} seconds. A screenshot stops working.</small></div></section>}

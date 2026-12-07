@@ -199,7 +199,7 @@ export function Campus({go, balance = 0, onSpend, onCredit, role = 'student'}) {
   </FlowStep>
   if (role === 'parent') return <div className="module-flow rw cp">
     <ModuleBanner slug="campus" title="SKEB Campus" go={go}/>
-    <ModuleHero eyebrow="SKEB Campus" label="Bills to pay" value={money(unpaid.reduce((sum, entry) => sum + entry.amount, 0))} sub={unpaid.length ? unpaid.length + (unpaid.length === 1 ? ' bill' : ' bills') + ' waiting' : 'All bills paid'}/>
+    <ModuleHero label="Bills to pay" value={money(unpaid.reduce((sum, entry) => sum + entry.amount, 0))} sub={unpaid.length ? unpaid.length + (unpaid.length === 1 ? ' bill' : ' bills') + ' waiting' : 'All bills paid'}/>
     {bills}<p className="rw-note">Parents pay bills here. Food orders are for students.</p></div>
   if (page === 'bills') return <FlowStep title="Bills" back={home}>{bills}</FlowStep>
 
@@ -269,7 +269,7 @@ export function Campus({go, balance = 0, onSpend, onCredit, role = 'student'}) {
   const firstStage = firstActive ? stageOf(firstActive, now, stallOf(firstActive.stallId)) : ''
   return <div className="module-flow rw cp">
     <ModuleBanner slug="campus" title="SKEB Campus" go={go}/>
-    <ModuleHero eyebrow="SKEB Campus" label={child ? child.name + '’s wallet' : 'Available balance'} value={money(child ? child.balance : balance)} sub={child ? 'Your parent’s limits apply' : 'Paying from your account'} note="SKEB Campus"
+    <ModuleHero label={child ? child.name + '’s wallet' : 'Available balance'} value={money(child ? child.balance : balance)} sub={child ? 'Your parent’s limits apply' : 'Paying from your account'} note="SKEB Campus"
       actions={[{icon: 'scan', label: 'Scan & pay', onClick: () => { setError(''); setPage('counter') }}, {icon: 'bag', label: 'Orders', badge: active.length || '', badgeText: 'open orders', onClick: () => go2('orders')}, {icon: 'receipt', label: 'Bills', badge: unpaid.length || '', badgeText: 'to pay', onClick: () => go2('bills')}, {icon: 'history', label: 'Activity', onClick: () => go2('activity')}]}/>
     {firstActive && <Rows label="Open order"><Row icon={stallOf(firstActive.stallId).icon} title={firstActive.stallName + ' · ' + queueNumber(firstActive)} sub={firstActive.ref + ' · pickup ' + firstActive.slot} chip={firstStage} tone={tone(firstStage)} onClick={() => { setOrderId(firstActive.id); go2('order') }}/></Rows>}
     <section className="rw-section"><h2>Stalls</h2><Rows label="Stalls">{stalls.map(entry => { const open = isOpen(entry, minute); return <Row key={entry.id} icon={entry.icon} title={entry.name} sub={entry.kind + ' · ' + (open ? hoursText(entry) : closedText(entry, minute)) + (entry.halal ? ' · halal' : '')} chip={open ? 'Open' : 'Closed'} tone={open ? 'ok' : 'warn'} onClick={() => openStall(entry.id)}/> })}</Rows></section>
