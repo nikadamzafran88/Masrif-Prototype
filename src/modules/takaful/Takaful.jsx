@@ -288,6 +288,12 @@ export function Takaful({go, balance = 0, onSpend}) {
       <Icon name="history" size={20}/><span><strong>1 claim needs a document</strong><small>{asked.kind} · {asked.request}</small></span><Icon name="chevron" size={18}/>
     </button>}
 
+    <ActionTiles actions={[
+      {label: 'Make a claim', icon: 'shield', disabled: active.length === 0, onClick: startClaim},
+      {label: 'My claims', icon: 'statement', badge: openClaims.length || '', badgeText: 'open', onClick: () => setPage('claims')},
+      {label: 'Contact', icon: 'phone', onClick: () => setPage('contact')}]}/>
+    {openClaims.length > 0 && <p className="rw-note">You have {claimCount(openClaims.length)} open.</p>}
+
     {store.policies.length > 0 && <section className="rw-section"><h2>My protection</h2>
       <Rows label="My protection">{store.policies.map(item => {
         const status = policyStatus(item), left = daysUntil(item.validUntil), trip = planById(item.planId).trip
@@ -299,10 +305,5 @@ export function Takaful({go, balance = 0, onSpend}) {
       <div className="tk-plans">{plans.map(item => <PlanCard key={item.id} plan={item} price={planPrice(item)} onClick={() => { setPlan(item); setPage('plan') }}/>)}</div>
     </section>
 
-    <ActionTiles actions={[
-      {label: 'Make a claim', icon: 'shield', disabled: active.length === 0, onClick: startClaim},
-      {label: 'My claims', icon: 'statement', badge: openClaims.length || '', badgeText: 'open', onClick: () => setPage('claims')},
-      {label: 'Contact', icon: 'phone', onClick: () => setPage('contact')}]}/>
-    {openClaims.length > 0 && <p className="rw-note">You have {claimCount(openClaims.length)} open.</p>}
   </div>
 }
