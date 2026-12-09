@@ -9,6 +9,8 @@
 .app.dark:has(.mod-banner[data-module="smart-money"]) { --band: #4A3810; --ba: #F2B84B; --bs: #2f6b52; }
 .app:has(.mod-banner[data-module="market"]) { --band: #FFD9CF; --ba: #F26D4F; --bs: #FFE08A; }
 .app.dark:has(.mod-banner[data-module="market"]) { --band: #4D241C; --ba: #F58266; --bs: #8a6d1f; }
+.app:has(.mod-banner[data-module="business"]) { --band: #0b246e; --ba: #F26D4F; --bs: #FFE08A; }
+.app.dark:has(.mod-banner[data-module="business"]) { --band: #102a66; --ba: #F58266; --bs: #8a6d1f; }
 .app:has(.mod-banner[data-module="family"]) { --band: #E5DAFF; --ba: #8F6BE8; --bs: #FFC6D6; }
 .app.dark:has(.mod-banner[data-module="family"]) { --band: #30265F; --ba: #A687F0; --bs: #8a3a55; }
 .app:has(.mod-banner[data-module="education-fund"]) { --band: #CFF1F5; --ba: #2AA7C0; --bs: #FFE08A; }

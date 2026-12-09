@@ -6,36 +6,37 @@ export const marketKey = 'masrif-demo-market'
 export const sellerId = 'm-adam'
 
 const cert = (number, expires) => ({number, issuer: 'Sample Halal Authority', expires, checked: '2026-12-01'})
-const item = (id, name, price, studentPrice, note, icon) => ({id, name, price, studentPrice, note, icon, stock: 20})
+const item = (id, name, price, studentPrice, note, icon, art, options) => ({id, name, price, studentPrice, note, icon, art, options, stock: 20})
+const serving = {label: 'Serving', values: ['Hot', 'Iced']}
 
 export const merchants = [
-  {id:'m1', name:'Kedai Kopi Seri', kind:'Campus', category:'Food and drink', area:'Student centre', delivery:false, halalClaim:true, cert:cert('HC-SAMPLE-1001', '2027-06-30'), rating:[4.6, 128],
+  {id:'m1', name:'Kedai Kopi Seri', kind:'Campus', category:'Food and drink', area:'Student centre', delivery:false, halalClaim:true, cert:cert('HC-SAMPLE-1001', '2027-06-30'),
    about:'Coffee, tea and breakfast, made fresh near the lecture halls.'},
-  {id:'m2', name:'Warung Nusantara', kind:'Campus', category:'Food and drink', area:'Campus canteen', delivery:false, halalClaim:true, cert:cert('HC-SAMPLE-1002', '2027-02-28'), rating:[4.4, 96],
+  {id:'m2', name:'Warung Nusantara', kind:'Campus', category:'Food and drink', area:'Campus canteen', delivery:false, halalClaim:true, cert:cert('HC-SAMPLE-1002', '2027-02-28'),
    about:'Home-style rice and noodle dishes at student prices.'},
-  {id:'m3', name:'Campus Bookshop', kind:'Campus', category:'Books and stationery', area:'Library block', delivery:true, halalClaim:false, cert:null, rating:[4.5, 211],
+  {id:'m3', name:'Campus Bookshop', kind:'Campus', category:'Books and stationery', area:'Library block', delivery:true, halalClaim:false, cert:null,
    about:'Textbooks, notebooks and exam supplies.'},
-  {id:'m4', name:'TechNest Gadgets', kind:'SME', category:'Gadgets', area:'Shah Alam', delivery:true, halalClaim:false, cert:null, rating:[4.3, 74],
+  {id:'m4', name:'TechNest Gadgets', kind:'SME', category:'Gadgets', area:'Shah Alam', delivery:true, halalClaim:false, cert:null,
    about:'Everyday gadgets for study and travel, with a one-year warranty.'},
-  {id:'m5', name:'Madu Hutan Asli', kind:'SME', category:'Food and drink', area:'Raub, Pahang', delivery:true, halalClaim:true, cert:cert('HC-SAMPLE-2001', '2027-03-15'), rating:[4.8, 58],
+  {id:'m5', name:'Madu Hutan Asli', kind:'SME', category:'Food and drink', area:'Raub, Pahang', delivery:true, halalClaim:true, cert:cert('HC-SAMPLE-2001', '2027-03-15'),
    about:'Honey, dates and nuts from local suppliers.'},
-  {id:'m6', name:'Azlina Cookies', kind:'Student seller', category:'Food and drink', area:'Hostel block C', delivery:true, halalClaim:true, cert:cert('HC-SAMPLE-3001', '2026-11-30'), rating:[4.7, 31],
+  {id:'m6', name:'Azlina Cookies', kind:'Student seller', category:'Food and drink', area:'Hostel block C', delivery:true, halalClaim:true, cert:cert('HC-SAMPLE-3001', '2026-11-30'),
    about:'Home-baked cookies and kuih by a final-year student.'},
-  {id:'m7', name:'Hijab by Nadia', kind:'Student seller', category:'Fashion', area:'Kuala Lumpur', delivery:true, halalClaim:false, cert:null, rating:[4.6, 44],
+  {id:'m7', name:'Hijab by Nadia', kind:'Student seller', category:'Fashion', area:'Kuala Lumpur', delivery:true, halalClaim:false, cert:null,
    about:'Cotton tudung and scarves, designed and sewn by a student.'},
-  {id:'m8', name:'Pustaka Ilmu', kind:'SME', category:'Books and stationery', area:'Bangi', delivery:true, halalClaim:false, cert:null, rating:[4.5, 67],
+  {id:'m8', name:'Pustaka Ilmu', kind:'SME', category:'Books and stationery', area:'Bangi', delivery:true, halalClaim:false, cert:null,
    about:'Study guides, journals and reading accessories.'},
 ]
 
 export const products = {
-  m1: [item('p1', 'Kopi O', 280, 250, 'Hot or iced', 'cup'), item('p2', 'Teh tarik', 320, 290, 'Hot or iced', 'cup'), item('p3', 'Nasi lemak ayam', 790, 690, 'With fried chicken and sambal', 'cup'), item('p4', 'Roti canai (2 pieces)', 350, null, 'With dhal', 'cup')],
-  m2: [item('p5', 'Mee goreng', 650, 590, 'Spicy or mild', 'cup'), item('p6', 'Nasi ayam', 800, 720, 'Rice, chicken and soup', 'cup'), item('p7', 'Air sirap', 200, null, 'Cold', 'cup')],
-  m3: [item('p8', 'A4 notebook (3 pack)', 1290, 1090, '80 sheets each', 'book'), item('p9', 'Highlighter set', 890, 790, 'Six colours', 'book'), item('p10', 'Scientific calculator', 5990, 5490, 'Exam approved model', 'book')],
-  m4: [item('p11', 'Power bank 10,000 mAh', 6900, 5900, 'Fast charging', 'bolt'), item('p12', 'Wireless earbuds', 8900, 7900, 'Up to 20 hours with the case', 'bolt'), item('p13', 'Laptop sleeve 14 inch', 3900, 3400, 'Water resistant', 'bag')],
-  m5: [item('p14', 'Wild honey 500 g', 4500, 4200, 'Raw and unfiltered', 'gift'), item('p15', 'Ajwa dates 500 g', 5500, null, 'Soft and sweet', 'gift'), item('p16', 'Mixed nuts 250 g', 2800, 2500, 'Unsalted', 'gift')],
-  m6: [item('p17', 'Butter cookies jar', 2200, 1900, 'About 30 pieces', 'gift'), item('p18', 'Kuih tart box', 2800, null, 'Box of 12', 'gift')],
-  m7: [item('p19', 'Cotton tudung', 3500, 3000, 'Plain, five colours', 'bag'), item('p20', 'Printed scarf', 4500, 3900, 'Limited prints', 'bag')],
-  m8: [item('p21', 'Study guide: Accounting', 3900, 3400, 'Second edition', 'book'), item('p22', 'Quran stand (wood)', 4200, null, 'Folds flat', 'book'), item('p23', 'Journal notebook', 1800, 1500, 'Dotted pages', 'book')],
+  m1: [item('p1', 'Kopi O', 280, 250, 'Freshly brewed', 'cup', 'kopi', serving), item('p2', 'Teh tarik', 320, 290, 'Pulled milk tea', 'cup', 'teh', serving), item('p3', 'Nasi lemak ayam', 790, 690, 'With fried chicken and sambal', 'cup', 'lemak', {label: 'Sambal', values: ['Normal', 'Less spicy']}), item('p4', 'Roti canai (2 pieces)', 350, null, 'With dhal', 'cup', 'roti')],
+  m2: [item('p5', 'Mee goreng', 650, 590, 'Fried yellow noodles', 'cup', 'mee', {label: 'Spice', values: ['Spicy', 'Mild']}), item('p6', 'Nasi ayam', 800, 720, 'Rice, chicken and soup', 'cup', 'ayam', {label: 'Chicken', values: ['Roasted', 'Fried']}), item('p7', 'Air sirap', 200, null, 'Cold', 'cup', 'sirap')],
+  m3: [item('p8', 'A4 notebook (3 pack)', 1290, 1090, '80 sheets each', 'book', 'notebooks'), item('p9', 'Highlighter set', 890, 790, 'Six colours', 'book', 'highlighters'), item('p10', 'Scientific calculator', 5990, 5490, 'Exam approved model', 'book', 'calculator')],
+  m4: [item('p11', 'Power bank 10,000 mAh', 6900, 5900, 'Fast charging', 'bolt', 'powerbank', {label: 'Colour', values: ['Black', 'White']}), item('p12', 'Wireless earbuds', 8900, 7900, 'Up to 20 hours with the case', 'bolt', 'earbuds', {label: 'Colour', values: ['Black', 'White']}), item('p13', 'Laptop sleeve 14 inch', 3900, 3400, 'Water resistant', 'bag', 'sleeve', {label: 'Colour', values: ['Grey', 'Navy']})],
+  m5: [item('p14', 'Wild honey 500 g', 4500, 4200, 'Raw and unfiltered', 'gift', 'honey'), item('p15', 'Ajwa dates 500 g', 5500, null, 'Soft and sweet', 'gift', 'dates'), item('p16', 'Mixed nuts 250 g', 2800, 2500, 'Unsalted', 'gift', 'nuts')],
+  m6: [item('p17', 'Butter cookies jar', 2200, 1900, 'About 30 pieces', 'gift', 'cookies'), item('p18', 'Kuih tart box', 2800, null, 'Box of 12', 'gift', 'tart')],
+  m7: [item('p19', 'Cotton tudung', 3500, 3000, 'Plain cotton', 'bag', 'tudung', {label: 'Colour', values: ['Navy', 'Black', 'Maroon', 'Cream', 'Sage']}), item('p20', 'Printed scarf', 4500, 3900, 'Limited prints', 'bag', 'scarf', {label: 'Print', values: ['Floral', 'Geometric']})],
+  m8: [item('p21', 'Study guide: Accounting', 3900, 3400, 'Second edition', 'book', 'guide'), item('p22', 'Quran stand (wood)', 4200, null, 'Folds flat', 'book', 'stand'), item('p23', 'Journal notebook', 1800, 1500, 'Dotted pages', 'book', 'journal')],
 }
 
 export const promos = [
@@ -43,6 +44,21 @@ export const promos = [
   {code:'CAMPUS5', title:'RM 5 off on campus', text:'RM 5 off orders of RM 30 or more from campus shops.', rule:'campus'},
   {code:'HALAL5', title:'5% off halal-certified shops', text:'Up to RM 5 off orders of RM 15 or more from shops with a valid halal certificate.', rule:'halal'},
 ]
+
+/* Who the buyer is dealing with. Sample details; a real launch collects and checks them before a shop goes live. */
+const trader = (legalName, registration, address, slug) => ({legalName, registration, address, email: slug + '@example.com', phone: '+60 3-0000 0000'})
+const traders = {
+  m1: trader('Seri Kopi Enterprise', 'SAMPLE-SSM-0001', 'Student centre, University of Sample', 'kopiseri'),
+  m2: trader('Nusantara Food Enterprise', 'SAMPLE-SSM-0002', 'Campus canteen, University of Sample', 'nusantara'),
+  m3: trader('Campus Bookshop Sdn. Bhd.', 'SAMPLE-SSM-0003', 'Library block, University of Sample', 'bookshop'),
+  m4: trader('TechNest Trading', 'SAMPLE-SSM-0004', 'Seksyen 7, Shah Alam, Selangor', 'technest'),
+  m5: trader('Madu Hutan Asli Enterprise', 'SAMPLE-SSM-0005', 'Raub, Pahang', 'maduhutan'),
+  m6: trader('Azlina (student seller)', 'Student ID checked (sample)', 'Hostel block C, University of Sample', 'azlina'),
+  m7: trader('Nadia (student seller)', 'Student ID checked (sample)', 'Kuala Lumpur', 'nadia'),
+  m8: trader('Pustaka Ilmu Enterprise', 'SAMPLE-SSM-0008', 'Bandar Baru Bangi, Selangor', 'pustakailmu'),
+  [sellerId]: trader('Adam (student seller)', 'Student ID checked (sample)', 'On campus, University of Sample', 'adamcorner'),
+}
+export const traderOf = merchantId => traders[merchantId]
 
 export const reasons = ['Item not received', 'Item not as described', 'Wrong item', 'Quality problem', 'Other']
 export const schools = ['University of Sample', 'Sample College', 'Sample Polytechnic']
@@ -62,13 +78,14 @@ export const marketStart = {
   ],
   reviews: {},
   disputes: [],
+  chats: {},
   applications: [],
   seller: {
     approved: true, shopName: 'Adam Corner Store', paidOut: 0,
     products: [
-      {id:'s1', name:'Handmade pencil case', price:1800, studentPrice:1500, stock:12, note:'Canvas, with zip', icon:'bag'},
-      {id:'s2', name:'Weekly study planner', price:1500, studentPrice:null, stock:25, note:'A5, 52 pages', icon:'book'},
-      {id:'s3', name:'Sticker pack', price:600, studentPrice:500, stock:40, note:'20 vinyl stickers', icon:'gift'},
+      {id:'s1', name:'Handmade pencil case', price:1800, studentPrice:1500, stock:12, note:'Canvas, with zip', icon:'bag', art:'pencilcase'},
+      {id:'s2', name:'Weekly study planner', price:1500, studentPrice:null, stock:25, note:'A5, 52 pages', icon:'book', art:'planner'},
+      {id:'s3', name:'Sticker pack', price:600, studentPrice:500, stock:40, note:'20 vinyl stickers', icon:'gift', art:'stickers'},
     ],
     orders: [
       {id:'SO-1001', buyer:'Hana R.', lines:[{name:'Handmade pencil case', qty:2, price:1800}], total:3600, method:'Pickup', status:'New', date:'2026-12-05', paid:false},
@@ -90,7 +107,7 @@ export const fmt = iso => new Date(iso + 'T00:00:00').toLocaleDateString('en-GB'
 
 /* ----- shops and products ----- */
 export function allMerchants(store) {
-  return [...merchants, {id: sellerId, name: store.seller.shopName, kind: 'Student seller', category: 'Books and stationery', area: 'On campus', delivery: true, halalClaim: false, cert: null, rating: [4.9, 12],
+  return [...merchants, {id: sellerId, name: store.seller.shopName, kind: 'Student seller', category: 'Books and stationery', area: 'On campus', delivery: true, halalClaim: false, cert: null,
     about: 'Handmade stationery from a student entrepreneur.'}]
 }
 export const productsOf = (store, merchantId) => merchantId === sellerId ? store.seller.products : (products[merchantId] || [])
@@ -106,19 +123,27 @@ export function halalStatus(merchant, today = isoDay()) {
 export const isStudent = (store, today = isoDay()) => Boolean(store.student && store.student.validUntil >= today)
 export const unitPrice = (product, student) => student && product.studentPrice ? product.studentPrice : product.price
 
-export function ratingOf(merchant, store) {
-  const mine = store.reviews[merchant.id] || []
-  const [avg, count] = merchant.rating
-  const total = avg * count + mine.reduce((sum, review) => sum + review.rating, 0)
-  return {avg: total / (count + mine.length), count: count + mine.length}
-}
+/* Ratings come only from reviews left after an order. With none, the screen says "New". */
+const average = reviews => ({avg: reviews.length ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length : 0, count: reviews.length})
+export const ratingOf = (merchant, store) => average(store.reviews[merchant.id] || [])
+export const reviewsOfProduct = (store, merchantId, productId) => (store.reviews[merchantId] || []).filter(review => (review.productIds || []).includes(productId))
+export const productRating = (store, merchantId, productId) => average(reviewsOfProduct(store, merchantId, productId))
 
 /* ----- cart and promotions ----- */
+export const lineKey = line => line.productId + '|' + (line.variant || '')
+/* Adds to a cart of one shop. All options of a product share its stock. */
+export function addLine(items, {productId, variant = '', qty}, stock) {
+  const others = items.filter(line => line.productId === productId && (line.variant || '') !== variant).reduce((sum, line) => sum + line.qty, 0)
+  const existing = items.find(line => lineKey(line) === lineKey({productId, variant}))
+  const next = Math.min(Math.max(0, stock - others), (existing?.qty || 0) + qty)
+  if (next <= 0) return items
+  return existing ? items.map(line => line === existing ? {...line, qty: next} : line) : [...items, {productId, variant, qty: next}]
+}
 export function cartLines(store, student) {
   const merchant = allMerchants(store).find(entry => entry.id === store.cart.merchantId)
   const lines = store.cart.items.map(line => {
     const product = findProduct(store, store.cart.merchantId, line.productId)
-    return product ? {product, qty: line.qty, price: unitPrice(product, student)} : null
+    return product ? {product, qty: line.qty, variant: line.variant || '', price: unitPrice(product, student)} : null
   }).filter(Boolean)
   return {merchant, lines, subtotal: lines.reduce((sum, line) => sum + line.price * line.qty, 0)}
 }
@@ -141,6 +166,12 @@ export function applyPromo(code, {subtotal, merchant, student, today = isoDay()}
   return {ok: true, promo, discount: Math.min(500, Math.round(subtotal * .05))}
 }
 
+/* The voucher that saves the most on this cart, or null when none can be used. */
+export function bestVoucher(cart) {
+  const usable = promos.map(promo => ({code: promo.code, result: applyPromo(promo.code, cart)})).filter(entry => entry.result.ok)
+  return usable.sort((a, b) => b.result.discount - a.result.discount)[0]?.code || null
+}
+
 export const feeFor = (method, subtotal) => method === 'Delivery' && subtotal < freeDeliveryOver ? deliveryFee : 0
 
 /* ----- order progress, worked out from the time since the order was placed ----- */
@@ -151,16 +182,14 @@ export function orderStage(order, now = Date.now()) {
   return minutes < 1 ? 0 : minutes < 3 ? 1 : minutes < 6 ? 2 : 3
 }
 
-/* ----- product display: sample ratings, sales and colours so the grid looks like a real marketplace ----- */
+/* ----- product display ----- */
 const hash = text => [...String(text)].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) % 100003, 7)
 export const toneOf = id => hash(id) % 6
-export const soldOf = id => 20 + hash(id + 's') % 880
-export const productRating = (product, merchant) => Math.min(5, Math.max(3.8, merchant.rating[0] + ((hash(product.id) % 5) - 2) / 10))
 export const percentOff = (product, student) => { const price = unitPrice(product, student); return price < product.price ? Math.round((1 - price / product.price) * 100) : 0 }
 export const categories = [['Food and drink', 'cup'], ['Books and stationery', 'book'], ['Gadgets', 'bolt'], ['Fashion', 'bag'], ['Halal', 'shield'], ['Campus', 'user']]
-export const sorts = ['Best selling', 'Top rated', 'Price: low to high', 'Price: high to low']
+export const sorts = ['Recommended', 'Top rated', 'Price: low to high', 'Price: high to low']
 
-export function browseProducts(store, {query = '', category = 'All', sort = 'Best selling', halalOnly = false, student = false, today = isoDay()}) {
+export function browseProducts(store, {query = '', category = 'All', sort = 'Recommended', halalOnly = false, student = false, today = isoDay()}) {
   const text = query.trim().toLowerCase()
   const list = allMerchants(store).flatMap(merchant => productsOf(store, merchant.id).map(product => ({product, merchant}))).filter(({product, merchant}) => {
     if (halalOnly && halalStatus(merchant, today) !== 'valid') return false
@@ -169,13 +198,14 @@ export function browseProducts(store, {query = '', category = 'All', sort = 'Bes
     if (category !== 'All' && category !== 'Halal' && category !== 'Campus' && merchant.category !== category) return false
     return !text || (product.name + ' ' + merchant.name + ' ' + merchant.category).toLowerCase().includes(text)
   })
+  const stars = entry => productRating(store, entry.merchant.id, entry.product.id).avg
   const by = {
-    'Best selling': (a, b) => soldOf(b.product.id) - soldOf(a.product.id),
-    'Top rated': (a, b) => productRating(b.product, b.merchant) - productRating(a.product, a.merchant),
+    'Recommended': (a, b) => hash(a.product.id) - hash(b.product.id),
+    'Top rated': (a, b) => stars(b) - stars(a),
     'Price: low to high': (a, b) => unitPrice(a.product, student) - unitPrice(b.product, student),
     'Price: high to low': (a, b) => unitPrice(b.product, student) - unitPrice(a.product, student),
   }
-  return list.sort(by[sort] || by['Best selling'])
+  return list.sort(by[sort] || by.Recommended)
 }
 
 /* ----- escrow: SKEB holds the payment until the buyer confirms, or until the protection window ends ----- */
@@ -184,13 +214,28 @@ export const addDays = (iso, days) => { const d = new Date(iso + 'T00:00:00'); d
 export const releaseDate = order => addDays(order.date, escrowDays)
 export function escrowOf(order, today = isoDay()) {
   if (order.escrow === 'refunded' || order.escrow === 'released') return order.escrow
+  // An open refund request keeps the money held, even after the protection window.
+  if (order.refund) return 'held'
   return releaseDate(order) < today ? 'released' : 'held'
 }
+/* Money comes straight back only while the shop has not started. After that the buyer asks for a refund:
+   requested -> the shop approves (money returns) or declines -> the buyer may ask SKEB to decide (escalated). */
+export const canCancel = (order, now = Date.now(), today = isoDay()) => escrowOf(order, today) === 'held' && !order.refund && orderStage(order, now) === 0
+export const refundLabels = {requested: 'Waiting for the shop', declined: 'The shop said no', escalated: 'SKEB is deciding'}
+
 export const cashbackFor = (order, student) => Math.round((order.subtotal - order.discount) * (student ? 2 : 1) / 100)
 
 /* ----- order timeline times and chat ----- */
 export const stageOffsets = [0, 1, 3, 6]
 export const clock = ms => new Date(ms).toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'})
+export const askMessages = ['Is this available?', 'When can I collect it?', 'Is it halal?']
+export function askReply(text, merchant) {
+  const lower = text.toLowerCase()
+  if (lower.includes('halal')) return halalStatus(merchant) === 'valid' ? 'Yes. Our certificate is shown on our shop page.' : 'We do not show a halal certificate. Please check the details before you buy.'
+  if (lower.includes('available') || lower.includes('stock')) return 'The stock shown on the product page is current.'
+  if (lower.includes('collect') || lower.includes('when')) return 'Order first, then you will get an alert when it is ready.'
+  return 'Thanks for your message. We will reply as soon as we can.'
+}
 export const quickMessages = ['Is my order ready?', 'Can I change the pickup time?', 'Please add less sugar or spice', 'Thank you!']
 export function shopReply(text) {
   const lower = text.toLowerCase()

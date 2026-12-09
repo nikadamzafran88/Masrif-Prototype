@@ -34,18 +34,23 @@ const art = {
     <circle cx="66" cy="112" r="6" {...soft}/>
   </>,
   'smart-money': <>
-    <ellipse cx="96" cy="128" rx="40" ry="13" {...acc}/>
-    <path d="M56 128v-14a40 13 0 0 0 80 0v14" {...acc}/>
-    <ellipse cx="96" cy="114" rx="40" ry="13" {...acc}/>
-    <path d="M56 114v-14a40 13 0 0 0 80 0v14" {...acc}/>
-    <ellipse cx="96" cy="100" rx="40" ry="13" {...soft}/>
-    <path d="M154 78Q184 64 212 78V132Q184 118 154 132Z" {...card}/>
-    <path d="M212 78Q240 64 270 78V132Q240 118 212 132Z" {...card}/>
-    <path d="M212 78v54" {...line}/>
-    <path d="M170 94q16-6 28 0M170 108q16-6 28 0M228 94q16-6 28 0M228 108q16-6 28 0" {...line} strokeWidth={2}/>
-    <path d="M96 76V50" {...line}/>
-    <path d="M96 56c0-14 12-20 26-18-1 14-10 22-26 18Z" {...acc}/>
-    <path d="M96 62c0-10-8-16-20-14 1 11 8 17 20 14Z" {...soft}/>
+    <path d="M20 146h260" {...line}/>
+    <path d="M44 112Q84 62 122 98T196 70T252 38" {...line} strokeWidth={2.5} strokeDasharray="2 9"/>
+    <rect x="48" y="128" width="44" height="18" rx="7" {...acc}/>
+    <path d="M70 128v-18" {...line}/>
+    <path d="M70 114c0-12 10-17 22-15-1 12-9 18-22 15Z" {...soft}/>
+    <path d="M70 120c0-9-7-14-17-12 1 10 7 15 17 12Z" {...soft}/>
+    <rect x="126" y="128" width="44" height="18" rx="7" {...acc}/>
+    <rect x="126" y="110" width="44" height="18" rx="7" {...acc}/>
+    <circle cx="148" cy="86" r="15" {...card}/>
+    <path d="M148 78v16M143 82h7a4 4 0 0 1 0 8h-7" {...line} strokeWidth={2.5}/>
+    <rect x="204" y="128" width="44" height="18" rx="7" {...acc}/>
+    <rect x="204" y="110" width="44" height="18" rx="7" {...acc}/>
+    <rect x="204" y="92" width="44" height="18" rx="7" {...acc}/>
+    <path d="M208 72v8c0 8 36 8 36 0v-8" {...card}/>
+    <path d="M226 52L262 66L226 80L190 66Z" {...soft}/>
+    <path d="M262 66v18" {...line}/>
+    <path d="M104 46v14M97 53h14M270 100v10M265 105h10M40 62v10M35 67h10" {...line} stroke="var(--ba)" strokeWidth={4}/>
   </>,
   market: <>
     <rect x="40" y="104" width="46" height="40" rx="6" {...acc}/>
@@ -55,6 +60,16 @@ const art = {
     <path d="M142 100q16 14 32 0" {...line}/>
     <g transform="rotate(14 248 96)"><path d="M224 70h44l14 16-14 16h-44z" {...acc}/><circle cx="236" cy="86" r="4" fill="var(--bc)" stroke="var(--bi)" strokeWidth={2}/></g>
     <path d="M232 128h40" {...line}/>
+  </>,
+  business: <>
+    <rect x="76" y="70" width="148" height="74" rx="8" {...card}/>
+    <path d="M70 70l14-32h132l14 32Z" {...acc}/>
+    <path d="M70 70a18.5 14 0 0 0 37 0a18.5 14 0 0 0 37 0a18.5 14 0 0 0 37 0a18.5 14 0 0 0 49 0" {...soft}/>
+    <rect x="94" y="100" width="40" height="44" rx="4" {...acc}/>
+    <rect x="150" y="100" width="56" height="28" rx="4" {...soft}/>
+    <circle cx="250" cy="122" r="20" {...soft}/>
+    <path d="M250 112v20M244 116h9a4 4 0 0 1 0 8h-9" {...line} strokeWidth={2.5}/>
+    <path d="M56 146h188" {...line}/>
   </>,
   family: <>
     <circle cx="120" cy="58" r="22" {...card}/>
@@ -97,12 +112,12 @@ const art = {
   </>,
 }
 
-export function ModuleBanner({slug, title, go, onBack, compact, action}) {
+export function ModuleBanner({slug, title, go, onBack, compact, action, picture}) {
   const back = () => { if (onBack) onBack(); else if (history.state?.from) history.back(); else go?.('/modules') }
   return <>
-    <div className="mod-back"><div className="mod-bar"><h1>{title}</h1></div><button type="button" aria-label="Back" onClick={back}><Icon name="back"/></button>{action && <button type="button" className="mod-action" aria-label={action.label} onClick={action.onClick}><Icon name={action.icon}/></button>}</div>
+    <div className="mod-back"><div className="mod-bar"><h1>{title}</h1></div><button type="button" aria-label="Back" onClick={back}><Icon name="back"/></button>{action && <button type="button" className="mod-action" aria-label={action.label} onClick={action.onClick}><Icon name={action.icon}/>{action.badge > 0 && <b className="mod-badge" key={action.badge} aria-hidden="true">{action.badge}</b>}</button>}</div>
     <header className="mod-banner" data-module={slug} data-compact={compact ? '' : undefined}>
-      {!compact && <svg viewBox="0 0 300 160" aria-hidden="true" focusable="false">{art[slug]}</svg>}
+      {!compact && (picture || <svg viewBox="0 0 300 160" aria-hidden="true" focusable="false">{art[slug]}</svg>)}
     </header>
   </>
 }

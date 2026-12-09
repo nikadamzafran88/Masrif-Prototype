@@ -628,7 +628,7 @@ html.native .status-time, html.native .status-icons { visibility: hidden; }
 .planning-note { color: var(--muted); font-size: .78rem; line-height: 1.4; }
 .account-tab-content > .button { min-height: 48px; }
 
-.module-tile-art { display: block; width: 48px; height: 48px; }
+.module-tile-art { display: block; width: 56px; height: 56px; }
 .app[data-screen="modules"] .page-header.hub { min-height: 61px; }
 .zakat-payment small, .companion-reading small { display: block; margin-top: 4px; }
 .zakat-payment { min-height: 64px; font-size: .875rem; }

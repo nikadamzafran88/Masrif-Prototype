@@ -23,9 +23,10 @@ export function ModuleHero({label, value, sub, note, actions = []}) {
 export const Rows = ({children, label}) => <ul className="records nv-rows" aria-label={label}>{children}</ul>
 
 /* One row: icon tile, title and note on the left; amount, status or a control on the right. */
-export function Row({icon, title, sub, amount, chip, tone = 'open', aside, direction, onClick}) {
+export function Row({icon, media, title, sub, amount, chip, tone = 'open', aside, direction, onClick}) {
   const content = <>
-    {icon && <span className={'tile-icon' + (direction === 'in' ? ' incoming' : direction === 'out' ? ' outgoing' : '')}><Icon name={icon} size={20}/></span>}
+    {media}
+    {!media && icon && <span className={'tile-icon' + (direction === 'in' ? ' incoming' : direction === 'out' ? ' outgoing' : direction === 'declined' ? ' declined' : '')}><Icon name={icon} size={20}/></span>}
     <span className="nv-text"><strong>{title}</strong>{sub && <small>{sub}</small>}</span>
     {(amount || chip || aside) && <span className="nv-side">{amount && <strong className={'record-amount' + (direction ? ' ' + direction : '')}>{amount}</strong>}{chip && <span className="mk-chip" data-tone={tone}>{chip}</span>}{aside}</span>}
   </>

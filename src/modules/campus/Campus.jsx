@@ -9,7 +9,7 @@ import { saveFile } from '../../saveFile'
 import { money, parseAmount } from '../../demo'
 import { bus } from '../../events'
 import { familyKey, familyStart } from '../family/data'
-import { payFromChild, refundToChild } from '../family/service'
+import { myChild, payFromChild, refundToChild } from '../family/service'
 import { idKey, idStart, events as idEvents } from '../id/data'
 import { fundKey, fundStart } from '../education-fund/data'
 import { campusKey, campusStart, counterPresets, lunchMinute, stages, stalls } from './data'
@@ -63,7 +63,8 @@ export function Campus({go, balance = 0, onSpend, onCredit, role = 'student'}) {
   /* A linked child pays from their own wallet under the parent's rules; everyone else pays from the account. */
   function pay({name: payee, category, amount: value, ref}) {
     const family = loadFamily()
-    const kid = role === 'student' ? family.children.find(entry => entry.status === 'active') : null
+    const mine = myChild(family)
+    const kid = role === 'student' && mine?.status === 'active' ? mine : null
     const id = crypto.randomUUID()
     if (kid) {
       const {check, child: updated} = payFromChild(kid, {id, name: payee, category, amount: value}, today)
@@ -80,7 +81,7 @@ export function Campus({go, balance = 0, onSpend, onCredit, role = 'student'}) {
   function refund(entry) {
     if (entry.payer === 'child') {
       const family = loadFamily()
-      const kid = family.children.find(item => item.status === 'active')
+      const kid = myChild(family)
       if (kid) localStorage.setItem(familyKey, JSON.stringify({...family, children: family.children.map(item => item.id === kid.id ? refundToChild(item, {id: crypto.randomUUID(), name: entry.stallName, category: entry.category, amount: entry.total}, today) : item)}))
     } else onCredit(entry.total, 'Campus refund · ' + entry.stallName, 'Refund')
   }

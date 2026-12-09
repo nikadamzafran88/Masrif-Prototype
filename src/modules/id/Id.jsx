@@ -66,7 +66,7 @@ export function Id({go, balance = 0, onSpend}) {
   const credential = store.credential
   const state = statusOf(credential, now)
   const family = readDemo(familyKey, familyStart)
-  const linked = family.children.some(child => child.status === 'active')
+  const linked = family.children.some(child => child.id === (family.me || familyStart.me) && child.status === 'active')
   const fund = readDemo(fundKey, fundStart)
   const save = next => { localStorage.setItem(idKey, JSON.stringify(next)); setStore(next) }
   const edit = (setter, value) => { setter(value); setError('') }

@@ -8,7 +8,7 @@ export const defaultRole = 'student'
 export const roles = [
   {id: 'student', name: 'Student', detail: 'Pay, learn, apply and shop'},
   {id: 'parent', name: 'Parent', detail: 'Supervise a child and pay for family'},
-  {id: 'merchant', name: 'Merchant', detail: 'Sell in the market and manage orders'},
+  {id: 'merchant', name: 'Merchant', detail: 'Run a shop in SKEB Business and manage orders'},
 ]
 
 /* Which roles see which module. A slug that is not listed is visible to everyone. */
@@ -17,6 +17,7 @@ export const moduleRoles = {
   takaful: ['student', 'parent'],
   'smart-money': ['student', 'parent'],
   market: ['student', 'parent', 'merchant'],
+  business: ['student', 'parent', 'merchant'],
   family: ['student', 'parent'],
   'education-fund': ['student', 'parent'],
   id: ['student'],
