@@ -1,4 +1,4 @@
-import { lessons, paths } from './content'
+import { lessons, paths } from './content.js'
 
 /* SKEB Smart Money: saved progress, badges, titles and challenges.
    Rewards here are recognition only: badges, a learner title and a certificate. No cash and no points. */
@@ -60,8 +60,20 @@ export function award(store, day = isoDay()) {
 export function present(question, seed) {
   const shift = seed % question.o.length
   const options = question.o.map((_, i) => question.o[(i + shift) % question.o.length])
-  return {text: question.q, options, answer: (question.a - shift + question.o.length) % question.o.length}
+  return {text: question.q, why: question.why, options, answer: (question.a - shift + question.o.length) % question.o.length}
 }
+
+/* A new order each round, so the cases cannot be answered from memory of their place. */
+export function shuffle(list, random = Math.random) {
+  const next = [...list]
+  for (let i = next.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [next[i], next[j]] = [next[j], next[i]] }
+  return next
+}
+/* A quiz or game round. `ids` are the questions in order, `at` is the current one and `missed` collects wrong answers.
+   A practice round repeats missed questions and never changes scores or badges. */
+export const newRound = (ids, practice = false) => ({ids, at: 0, picked: null, score: 0, missed: [], practice, finished: false})
+export const answerRound = (round, choice, right) => round.picked !== null ? round
+  : {...round, picked: choice, score: round.score + (right ? 1 : 0), missed: right ? round.missed : [...round.missed, round.ids[round.at]]}
 
 /* ----- challenges ----- */
 export const budgetOptions = [5000, 10000, 15000]

@@ -1,0 +1,36 @@
+.sm .mod-banner:not([data-compact]) { padding: 62px 18px 52px; }
+.sg { display: grid; gap: 6px; width: 100%; max-width: 360px; margin: 0 auto; color: var(--ink); }
+.sg-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; align-items: end; }
+.sg-row button { display: grid; justify-items: center; gap: 2px; padding: 2px 0 4px; border: 2px solid transparent; border-radius: 16px; background: none; color: inherit; font: inherit; }
+.sg-row button[aria-pressed="true"] { background: #ffffff80; border-color: var(--p-ink); }
+.dark .sg-row button[aria-pressed="true"] { background: #ffffff1a; }
+.sg-row svg { width: 100%; max-width: 62px; height: 84px; overflow: visible; }
+.sg-row span { font-size: .75rem; font-weight: 800; }
+.sg-row :is(path, circle, rect, ellipse) { stroke: #243055; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.sg-stem { fill: none; }
+.sg-row .sg-stem { stroke: #2f8f5b; stroke-width: 4; }
+.sg-leaf { fill: #6ccf8e; }
+.sg-petal { fill: #ff9dbb; }
+.sg-coin { fill: #ffc94d; }
+.sg-row .sg-mark { fill: none; stroke-width: 2; }
+.sg-pot { fill: var(--p-bg); }
+.sm [data-path="budgeting"] .sg-pot { fill: #f5a524; }
+.sm [data-path="banking"] .sg-pot { fill: #6f9cf5; }
+.sm [data-path="halal"] .sg-pot { fill: #3db883; }
+.sm [data-path="saving"] .sg-pot { fill: #a687f0; }
+.sg-say { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 44px; text-align: center; }
+.sg-say > span { display: grid; text-align: left; line-height: 1.3; }
+.sg-say strong { font-size: .88rem; }
+.sg-say small { font-size: .78rem; }
+.sg-say button { flex: none; min-width: 72px; min-height: 44px; border: 0; border-radius: 99px; background: var(--accent); color: #fff; font: inherit; font-weight: 800; }
+.dark .sg-say button { color: #0a192f; }
+@media (prefers-reduced-motion: no-preference) {
+  .sg-plant { transform-origin: 30px 62px; animation: sg-grow .7s cubic-bezier(.3, 1.4, .5, 1) both, sg-sway 4s ease-in-out .7s infinite alternate; }
+  .sg-row button:nth-child(2) .sg-plant { animation-delay: .08s, .9s; }
+  .sg-row button:nth-child(3) .sg-plant { animation-delay: .16s, 1.2s; }
+  .sg-row button:nth-child(4) .sg-plant { animation-delay: .24s, 1.5s; }
+  .sg-row button[aria-pressed="true"] svg { animation: sg-hop .45s ease-out; }
+  @keyframes sg-grow { from { transform: scale(.2); } }
+  @keyframes sg-sway { from { transform: rotate(-2.500deg); } to { transform: rotate(2.500deg); } }
+  @keyframes sg-hop { 40% { transform: translateY(-8px); } 70% { transform: translateY(2px); } }
+}
