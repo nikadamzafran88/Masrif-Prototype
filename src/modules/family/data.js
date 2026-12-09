@@ -19,6 +19,7 @@ export const notShared = ['Your messages and chats', 'Your location', 'Anything 
 const spend = (id, name, category, amount, date) => ({id, name, category, amount: -amount, date, status: 'Successful'})
 
 export const familyStart = {
+  me: 'ch1',
   children: [{
     id: 'ch1', name: 'Aisyah', age: 16, relation: 'Daughter', status: 'active', invite: 'FAM-AISYA1', consentAt: '2026-11-20', balance: 4350,
     allowance: {amount: 5000, freq: 'Weekly', first: '2026-11-25', next: '2026-12-09', active: true},

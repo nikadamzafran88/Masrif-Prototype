@@ -28,7 +28,8 @@ async function decodeImage(url) {
   return readFrame(decode,context,image,image.naturalWidth,image.naturalHeight,1600)
 }
 
-export function QrScanner({onContinue, merchant}) {
+/* With onRead, the scanner only hands back the text of the code, for screens other than Pay. */
+export function QrScanner({onContinue, merchant, onRead}) {
   const [running,setRunning] = useState(false)
   const [cameraReady,setCameraReady] = useState(false)
   const [reading,setReading] = useState(false)
@@ -37,6 +38,8 @@ export function QrScanner({onContinue, merchant}) {
   const preview = useRef(null)
   const picker = useRef(null)
   const imageRequest = useRef(null)
+  const reader = useRef(onRead)
+  useEffect(()=>{ reader.current = onRead })
 
   useEffect(()=>()=>imageRequest.current?.abort(),[])
 
@@ -71,7 +74,8 @@ export function QrScanner({onContinue, merchant}) {
             lastFrame = time
             const payload = readFrame(decode,context,video,video.videoWidth,video.videoHeight,720)
             if (typeof payload === 'string') {
-              setResult(decodeDemoPayment(payload))
+              if (reader.current) reader.current(payload)
+              else setResult(decodeDemoPayment(payload))
               setRunning(false)
               return
             }
@@ -122,7 +126,10 @@ export function QrScanner({onContinue, merchant}) {
     try {
       const payload = await decodeImage(url)
       if (request.signal.aborted) return
-      if (typeof payload === 'string') setResult(decodeDemoPayment(payload))
+      if (typeof payload === 'string') {
+        if (onRead) onRead(payload)
+        else setResult(decodeDemoPayment(payload))
+      }
       else setNotice('No QR code found. Try a clearer image with the full code visible.')
     } catch {
       if (!request.signal.aborted) setNotice('This image could not be read. Try another image.')
@@ -152,7 +159,7 @@ export function QrScanner({onContinue, merchant}) {
       <div className="scan-target code-outline"><Icon name="scan" size={136}/><span/></div>
     </div>
     <p>Point the camera at a QR code or upload an image.</p>
-    <small>Images are read on this device. Payments are simulated.</small>
+    <small>{onRead ? 'Images are read on this device.' : 'Images are read on this device. Payments are simulated.'}</small>
     {running
       ? <><p role="status">{cameraReady ? 'Scanning for a QR code…' : 'Opening camera…'}</p><Button kind="secondary" onClick={()=>setRunning(false)}>Stop camera</Button></>
       : <>
@@ -163,7 +170,7 @@ export function QrScanner({onContinue, merchant}) {
           if (file) scanImage(file)
         }}/>
         <Button kind="secondary" disabled={reading} onClick={()=>picker.current.click()}>Upload QR image</Button>
-        <div className="row qr-sample-actions">
+        {!onRead&&<div className="row qr-sample-actions">
           <Button kind="secondary" disabled={reading} onClick={()=>scanImage()}>{reading ? 'Reading image…' : 'Scan sample QR'}</Button>
           <button type="button" className="text-button" onClick={async()=>{
             try {
@@ -171,7 +178,7 @@ export function QrScanner({onContinue, merchant}) {
               await saveFile(new Uint8Array(await response.arrayBuffer()),'skeb-sample-qr.png','image/png')
             } catch { setNotice('The sample QR could not be saved.') }
           }}>Download sample</button>
-        </div>
+        </div>}
       </>}
     {notice&&<p className="notice" role="status">{notice}</p>}
   </div>

@@ -9,10 +9,54 @@
 .fm-bar b { font-variant-numeric: tabular-nums; }
 .fm-in { color: var(--green); }
 .fm-declined { color: var(--red); }
-.fm-request { align-items: flex-start; flex-wrap: wrap; }
-.fm-actions { display: flex; gap: 8px; }
-.fm-actions button { min-height: 40px; padding: 0 14px; }
-.fm .nv-row:has(.fm-actions) { grid-template-columns: auto minmax(0, 1fr); }
-.fm .nv-row:has(.fm-actions) .nv-side { grid-column: 1 / -1; justify-items: stretch; }
-.fm .nv-row .fm-actions { display: flex; gap: 8px; }
-.fm .nv-row .fm-actions > * { flex: 1; }
+.fm-flat .mod-banner { padding-bottom: 0; }
+.fm-flat .mod-banner + * { margin-top: 0; }
+.fm .rw-chips.fm-wrap { flex-wrap: wrap; overflow: visible; }
+.fm-wrap button[aria-pressed="true"]::before { content: "✓ "; }
+.fm-req { display: grid; gap: 6px; }
+.fm-req small { color: var(--muted); }
+.fm-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+.fm .button.danger { background: var(--red-bg); color: var(--red); border: 1px solid var(--red); }
+.fm .fm-link { justify-self: center; min-height: 44px; }
+.fm .rw-done-icon.fm-no { background: var(--red-bg); color: var(--red); }
+.fm .fm-danger { color: var(--red); }
+
+/* The one strong card on a wallet screen, with the same navy as the Account card. */
+.fm-card { display: grid; gap: 4px; }
+.fm .fm-card p { margin: 0; }
+.fm-card-foot { margin-top: 6px !important; }
+.fm-card + .fm-two { margin-top: 0; }
+.fm-two .button, .fm-one .button { width: 100%; }
+.fm-one { display: grid; }
+.fm-ask { background: #fff6e0; border: 1px solid #f1d6a0; }
+.dark .fm-ask { background: #3a2f12; border-color: #5c4a1c; }
+.fm-child { display: grid; gap: 6px; width: 100%; text-align: left; padding: 14px 16px; border-radius: 18px; border: 1px solid var(--line); background: var(--soft); color: var(--ink); }
+.fm-child small { color: var(--muted); font-size: .8rem; }
+.fm-child-top { display: flex; align-items: center; gap: 10px; }
+.fm-child-top strong { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.fm-child-top b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.fm-avatar { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--band); color: var(--ink); font-weight: 800; }
+.fm-meter { display: block; height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.fm-meter i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+.fm-limits { display: grid; gap: 12px; }
+.fm-limit { display: grid; gap: 6px; }
+.fm-limit > span, .fm-line { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+.fm-limits small { color: var(--muted); }
+.fm-total { margin: 0; font-size: 1.7rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.fm-chip { padding: 3px 10px; border-radius: 99px; font-size: .75rem; font-weight: 800; background: var(--tint); color: var(--accent); }
+.fm-chip[data-tone="warn"] { background: #fdf1d6; color: #8a5a00; }
+/* Wallet cards use the Family violet, taken from the header colour. */
+.app .fm .balance-card.fm-card { background: #45318f; }
+.app.dark .fm .balance-card.fm-card { background: #5640a8; }
+.app .fm .fm-card small, .app .fm .fm-card p { color: #e5daff; }
+.fm-invite { display: grid; justify-items: center; gap: 12px; text-align: center; }
+.fm-invite img { width: min(200px, 100%); height: auto; border-radius: 12px; }
+.fm-invite .button { justify-self: stretch; }
+/* Spending is normal, so only money in is green and only a declined payment is red. */
+.app .fm .tile-icon.outgoing { background: var(--tint); color: var(--muted); }
+.app .fm .record-amount.out { color: var(--ink); }
+.app .fm .tile-icon.declined { background: var(--red-bg); color: var(--red); }
+.fm-art { --fm-ink: #2a1b66; --fm-card: #ffffff; --fm-accent: #8f6be8; --fm-soft: #ffc6d6; width: min(260px, 100%); height: auto; justify-self: center; display: block; margin-inline: auto; }
+.app.dark .fm-art { --fm-ink: #d9ccff; --fm-card: #241c4d; --fm-accent: #7c5cd6; --fm-soft: #8a3a55; }
+.fm .qr-live-frame { height: 200px; min-height: 0; aspect-ratio: auto; }
+.fm .scan-target { width: 160px; }

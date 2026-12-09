@@ -1,6 +1,8 @@
 /* SKEB Family rules: dates, allowance schedule, payment policy check and spending totals.
    Pure functions, so they can be tested without the screens. Money is in sen; spending is stored as a negative amount. */
 
+import { parseAmount } from '../../demo.js'
+
 export const isoDay = (date = new Date()) => {
   const d = new Date(date)
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
@@ -14,6 +16,42 @@ export function nextRun(iso, freq, anchorDay = Number(iso.slice(8))) {
   const d = new Date(iso + 'T00:00:00')
   const last = new Date(d.getFullYear(), d.getMonth() + 2, 0).getDate()
   return isoDay(new Date(d.getFullYear(), d.getMonth() + 1, Math.min(anchorDay, last)))
+}
+
+/* A paused allowance starts again on its next future date, so the paused weeks are never charged. */
+export function resumeAllowance(plan, today) {
+  let next = plan.next
+  const anchor = Number(plan.first.slice(8))
+  while (next <= today) next = nextRun(next, plan.freq, anchor)
+  return {...plan, active: true, next}
+}
+
+/* A limit box: empty means no limit (null). Anything that is not a positive amount is NaN, so it can be refused. */
+export const parseLimit = text => {
+  const value = String(text).trim()
+  if (!value) return null
+  const sen = parseAmount(value)
+  return sen > 0 ? sen : NaN
+}
+
+/* Ending a link keeps the child's wallet and history, and removes the parent's allowance and rules. */
+export const endLink = child => ({...child, status: 'unlinked', allowance: null, policy: {perPayment: null, perDay: null, perWeek: null, blocked: []}, allowOnce: [], missedRuns: [], requests: []})
+
+/* The child using this device. */
+export const myChild = store => {
+  const find = id => store.children.find(child => child.id === id)
+  const mine = find(store.me), before = find(store.previous)
+  // If a new invite is declined or removed, the child goes back to the wallet they had.
+  if (before && (!mine || mine.status === 'declined' || mine.status === 'unlinked')) return before
+  return mine?.status === 'declined' ? undefined : mine
+}
+
+/* Accepting an invite moves the money and history of an unlinked wallet into the new link, so nothing is left behind. */
+export function acceptInvite(store, today) {
+  const before = store.children.find(child => child.id === store.previous && child.id !== store.me)
+  const children = store.children.filter(child => child !== before).map(child => child.id !== store.me ? child
+    : {...child, status: 'active', consentAt: today, balance: child.balance + (before?.balance || 0), records: [...child.records, ...(before?.records || [])]})
+  return {...store, previous: '', children}
 }
 
 export const weekStart = iso => { const d = new Date(iso + 'T00:00:00'); return addDays(iso, -((d.getDay() + 6) % 7)) }
@@ -30,12 +68,13 @@ export function categoryTotals(records, startIso) {
 /* The rule check that runs before every payment a linked child makes. */
 export function checkPayment(child, {amount, category}, today) {
   const once = (child.allowOnce || []).includes(category)
-  if (child.status !== 'active') return {ok: false, code: 'inactive', reason: 'This account is not active yet.'}
+  if (child.status !== 'active' && child.status !== 'unlinked') return {ok: false, code: 'inactive', reason: 'This account is not active yet.'}
   if (amount <= 0) return {ok: false, code: 'amount', reason: 'Enter an amount.'}
   if (amount > child.balance) return {ok: false, code: 'balance', reason: 'Not enough money in your wallet.'}
-  if (once) return {ok: true, code: 'once', reason: ''}
+  if (child.status === 'unlinked') return {ok: true, code: 'ok', reason: ''}
   const p = child.policy
-  if (p.blocked.includes(category)) return {ok: false, code: 'blocked', reason: category + ' is blocked by your parent.'}
+  // "Allow once" lifts the block only. The spending limits still apply.
+  if (!once && p.blocked.includes(category)) return {ok: false, code: 'blocked', reason: category + ' is blocked by your parent.'}
   if (p.perPayment && amount > p.perPayment) return {ok: false, code: 'payment', reason: 'The limit for one payment is ' + rm(p.perPayment) + '.'}
   if (p.perDay && spentSince(child.records, today) + amount > p.perDay) return {ok: false, code: 'day', reason: 'This goes over your daily limit of ' + rm(p.perDay) + '.'}
   if (p.perWeek && spentSince(child.records, weekStart(today)) + amount > p.perWeek) return {ok: false, code: 'week', reason: 'This goes over your weekly limit of ' + rm(p.perWeek) + '.'}
@@ -60,7 +99,23 @@ export function planAllowance(child, today, parentBalance, newId) {
   return {child: {...child, balance: child.balance + credit, records, allowance: {...plan, next}, missedRuns: [...missed.map(entry => entry.date), ...(child.missedRuns || [])].slice(0, 5)}, transfers, missed}
 }
 
+/* The invite as a QR code. Only a Family invite is accepted back, so a payment code cannot be used by mistake. */
+export const invitePayload = invite => 'SKEB-FAMILY:' + invite
+export const readInvite = payload => String(payload).match(/^SKEB-FAMILY:(FAM-[A-Z0-9]{6})$/)?.[1] || ''
+
 export const newInvite = () => 'FAM-' + crypto.randomUUID().slice(0, 6).toUpperCase()
+
+/* The most a child can pay right now, and which rule sets it: the wallet, one payment, today or this week.
+   Blocked categories are separate, because they depend on what is being bought. */
+export function spendable(child, today) {
+  const p = child.status === 'active' ? child.policy : {}
+  const caps = [['wallet', child.balance]]
+  if (p.perPayment) caps.push(['payment', p.perPayment])
+  if (p.perDay) caps.push(['day', p.perDay - spentSince(child.records, today)])
+  if (p.perWeek) caps.push(['week', p.perWeek - spentSince(child.records, weekStart(today))])
+  const [rule, amount] = caps.reduce((low, next) => next[1] < low[1] ? next : low)
+  return {rule, amount: Math.max(0, amount)}
+}
 
 /* Pays from a linked child's wallet: checks the parent's rules, then returns the child with the payment recorded,
    or with a declined entry and the reason. Used by the Family shop screen and by SKEB Campus, so the rules live in one place. */
