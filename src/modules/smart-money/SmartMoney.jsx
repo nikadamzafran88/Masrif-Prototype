@@ -6,7 +6,7 @@ import { addDemoAlert } from '../../profileDemo'
 import { money } from '../../demo'
 import { lessons, paths, scenarios } from './content'
 import { award, badges, giftsThisMonth, budgetOptions, challengeStatus, challenges, fmt, isoDay, learnerTitle, nextLesson, passMark, pathComplete, pathDoneCount, pathLessons, present, shuffle, newRound, answerRound, smartKey, smartStart } from './data'
-import { badgeCount, downloadCertificate } from './certificate'
+import { badgeCount } from './data'
 import { Row, Rows } from '../native'
 import { ModuleBanner } from '../banner'
 import { Explore } from './explore'
@@ -93,11 +93,13 @@ function Steps({total, index}) {
 }
 
 export function SmartMoney({go, records = []}) {
-  const [page, setPage] = useState('home')
+  // A Home highlight can open one lesson directly.
+  const [page, setPage] = useState(() => sessionStorage.getItem('sm-lesson') ? 'lesson' : 'home')
   const [store, setStore] = useState(() => ({...smartStart, ...readDemo(smartKey, smartStart)}))
   const [today] = useState(() => isoDay())
   const [pathId, setPathId] = useState('')
-  const [lessonId, setLessonId] = useState('')
+  const [lessonId, setLessonId] = useState(() => sessionStorage.getItem('sm-lesson') || '')
+  useEffect(() => { const timer = setTimeout(() => sessionStorage.removeItem('sm-lesson'), 500); return () => clearTimeout(timer) }, [])
   const [quiz, setQuiz] = useState(null)
   const [game, setGame] = useState(null)
   const [challengeId, setChallengeId] = useState('')
@@ -196,7 +198,7 @@ export function SmartMoney({go, records = []}) {
       <div className="sm-badges">{badges.map(badge => <BadgeTile key={badge.id} badge={badge} earned={store.badges[badge.id]}/>)}</div>
       <section className="rw-card"><Art src={certificateArt} className="sm-art-cert"/><strong>Certificate</strong>
         {graduated
-          ? <><small>You finished all four learning paths on {fmt(graduated)}.</small><Button onClick={() => downloadCertificate({name: 'Adam Zafran', date: fmt(graduated), earned: badgeCount(store.badges)}).catch(() => setError('The certificate could not be saved. Try again.'))}>Save certificate as PDF</Button></>
+          ? <><small>You finished all four learning paths on {fmt(graduated)}.</small><Button onClick={() => import('./certificate').then(pdf => pdf.downloadCertificate({name: 'Adam Zafran', date: fmt(graduated), earned: badgeCount(store.badges)})).catch(() => setError('The certificate could not be saved. Try again.'))}>Save certificate as PDF</Button></>
           : <small>Finish all four learning paths to earn your certificate. {paths.filter(item => pathComplete(store, item.id)).length} of {paths.length} done.</small>}
         {error && <p className="notice passcode-error" role="alert">{error}</p>}
       </section>
@@ -357,7 +359,7 @@ export function SmartMoney({go, records = []}) {
       <button type="button" className="sm-shelf" onClick={() => setPage('badges')}>
         <span className="sm-medals">{earned.slice(-3).map(badge => <Medal key={badge.id} icon={badge.icon}/>)}{nextBadge && <Medal icon={nextBadge.icon} earned={false}/>}</span>
         <span><strong>{earnedCount} of {badges.length} earned</strong><small>{nextBadge ? 'Next: ' + nextBadge.how.toLowerCase() : 'You have every badge'}</small></span>
-        <Icon name="arrow" size={18}/>
+        <Icon name="chevron" size={18}/>
       </button>
     </section>
     <p className="rw-note">Sample lessons for the prototype. Real lessons would be reviewed by Shariah and education advisers. This is education, not personal financial advice.</p>

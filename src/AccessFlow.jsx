@@ -784,7 +784,7 @@ function SignInHeader({logo,onBack,onHelp}) {
  </div>
 }
 
-function CodeScreen({heading,description,action,onSuccess,onIncorrect,expected=demoCode,create,logo,onBack,onHelp,onRecovery,onBiometric,footer,attemptsLeft,notice}) {
+export function CodeScreen({heading,description,action,onSuccess,onIncorrect,expected=demoCode,create,logo,onBack,onHelp,onRecovery,onBiometric,footer,attemptsLeft,notice,locked,biometricTitle='Sign in with Face ID',biometricText='Preview biometric sign-in for your account.'}) {
  const [digits,setDigits] = useState('')
  const [firstPin,setFirstPin] = useState('')
  const [error,setError] = useState('')
@@ -803,6 +803,7 @@ function CodeScreen({heading,description,action,onSuccess,onIncorrect,expected=d
    onSuccess(value)
  }
  function press(key) {
+   if(locked) return
    setError('')
    const value=key==='Del'?digits.slice(0,-1):(digits+key).slice(0,6)
    setDigits(value)
@@ -831,6 +832,7 @@ function CodeScreen({heading,description,action,onSuccess,onIncorrect,expected=d
      <div className="keypad access-keypad" role="group" aria-label="Keypad">
        {'123456789'.split('').map(digit=><button type="button" key={digit} onClick={()=>press(digit)}>{digit}</button>)}
        {onBiometric?<button type="button" aria-label="Use Face ID" onClick={()=>{
+         if(locked) return
          if(localStorage.getItem(biometricKey)==='true') setBiometricPrompt(true)
          else setBiometricNotice(true)
        }}><Icon name="face" size={23}/></button>:<span aria-hidden="true"/>}
@@ -840,12 +842,12 @@ function CodeScreen({heading,description,action,onSuccess,onIncorrect,expected=d
      {create&&<Button disabled={digits.length!==6}>{confirming?'Confirm PIN':action}</Button>}
    </div>
  </form>
- {biometricPrompt&&<ConfirmDialog title="Sign in with Face ID" action="Simulate Face ID" onCancel={()=>setBiometricPrompt(false)} onConfirm={()=>{
+ {biometricPrompt&&<ConfirmDialog title={biometricTitle} action="Simulate Face ID" onCancel={()=>setBiometricPrompt(false)} onConfirm={()=>{
    setBiometricPrompt(false)
    if(localStorage.getItem(biometricKey)==='true') onBiometric()
    else setBiometricNotice(true)
  }}>
-   <p>Preview biometric sign-in for your account.</p>
+   <p>{biometricText}</p>
  </ConfirmDialog>}
  </>
 }

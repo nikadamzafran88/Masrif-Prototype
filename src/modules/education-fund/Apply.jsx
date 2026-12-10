@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Button, Icon } from '../../ui'
 import { Dropdown } from '../../Dropdown'
-import { DemoDocument, FlowDetails, FlowStep } from '../../FeatureFlow'
+import { DemoDocument, FlowDetails } from '../../FeatureFlow'
+import { Page } from '../market/parts'
 import { Steps } from '../../Applications'
 import { money, parseAmount } from '../../demo'
 import { decide, fmt, matchProgramme } from './service'
@@ -57,9 +58,10 @@ export function Apply({programme, store, save, today, back, onSubmitted}) {
     onSubmitted(entry)
   }
 
-  if (uploading) return <DemoDocument label={uploading} onCancel={() => setUploading('')} onComplete={name => { edit('documents', {...form.documents, [uploading]: name}); setUploading('') }}/>
+  if (uploading) return <Page slug="education-fund" className="ef" title="Attach document" back={() => setUploading('')}><DemoDocument label={uploading} onCancel={() => setUploading('')} onComplete={name => { edit('documents', {...form.documents, [uploading]: name}); setUploading('') }}/></Page>
 
-  return <FlowStep title={'Apply: ' + programme.name} back={step === 0 ? back : () => { setError(''); setStep(step - 1) }} backLabel={step === 0 ? 'Cancel' : 'Back'}>
+  return <Page slug="education-fund" className="ef" title="Apply" back={step === 0 ? back : () => { setError(''); setStep(step - 1) }}>
+    <h2 className="ef-title">{programme.name}</h2>
     <Steps index={step} labels={labels}/>
     {step === 0 && <div className="module-panel registration-form-card">
       <Dropdown label="Level of study" value={form.level} options={levels} onChange={value => edit('level', value)}/>
@@ -84,6 +86,6 @@ export function Apply({programme, store, save, today, back, onSubmitted}) {
     {error && <p className="notice passcode-error" role="alert">{error}</p>}
     {step < 4 ? <Button onClick={next}>Continue</Button> : <Button onClick={submit}><Icon name="check" size={18}/> Submit application</Button>}
     {step < 4 && <button type="button" className="text-button" onClick={saveDraft}>Save draft and leave</button>}
-  </FlowStep>
+  </Page>
 }
 

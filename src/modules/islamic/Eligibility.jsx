@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Button, Icon } from '../../ui'
 import { Dropdown } from '../../Dropdown'
-import { FlowDetails, FlowStep } from '../../FeatureFlow'
+import { FlowDetails } from '../../FeatureFlow'
+import { Page } from '../market/parts'
 import { today } from '../../demo'
 import { states } from '../../malaysia'
 import { Row, Rows } from '../native'
@@ -14,7 +15,7 @@ const outcomes = {
 }
 
 /* Zakat eligibility check and referral. The result is a guide only: the zakat authority decides. */
-export function Eligibility({back, store, saveReferral}) {
+export function Eligibility({go, back, backTo = 'SKEB Islamic', slug = 'islamic', className = 'isl', store, saveReferral}) {
   const [page, setPage] = useState('questions')
   const [answers, setAnswers] = useState({income: '', household: '', situation: '', state: ''})
   const [contact, setContact] = useState({mobile: '+60 10 000 0000', note: '', consent: false})
@@ -39,13 +40,15 @@ export function Eligibility({back, store, saveReferral}) {
     setPage('done')
   }
 
-  if (page === 'done') return <FlowStep title="Referral sent">
+  const screen = (title, onBack, children) => <Page slug={slug} className={className} go={go} title={title} back={onBack}>{children}</Page>
+
+  if (page === 'done') return screen('Referral sent', back, <>
     <div className="module-panel rw-done"><span className="rw-done-icon"><Icon name="check" size={28}/></span><h3>We have sent your details</h3><p>The zakat authority for {sent.state} will contact you. This is not an approval.</p><strong className="rw-code">{sent.reference}</strong></div>
     <FlowDetails rows={[['Status', sent.status], ['Reply expected', 'Within 7 working days'], ['Contact number', contact.mobile]]}/>
-    <Button onClick={back}>Back to SKEB Islamic</Button>
-  </FlowStep>
+    <Button onClick={back}>Back to {backTo}</Button>
+  </>)
 
-  if (page === 'referral') return <FlowStep title="Ask the zakat authority" back={() => { setError(''); setPage('result') }} backLabel="Back">
+  if (page === 'referral') return screen('Ask for help', () => { setError(''); setPage('result') }, <>
     <p className="rw-note">We pass your answers and contact number to the authority for {answers.state}. They decide and reply to you.</p>
     <form id="isl-referral" className="module-panel registration-form-card" onSubmit={send} noValidate>
       <label>Mobile number<input type="tel" inputMode="tel" autoComplete="tel" maxLength={16} value={contact.mobile} onChange={event => { setContact({...contact, mobile: event.target.value}); setError('') }}/></label>
@@ -54,18 +57,19 @@ export function Eligibility({back, store, saveReferral}) {
     </form>
     {error && <p className="notice passcode-error" role="alert">{error}</p>}
     <Button type="submit" form="isl-referral">Send referral</Button>
-  </FlowStep>
+  </>)
 
   if (page === 'result') {
     const [title, text] = outcomes[result] || outcomes.unlikely
-    return <FlowStep title="Your result" back={() => setPage('questions')} backLabel="Change answers">
+    return screen('Your result', () => setPage('questions'), <>
       <div className="module-panel isl-result" data-result={result}><h3>{title}</h3><p>{text}</p></div>
       <p className="rw-note">This is a guide based on your answers. Only the zakat authority can decide who receives zakat.</p>
       <Button onClick={() => setPage('referral')}>Ask the zakat authority</Button>
-    </FlowStep>
+      <Button kind="secondary" onClick={() => setPage('questions')}>Change answers</Button>
+    </>)
   }
 
-  return <FlowStep title="Zakat eligibility check" back={back} backLabel="Back">
+  return screen('Zakat eligibility', back, <>
     <p className="rw-note">Four quick questions. We do not save your answers unless you send a referral.</p>
     <form id="isl-eligibility" className="module-panel registration-form-card" onSubmit={check} noValidate>
       <Dropdown label="Monthly household income" value={answers.income} options={eligibilityOptions.income} onChange={value => edit('income', value)}/>
@@ -78,5 +82,5 @@ export function Eligibility({back, store, saveReferral}) {
     {store.referrals.length > 0 && <section className="rw-section"><h2>Your referrals</h2>
       <Rows label="Referrals">{store.referrals.map(item => <Row key={item.reference} icon="mail" title={item.reference} sub={item.state + ' · ' + item.date} chip={item.status}/>)}</Rows>
     </section>}
-  </FlowStep>
+  </>)
 }

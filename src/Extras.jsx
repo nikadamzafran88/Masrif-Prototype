@@ -1,12 +1,13 @@
 ﻿import { PayViews } from './PayViews'
 
 
-import { Button, Icon, Tile } from './ui'
+import { Button, Icon } from './ui'
 import { ModuleLanding } from './ModuleLanding'
 import { Cashback, RewardDelivery, Rewards } from './Rewards'
 import { Saving } from './Saving'
 import { Islamic } from './modules/islamic/Islamic'
 import './modules/ux.css'
+import { ExternalLink } from './ExternalLink'
 import { Takaful } from './modules/takaful/Takaful'
 import { Family } from './modules/family/Family'
 import { Fund } from './modules/education-fund/Fund'
@@ -21,21 +22,21 @@ import { CompanionPrayerHeader } from './CompanionPrayerHeader'
 
 import { modules, tools, companion } from './routes'
 import { visibleModules, canSee } from './roles'
+import { FeatureTrays } from './FeatureTrays'
 import { useRole } from './useRole'
 
-export function Extras({path,go,balance,newTransfer,onPayment,dark=false,onCompanionSummary,records=[],onCredit,onGive,onSpend}) {
+export function Extras({account,path,go,balance,newTransfer,onPayment,dark=false,onCompanionSummary,records=[],onCredit,onGive,onSpend}) {
  const [role] = useRole()
  if(path.startsWith('/modules/')&&!canSee(role,path.split('/')[2])) return <div className="stack"><p className="notice">This feature is not available for your role. You can change your role in Profile.</p><Button onClick={()=>go('/modules')}>Back to features</Button></div>
- if(path==='/modules') return <div className="two module-grid">{visibleModules(modules,role).map(([name,description,,slug])=><button className="feature-card" key={slug} onClick={()=>go('/modules/'+slug)}>
-   <span className="feature-card-top">
-     <img className="module-tile-art" src={'/masrif/module-'+slug+(dark?'-dark':'-light')+'.svg'} width="56" height="56" alt=""/>
-     <span className="feature-card-arrow"><Icon name="arrow" size={15}/></span>
-   </span>
-   <span className="feature-card-copy"><strong>{name}</strong><small>{description}</small></span>
- </button>)}</div>
+ if(path==='/modules') return <FeatureTrays list={visibleModules(modules,role)} go={go} dark={dark}/>
  if(path===companion) return <div className="stack companion-flow">
    <CompanionPrayerHeader onSummary={onCompanionSummary} onPrayerTimes={()=>go(companion+'/prayer-times')}/>
-   {['Reading & Duas','Worship Tools'].map((heading,index)=><section key={heading}><h2>{heading}</h2><div className="two companion-tiles">{tools.slice(index*4,index*4+4).map(([name,icon,slug])=><Tile key={name} icon={icon} label={slug?name:name+' · Coming soon'} disabled={!slug} onClick={()=>go(companion+'/'+slug)}/>)}</div></section>)}
+   {['Reading & Duas','Worship Tools'].map((heading,index)=><section key={heading}><h2>{heading}</h2><div className="companion-tiles">{tools.slice(index*4,index*4+4).map(([name,,slug])=>{
+     const art=<><img src={'/masrif/companion-'+(slug||'tahlil')+'.svg'} width="56" height="56" alt=""/><span>{name}</span></>
+     // Tahlil opens JAKIM's own booklet: its text may not be reproduced without their permission.
+     return slug?<button type="button" className="tile" key={name} onClick={()=>go(companion+'/'+slug)}>{art}</button>
+       :<ExternalLink key={name} className="tile" href="https://esiraj.islam.gov.my/document/136/view">{art}<small>JAKIM booklet</small></ExternalLink>
+   })}</div></section>)}
    <button className="module-row companion-reading" onClick={()=>go(companion+'/quran')}><span><strong>Continue reading</strong><small>{localStorage.getItem('masrif-reading') || 'Al-Fatihah'} · Verse 1</small></span><Icon name="arrow" size={18}/></button>
  </div>
  if(path.startsWith(companion+'/')) return <CompanionTool tool={path.split('/').at(-1)}/>
@@ -57,7 +58,7 @@ export function Extras({path,go,balance,newTransfer,onPayment,dark=false,onCompa
  if(path==='/modules/takaful') return <Takaful go={go} balance={balance} onSpend={onSpend}/>
  const module = modules.find(([, , ,slug])=>path==='/modules/'+slug)
  if(module) return <ModuleLanding slug={module[3]} dark={dark}/>
- if(path==='/pay'||path.startsWith('/pay/')) return <PayViews path={path} dark={dark} go={go} balance={balance} newTransfer={newTransfer} onPayment={onPayment}/>
+ if(path==='/pay'||path.startsWith('/pay/')) return <PayViews account={account} path={path} dark={dark} go={go} balance={balance} newTransfer={newTransfer} onPayment={onPayment}/>
  return <div className="stack"><p className="notice">This page is unavailable in the demo.</p><Button onClick={()=>go('/home')}>Return home</Button></div>
 }
 

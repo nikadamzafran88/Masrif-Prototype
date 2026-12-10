@@ -1,4 +1,4 @@
-/* SKEB ID rules: the rotating token, door access, class check-in, exam eligibility, tickets and the contact file.
+/* SKEB ID rules: the rotating token, library loans, results, class check-in, exam eligibility and tickets.
    Pure functions that take the time as a number of milliseconds, so they can be tested without the screens.
    A real launch checks tokens on a server and the readers decide; here the check runs on the same device. */
 
@@ -49,18 +49,44 @@ export function issue(placedAt, name, photo, validYears = 1) {
   return {number: newIdNumber(), seed: newSeed(), name, photo, placedAt, status: 'Issued', issued: isoDay(placedAt), validUntil: isoDay(until)}
 }
 
-/* ----- doors ----- */
+/* ----- library ----- */
 
-export function doorCheck(door, credential, now, {resident = true} = {}) {
-  const state = statusOf(credential, now)
-  if (state === 'none') return {ok: false, reason: 'You do not have a SKEB ID yet.'}
-  if (state === 'lost') return {ok: false, reason: 'This ID was reported lost.'}
-  if (state === 'pending') return {ok: false, reason: 'Your ID is still being confirmed by the school.'}
-  if (state === 'expired') return {ok: false, reason: 'This ID has expired.'}
-  if (door.residents && !resident) return {ok: false, reason: 'This door is for hostel residents only.'}
-  const minute = clockNow(now)
-  if (minute < minutesOf(door.from) || minute > minutesOf(door.to)) return {ok: false, reason: door.name + ' is open from ' + door.from + ' to ' + door.to + '.'}
-  return {ok: true, reason: ''}
+/* A student card comes with a student account. It opens once, when the school confirms the card, and stays
+   even if that card is later lost or replaced. Cards issued without consent open nothing. */
+export const studentNumber = credential => '0000 0000 ' + (5000 + (parseInt(credential.number.slice(4), 16) || 0) % 4000)
+export function studentAccountOf(store, now) {
+  if (store.account) return store.account
+  const credential = store.credential
+  if (!credential?.accountConsent || statusOf(credential, now) !== 'active') return null
+  return {number: studentNumber(credential), openedAt: isoDay(credential.placedAt)}
+}
+
+export const loanDays = 14
+export const loanLimit = 5
+const daysAfter = (iso, days) => { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + days); return isoDay(d) }
+
+export function borrow(bookId, loans, today) {
+  if (loans.some(loan => loan.due < today)) return {ok: false, reason: 'Return your overdue book first.'}
+  if (loans.some(loan => loan.bookId === bookId)) return {ok: false, reason: 'You already have this book.'}
+  if (loans.length >= loanLimit) return {ok: false, reason: 'You can borrow up to ' + loanLimit + ' books at a time.'}
+  return {ok: true, loan: {bookId, due: daysAfter(today, loanDays), renewed: false}}
+}
+/* One renewal, adding two weeks to the due date, and only before the book is overdue. */
+export function renew(loan, today) {
+  if (loan.due < today) return {ok: false, reason: 'This book is overdue. Return it at the counter.'}
+  if (loan.renewed) return {ok: false, reason: 'You have already renewed this book once.'}
+  return {ok: true, loan: {...loan, due: daysAfter(loan.due, loanDays), renewed: true}}
+}
+export const bookCode = book => 'SKEB-BOOK:' + book.id
+export const readBookCode = (payload, books) => books.find(book => bookCode(book) === payload) || null
+
+/* ----- results ----- */
+
+export const gradePoints = {'A': 4, 'A-': 3.67, 'B+': 3.33, 'B': 3, 'B-': 2.67, 'C+': 2.33, 'C': 2, 'D': 1, 'F': 0}
+/* Grade points weighted by credit hours. Rows are [code, name, grade, credits]. */
+export function pointAverage(rows) {
+  const credits = rows.reduce((sum, row) => sum + row[3], 0)
+  return credits ? (rows.reduce((sum, row) => sum + gradePoints[row[2]] * row[3], 0) / credits).toFixed(2) : '0.00'
 }
 
 /* ----- class check-in ----- */
@@ -105,33 +131,16 @@ export function register(event, registrations, today) {
 }
 export const newTicket = () => 'T-' + crypto.randomUUID().slice(0, 6).toUpperCase()
 
-/* ----- business card ----- */
 
-const clean = text => String(text || '').replace(/[\r\n;,\\]/g, ' ').trim()
-/* The contact file holds only the fields the student chose to share. */
-export function contactFile(card, name) {
-  const share = card.share || {}
-  const lines = ['BEGIN:VCARD', 'VERSION:3.0']
-  if (share.name) lines.push('FN:' + clean(name))
-  if (share.role && card.role) lines.push('TITLE:' + clean(card.role))
-  if (share.email && card.email) lines.push('EMAIL:' + clean(card.email))
-  if (share.phone && card.phone) lines.push('TEL:' + clean(card.phone))
-  if (share.link && card.link) lines.push('URL:' + clean(card.link))
-  lines.push('END:VCARD')
-  return lines.join('\r\n')
-}
+/* ----- attendance code ----- */
 
-/* ----- what a linked parent may see ----- */
-
-export const checkInEvents = store => [
-  ...store.attendance.map(entry => ({id: entry.id, kind: 'class', text: 'Checked in to ' + entry.name, at: entry.at})),
-  ...store.accessLog.filter(entry => entry.door === 'gate' && entry.ok).map(entry => ({id: entry.id, kind: 'gate', text: 'Entered the main gate', at: entry.at})),
-].sort((a, b) => b.at - a.at)
-
-/* Sharing is the student's choice. While it is on the parent sees everything new. After it is switched off the parent keeps
-   what was shared until that moment, unless the student also hides the past entries. Nothing was ever shared when it was never on. */
-export function visibleToParent(store) {
-  const since = store.hiddenBefore || 0
-  const upTo = store.shareWithParent ? Infinity : (store.sharedUntil || -1)
-  return checkInEvents(store).filter(entry => entry.at >= since && entry.at <= upTo)
+/* The code a lecturer shows: it names the class and the day, so an old photo of it will not check anyone in.
+   A real launch would also change it every few seconds and check it on a server. */
+export const attendanceCode = (session, now) => 'SKEB-ATT:' + session.id + ':' + isoDay(now)
+export function checkAttendanceCode(payload, session, now) {
+  const match = /^SKEB-ATT:([a-z0-9]+):(\d{4}-\d{2}-\d{2})$/.exec(payload || '')
+  if (!match) return {ok: false, reason: 'This is not an attendance code. Scan the one your lecturer shows.'}
+  if (match[1] !== session.id) return {ok: false, reason: 'This code is for a different class.'}
+  if (match[2] !== isoDay(now)) return {ok: false, reason: 'This code is from another day.'}
+  return {ok: true, reason: ''}
 }

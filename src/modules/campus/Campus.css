@@ -12,3 +12,153 @@
 .cp-menu-edit { display: grid; grid-template-columns: 1fr; gap: 8px; align-items: stretch; }
 .cp-price { display: grid; gap: 4px; font-size: .8rem; color: var(--muted); }
 .cp-price input { min-height: 44px; }
+
+/* ----- Location card: tells the student whether they are on campus ----- */
+.cp-where { display: grid; gap: 12px; padding: 16px; border-radius: var(--r-m, 12px); background: var(--bg); border: 1px solid var(--line); }
+.cp-where-top { display: flex; gap: 12px; align-items: flex-start; }
+.cp-where-top > span:last-child { display: grid; gap: 2px; min-width: 0; }
+.cp-where-top strong { font-size: var(--fs-l, 1rem); }
+.cp-where-top small { color: var(--muted); font-size: var(--fs-m, .875rem); line-height: 1.4; }
+.cp-where-icon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--tint); color: var(--accent); }
+.cp-where[data-state="on"] .cp-where-icon { background: var(--green); color: #fff; }
+.cp-demo { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.cp-demo > span { font-size: var(--fs-s, .75rem); font-weight: 600; color: var(--muted); margin-right: 2px; }
+.cp-demo button { min-height: 44px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: var(--fs-s, .75rem); cursor: pointer; }
+.cp-demo button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.cp-where-note { color: var(--muted); font-size: var(--fs-s, .75rem); }
+.cp-pay-from { margin: 0; color: var(--muted); font-size: var(--fs-m, .875rem); }
+.cp-pay-from b { color: var(--ink); font-weight: 600; }
+
+/* ----- Stall cards ----- */
+.cp-stalls { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.cp-stallcard { width: 100%; height: 100%; display: grid; align-content: start; gap: 4px; text-align: left; padding: 12px; border-radius: var(--r-m, 12px); border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; cursor: pointer; }
+.cp-stallcard[data-open="false"] { opacity: .78; }
+.cp-stallcard strong { font-size: var(--fs-m, .875rem); font-weight: 600; }
+.cp-stallcard small { color: var(--muted); font-size: var(--fs-s, .75rem); line-height: 1.35; }
+.cp-stallart { display: grid; place-items: center; overflow: hidden; width: 100%; height: 96px; margin-bottom: 4px; border-radius: var(--r-s, 8px); background: var(--tint); color: var(--accent); }
+.cp-stallcard .cp-stall-chips { justify-content: flex-start; margin-top: 4px; }
+@media (max-width: 340px) { .cp-stalls { grid-template-columns: minmax(0, 1fr); } }
+
+/* ----- Photos ----- */
+.cp-photo { width: 52px; height: 52px; border-radius: var(--r-s, 8px); object-fit: cover; flex: none; background: var(--tint); }
+.mk .nv-row:has(> .cp-photo) { grid-template-columns: 52px minmax(0, 1fr) auto; }
+.cp-stallart img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ----- Menu cards, like Market ----- */
+.cp-menu { list-style: none; margin: 0; padding: 0; }
+.cp-dish { height: 100%; grid-template-rows: auto 1fr auto; }
+.cp-dish-art { display: grid; place-items: center; aspect-ratio: 4 / 3; background: var(--tint); color: var(--accent); overflow: hidden; }
+.cp-dish-art img { width: 100%; height: 100%; object-fit: cover; }
+.cp-dish[data-sold] .cp-dish-art img { filter: grayscale(1); }
+.cp-dish-action { display: grid; justify-items: center; padding: 0 10px 10px; }
+.cp-dish-action small { color: var(--muted); font-size: var(--fs-s, .75rem); min-height: 44px; display: grid; align-items: center; }
+.cp-add { width: 100%; min-height: 44px; border-radius: 99px; border: 1.5px solid var(--accent); background: transparent; color: var(--accent); font: inherit; font-size: var(--fs-m, .875rem); font-weight: 700; cursor: pointer; }
+.cp-add:disabled { opacity: .45; cursor: not-allowed; border-color: var(--line); color: var(--muted); }
+.cp-dish .mk-qty { width: 100%; justify-content: space-between; }
+
+/* ----- Cart sheet, like Market ----- */
+.cp-photo-icon { display: grid; place-items: center; color: var(--accent); }
+.mk-cart .mk-line .cp-photo { width: 52px; height: 52px; }
+
+/* ----- Shop header ----- */
+.cp-shophead { display: grid; border-radius: var(--r-m, 12px); overflow: hidden; background: var(--soft); border: 1px solid var(--line); }
+.cp-cover { position: relative; display: grid; place-items: center; height: 150px; overflow: hidden; background: var(--tint); color: var(--accent); }
+.cp-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cp-cover-chips { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+.cp-cover-chips .mk-chip { background: var(--bg); box-shadow: 0 1px 4px #0003; }
+.cp-shophead-body { display: grid; gap: 12px; padding: 12px; }
+.cp-shop-line { display: flex; gap: 8px; align-items: flex-start; margin: 0; color: var(--muted); font-size: var(--fs-m, .875rem); line-height: 1.4; }
+.cp-shop-line svg { flex: none; margin-top: 2px; color: var(--accent); }
+.cp-shop-line b { color: var(--ink); font-weight: 600; }
+.cp-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.cp-facts > div { display: grid; align-content: start; gap: 2px; padding: 10px; border-radius: var(--r-s, 8px); background: var(--bg); border: 1px solid var(--line); min-width: 0; }
+.cp-facts dt { color: var(--muted); font-size: var(--fs-s, .75rem); }
+.cp-facts dd { margin: 0; font-size: var(--fs-m, .875rem); font-weight: 700; font-variant-numeric: tabular-nums; }
+.cp-facts small { color: var(--muted); font-size: var(--fs-s, .75rem); line-height: 1.3; }
+
+
+/* ----- Shop location: drawn map and directions ----- */
+.cp-place { display: grid; gap: 10px; }
+.cp-directions { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 48px; text-decoration: none; }
+.cp-sample { color: var(--muted); font-size: var(--fs-s, .75rem); }
+
+
+/* ----- Shop header as the page heading: full-width photo, then plain details, no card ----- */
+.cp-shophead { gap: 0; border: 0; border-radius: 0; background: none; overflow: visible; }
+.cp-shophead .cp-cover { margin: -18px -24px 0; height: 190px; }
+.cp-shophead-body { gap: 14px; padding: 14px 0 0; }
+.cp-facts { gap: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.cp-facts > div { padding: 12px 0 12px 14px; border: 0; border-radius: 0; background: none; }
+.cp-facts > div:first-child { padding-left: 0; }
+.cp-facts > div + div { border-left: 1px solid var(--line); }
+@media (max-width: 340px) { .cp-shophead .cp-cover { margin-left: -15px; margin-right: -15px; } }
+
+/* ----- Locked screen: Campus is for university students ----- */
+.cp-locked { display: grid; justify-items: center; gap: 12px; padding: 24px 4px; text-align: center; }
+.cp-locked h2 { margin: 0; font-size: var(--fs-xl, 1.25rem); }
+.cp-locked p { margin: 0; color: var(--muted); font-size: var(--fs-m, .875rem); line-height: 1.5; max-width: 32ch; }
+.cp-locked .button, .cp-locked .mk-switch { width: 100%; box-sizing: border-box; text-align: left; }
+.cp-locked .button { text-align: center; }
+
+/* ----- Orders and Bills: full-width status cards ----- */
+.cp-status { display: grid; gap: 10px; }
+.cp-statuscard { display: grid; border-radius: var(--r-m, 12px); background: var(--soft); border: 1px solid var(--line); overflow: hidden; }
+.cp-statusmain { display: flex; gap: 12px; align-items: flex-start; width: 100%; min-height: 88px; box-sizing: border-box; padding: 14px; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: transform .15s ease; }
+.cp-statusmain:active { transform: scale(.985); }
+.cp-statusicon { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--tint); color: var(--accent); }
+.cp-statustext { display: grid; gap: 3px; min-width: 0; flex: 1; }
+.cp-statustext small { color: var(--muted); font-size: var(--fs-s, .75rem); }
+.cp-statustext strong { font-size: var(--fs-l, 1rem); font-variant-numeric: tabular-nums; }
+.cp-statustext > span:not(.cp-steps) { color: var(--muted); font-size: var(--fs-m, .875rem); line-height: 1.35; }
+.cp-steps { display: flex; gap: 4px; margin: 4px 0 2px; }
+.cp-steps i { flex: 1; height: 6px; border-radius: 99px; background: var(--line); }
+.cp-steps i[data-on="true"] { background: var(--accent); }
+.cp-statusactions { display: flex; gap: 8px; padding: 0 14px 14px; }
+.cp-statusactions .button { flex: 1; min-height: 44px; }
+.cp-statuscard[data-state="ready"] { background: var(--green-bg); border-color: var(--green); }
+.cp-statuscard[data-state="ready"] .cp-statusicon { background: var(--green); color: #fff; }
+.cp-statuscard[data-state="ready"] .cp-steps i { background: var(--green); }
+.cp-statuscard[data-state="soon"] { border-color: #d98a0b; }
+.cp-statuscard[data-state="soon"] .cp-statusicon { background: #fdebc8; color: #8a5a00; }
+.cp-statuscard[data-state="overdue"] { border-color: var(--red, #c62828); }
+.cp-statuscard[data-state="overdue"] .cp-statusicon { background: var(--red-bg, #fde4e4); color: var(--red, #c62828); }
+.cp-statuscard[data-state="overdue"] .cp-statustext strong { color: var(--red, #c62828); }
+.cp-statuscard[data-state="paid"] .cp-statusicon { background: var(--green-bg); color: var(--green); }
+@media (prefers-reduced-motion: reduce) { .cp-statusmain { transition: none; } }
+
+/* ----- Location chooser ----- */
+.cp-pick { display: grid; gap: 8px; }
+.cp-pick button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 60px; padding: 10px 14px; border-radius: var(--r-m, 12px); border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.cp-pick button > span:first-child, .cp-pick button:not(:has(> span)) { display: grid; gap: 2px; }
+.cp-pick strong { font-size: var(--fs-m, .875rem); }
+.cp-pick small { color: var(--muted); font-size: var(--fs-s, .75rem); }
+.cp-pick button[aria-pressed="true"] { border-color: var(--accent); background: var(--tint); }
+
+/* ----- Order tracker: four labelled steps, like a delivery app ----- */
+.cp-track { display: flex; list-style: none; margin: 10px 0 0; padding: 0; }
+.cp-track li { flex: 1; position: relative; display: grid; justify-items: center; gap: 4px; font-size: var(--fs-s, .75rem); color: var(--muted); text-align: center; }
+.cp-track li::before { content: ""; position: absolute; top: 9px; right: 50%; width: 100%; height: 3px; background: var(--line); }
+.cp-track li:first-child::before { display: none; }
+.cp-track li[data-s="done"]::before, .cp-track li[data-s="now"]::before { background: var(--accent); }
+.cp-track i { position: relative; z-index: 1; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--bg); border: 2px solid var(--line); color: #fff; box-sizing: border-box; }
+.cp-track li[data-s="done"] i { background: var(--accent); border-color: var(--accent); }
+.cp-track li[data-s="now"] i { border-color: var(--accent); background: var(--bg); box-shadow: 0 0 0 4px var(--tint); animation: cp-pulse 1.6s ease-in-out infinite; }
+.cp-track li[data-s="now"] { color: var(--ink); font-weight: 700; }
+.cp-statuscard[data-state="ready"] .cp-track li[data-s="done"] i, .cp-statuscard[data-state="ready"] .cp-track li[data-s="now"] i { background: var(--green); border-color: var(--green); animation: none; box-shadow: none; }
+.cp-statuscard[data-state="ready"] .cp-track li[data-s="done"]::before, .cp-statuscard[data-state="ready"] .cp-track li[data-s="now"]::before { background: var(--green); }
+@keyframes cp-pulse { 50% { box-shadow: 0 0 0 7px transparent; } }
+@media (prefers-reduced-motion: reduce) { .cp-track li[data-s="now"] i { animation: none; } }
+
+/* ----- Review fixes: shorter banner, one card surface, small screens, dark mode ----- */
+.module-flow.cp .mk-slide { min-height: 152px; padding: 14px 24px 46px; }
+.module-flow.cp .mk-slide-text { width: 62%; gap: 6px; }
+.module-flow.cp .mk-slide-scene { top: 6px; bottom: 40px; width: 36%; }
+.module-flow.cp .mk-dots { bottom: 0; }
+.module-flow.cp .mk-slide-cta { margin-top: 2px; padding: 8px 18px; }
+.cp-statuscard { background: var(--bg); }
+.cp-statuscard[data-state="ready"] { background: var(--green-bg); }
+.cp-track li span { overflow-wrap: anywhere; }
+@media (max-width: 340px) { .cp-track li { font-size: .6875rem; } .cp-track li span { padding: 0 1px; } }
+.app.dark .cp-track li[data-s="done"] i, .app.dark .cp-track li[data-s="now"] i { color: #0f2417; }
+/* shorter banner so ordering comes sooner */
+.app:has(.mod-banner[data-module="campus"]) .module-flow .mk-hero .mk-slide { min-height: 206px; padding-top: 14px; padding-bottom: 40px; }

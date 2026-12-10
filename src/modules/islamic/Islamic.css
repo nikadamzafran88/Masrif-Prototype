@@ -1,19 +1,25 @@
-.isl-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.isl-tile { display: grid; gap: 4px; justify-items: start; align-content: start; text-align: left; padding: 12px; border-radius: 16px; background: var(--soft); border: 1px solid var(--line); color: var(--ink); min-height: 118px; }
-.isl-tile .tile-icon { margin-bottom: 4px; }
-.isl-tile small { color: var(--muted); font-size: .76rem; line-height: 1.35; }
+/* zakat leads, then the six ways to give */
+.isl .mod-banner:not([data-compact]) { padding-bottom: 52px; }
+.isl .mod-banner:not([data-compact]) svg { width: min(180px, 100%); }
+.isl-zakat { display: grid; gap: 8px; padding: 16px; border-radius: 16px; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 8px 24px #07173d1f; }
+.app.dark .isl-zakat { background: var(--soft); }
+.isl-zakat h2 { margin: 0; font-size: 1.2rem; }
+.isl-zakat p { margin: 0; color: var(--muted); font-size: .85rem; }
+.isl-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.module-flow.isl .isl-tile { display: grid; gap: 6px; justify-items: center; align-content: start; min-height: 96px; padding: 12px 4px 10px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: .8rem; font-weight: 700; line-height: 1.25; text-align: center; cursor: pointer; }
+.module-flow.isl .isl-tile:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.isl-art { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--band); }
+.isl-art svg { width: 40px; height: 40px; }
+.module-flow.isl .nv-li .nv-row:has(.isl-art) { grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; }
+.isl-featured-top { display: flex; align-items: center; gap: 12px; }
+.isl-when { color: var(--muted); font-size: .8rem; }
+.isl-ask { margin: 0; font-size: 1.15rem; line-height: 1.3; }
 .isl-featured { gap: 10px; }
 .isl-featured strong { font-size: 1.05rem; }
 .isl-eyebrow { color: var(--accent); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; font-size: .75rem; }
 .isl-progress { display: grid; gap: 6px; width: 100%; }
 .isl-progress small { color: var(--muted); font-size: .78rem; }
 .isl-help { gap: 8px; }
-.isl-causes { display: grid; gap: 10px; }
-.isl-cause { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 12px; text-align: left; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--soft); color: var(--ink); font: inherit; }
-.isl-cause > span { display: grid; gap: 3px; }
-.isl-cause small { color: var(--muted); font-size: .8rem; line-height: 1.35; }
-.isl-cause b { font-variant-numeric: tabular-nums; color: var(--accent); }
-.isl-cause .isl-progress { grid-column: 1 / -1; }
 .isl-presets { display: flex; gap: 8px; flex-wrap: wrap; }
 .isl-presets button { flex: 1 1 0; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--soft); color: var(--ink); font-weight: 700; }
 .isl-presets button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -26,3 +32,135 @@
 .isl-result[data-result="likely"] { border-left: 4px solid var(--green); }
 .isl-result[data-result="possible"] { border-left: 4px solid var(--accent); }
 .isl-result[data-result="unlikely"] { border-left: 4px solid var(--muted); }
+.nv-text .isl-progress { display: grid; margin-top: 12px; gap: 8px; }
+.module-flow.isl .nv-li .nv-row:has(.isl-progress) { padding-top: 16px; padding-bottom: 16px; }
+/* search, and each cause as its own card with a small gap */
+.isl-search { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--muted); }
+.isl-search:focus-within { outline: 3px solid var(--accent); outline-offset: 1px; }
+.module-flow.isl .isl-search input { flex: 1; min-width: 0; min-height: 44px; margin: 0; padding: 0; border: 0; outline: 0; background: none; color: var(--ink); font: inherit; }
+.module-flow.isl .nv-rows { display: grid; gap: 6px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.module-flow.isl .nv-li { border: 1px solid var(--line); border-radius: 14px; background: var(--bg); overflow: hidden; }
+.module-flow.isl .nv-li .nv-row { width: 100%; border: 0; padding-left: 12px; padding-right: 12px; }
+/* a fund's page, its record and a gift's trail */
+.isl-fund-head { display: flex; align-items: center; gap: 12px; }
+.isl-fund-head > span:last-child { display: grid; gap: 2px; min-width: 0; }
+.isl-fund-head small { color: var(--muted); }
+.isl-money { display: grid; gap: 8px; }
+.isl-money div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.isl-money small { color: var(--muted); }
+.isl-money strong, .isl-ledger b { font-variant-numeric: tabular-nums; }
+.isl-story { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--line); display: grid; gap: 16px; }
+.isl-story li { display: grid; gap: 2px; }
+.isl-story small { color: var(--muted); font-size: .76rem; }
+.isl-story span { color: var(--muted); font-size: .85rem; line-height: 1.4; }
+.isl-ledger { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.isl-ledger li { display: flex; justify-content: space-between; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; }
+.isl-ledger li > span { display: grid; gap: 2px; align-content: start; min-width: 0; }
+.isl-ledger li > span:last-child { justify-items: end; text-align: right; flex: none; }
+.isl-ledger strong { font-size: .88rem; }
+.isl-ledger small { color: var(--muted); font-size: .73rem; }
+.isl-ledger li:not([data-kind="out"]) b { color: var(--green); }
+.isl-ledger small.isl-waiting { color: var(--red); font-weight: 700; }
+.isl-trail { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.isl-trail li { display: flex; gap: 12px; align-items: start; }
+.isl-trail i { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--line); }
+.isl-trail li[data-done] i { border-color: var(--accent); background: var(--accent); color: var(--bg); }
+.isl-trail span { display: grid; gap: 2px; }
+.isl-trail small { color: var(--muted); }
+/* cover picture and article */
+.isl-cover { display: grid; place-items: center; min-height: 150px; border-radius: 18px; background: var(--band); }
+.isl-cover .isl-art { width: 130px; height: 130px; background: none; }
+.isl-cover .isl-art svg { width: 100%; height: 100%; }
+.module-flow.isl .isl-read { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.isl-read span { display: grid; gap: 2px; }
+.isl-read small, .isl-article > small { color: var(--muted); }
+.isl-article { display: grid; gap: 12px; }
+.isl-article h2 { margin: 0; font-size: 1.3rem; line-height: 1.25; }
+.isl-article p { margin: 0; line-height: 1.6; }
+/* the picture fills the left quarter and runs on underneath the white sheet that holds the words */
+.module-flow.isl .nv-li .nv-row:has(.isl-art) { position: relative; isolation: isolate; grid-template-columns: 25% minmax(0, 1fr) auto; align-items: stretch; gap: 0; min-height: 108px; padding: 0 12px 0 0; background: var(--bg); }
+.module-flow.isl .nv-row:has(.isl-art)::after { content: ""; position: absolute; z-index: -1; left: calc(25% - 40px); right: 0; top: 0; bottom: 0; background: linear-gradient(90deg, transparent, var(--bg) 48px); }
+.module-flow.isl .nv-row .isl-art { position: absolute; z-index: -2; left: 0; top: 0; bottom: 0; width: calc(25% + 24px); height: auto; overflow: hidden; border-radius: 0; background: var(--band); }
+.module-flow.isl .nv-row .isl-art svg { width: 92%; height: auto; margin-right: 6px; aspect-ratio: 1; }
+.module-flow.isl .nv-row:has(.isl-art) .nv-text { grid-column: 2; align-self: center; padding: 14px 0 14px 14px; }
+.module-flow.isl .nv-row:has(.isl-art) .nv-side { grid-column: 3; align-self: center; padding-left: 8px; }
+/* the six ways to give sit on frosted tiles, like the Features page */
+.isl-glass { display: block; width: 56px; height: 56px; }
+.isl-glass img { display: block; }
+.isl-glass img[data-mode="dark"], .dark .isl-glass img[data-mode="light"] { display: none; }
+.dark .isl-glass img[data-mode="dark"] { display: block; }
+/* cause pictures are drawn scenes that fill whatever frame they are given */
+.isl-art { overflow: hidden; }
+.isl-art img, .module-flow.isl .nv-row .isl-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.module-flow.isl .nv-row .isl-art { margin: 0; }
+.dark .isl-art img { filter: brightness(.82); }
+.isl-featured-top:has(.isl-art) { display: grid; gap: 10px; }
+.isl-featured-top .isl-art { width: 100%; height: 132px; border-radius: 16px; }
+.isl-cover .isl-art { width: 100%; height: 176px; border-radius: 18px; }
+/* start the fade later, so the subject of each picture stays clear */
+.module-flow.isl .nv-row:has(.isl-art)::after { left: calc(25% - 10px); background: linear-gradient(90deg, transparent, var(--bg) 30px); }
+.module-flow.isl .nv-row .isl-art img { width: calc(100% - 4px); }
+/* leave a clear gap between the end of the fade and the words */
+.module-flow.isl .nv-row:has(.isl-art) .nv-text { padding-left: 34px; }
+/* story highlights in the header: swipe between them */
+.module-flow.isl .mod-banner:has(.isl-hl) { padding: 60px 24px 10px; grid-template-columns: minmax(0, 1fr); }
+.module-flow.isl .mod-banner:has(.isl-hl) + * { margin-top: 0; }
+.isl-hl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; width: 100%; min-width: 0; }
+.isl-hl-track { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 18px; }
+.isl-hl-track::-webkit-scrollbar { display: none; }
+.isl-hl-slide { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; display: grid; padding: 0; border: 0; border-radius: 18px; overflow: hidden; background: var(--bg); color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+.isl-hl-slide img { display: block; width: 100%; height: 138px; object-fit: cover; }
+.dark .isl-hl-slide img { filter: brightness(.82); }
+.isl-hl-slide span { display: grid; gap: 2px; padding: 10px 14px 12px; align-content: start; }
+.isl-hl-slide small { color: var(--muted); font-size: .8rem; line-height: 1.35; min-height: 2.7em; }
+.isl-hl-slide:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.isl-hl-dots { display: flex; justify-content: center; }
+.isl-hl-dots button { width: 28px; height: 28px; padding: 0; border: 0; background: none; display: grid; place-items: center; }
+.isl-hl-dots button::before { content: ""; width: 7px; height: 7px; border-radius: 8px; background: var(--bi); opacity: .3; transition: width .2s; }
+.isl-hl-dots button[aria-current="true"]::before { width: 18px; opacity: 1; }
+/* the highlights fill the header edge to edge, with the words in the open sky */
+.module-flow.isl .mod-banner:has(.isl-hl) { padding: 52px 0 0; }
+.isl-hl { position: relative; gap: 0; }
+.isl-hl-track { gap: 0; border-radius: 0; }
+.isl-hl-slide { position: relative; border-radius: 0; background: var(--band); }
+.isl-hl-slide img { height: 290px; object-position: bottom; }
+.isl-hl-slide span { position: absolute; left: 0; top: 6px; max-width: 68%; padding: 0 0 0 24px; color: #0b246e; }
+.isl-hl-slide strong { font-size: 1.15rem; line-height: 1.25; }
+.isl-hl-slide small { color: #0b246e; min-height: 0; }
+.isl-hl-slide:focus-visible { outline-offset: -4px; }
+.isl-hl-dots { position: absolute; left: 0; right: 0; bottom: 0; }
+.isl-hl-dots button::before { background: #fff; opacity: .7; }
+.module-flow.isl .mod-banner:has(.isl-hl) + * { margin-top: 0; }
+/* zakat is the highlight of this page: the one dark card, with a gold button */
+.module-flow.isl .isl-zakat { display: grid; gap: 14px; padding: 18px; border: 0; border-radius: 22px; background: linear-gradient(150deg, #11635B, #093F3B); color: #fff; box-shadow: 0 10px 24px #07413a40; }
+.isl-zakat-top { display: flex; align-items: center; gap: 10px; }
+.isl-zakat-top > div { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.isl-zakat-top img { flex: none; width: 104px; height: 104px; }
+.module-flow.isl .isl-zakat h2 { margin: 0; font-size: .85rem; font-weight: 700; color: #9FE8DC; }
+.module-flow.isl .isl-zakat p { margin: 0; color: #CDEFE8; font-size: .85rem; }
+.module-flow.isl .isl-zakat .isl-zakat-status { color: #fff; font-size: 1.3rem; font-weight: 800; line-height: 1.25; }
+.isl-zakat-main { min-height: 48px; border: 0; border-radius: 14px; background: #FFD77A; color: #3D2A00; font: inherit; font-weight: 800; cursor: pointer; }
+.isl-zakat-main:active { background: #F5C453; }
+.isl-zakat-more { min-height: 44px; margin: -8px 0 -8px; border: 0; background: none; color: #CDEFE8; font: inherit; font-size: .85rem; text-decoration: underline; cursor: pointer; }
+.isl-zakat-main:focus-visible, .isl-zakat-more:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+/* the zakat card follows the page theme: mint and teal, light and dark */
+.module-flow.isl .isl-zakat { background: linear-gradient(150deg, #E3F7F2, #C3EBE3); color: var(--ink); border: 1px solid #0D6F6633; box-shadow: 0 8px 22px #0D6F6626; }
+.module-flow.isl .isl-zakat h2 { color: #0D6F66; }
+.module-flow.isl .isl-zakat p { color: #35615C; }
+.module-flow.isl .isl-zakat .isl-zakat-status { color: #0A3D38; }
+.isl-zakat-top img { border-radius: 50%; background: #0D6F66; }
+.isl-zakat-main { background: linear-gradient(180deg, #14877C, #0D6F66); color: #fff; }
+.isl-zakat-main:active { background: #0A5A53; }
+.isl-zakat-more { color: #0D6F66; }
+.isl-zakat-main:focus-visible, .isl-zakat-more:focus-visible { outline-color: #0A3D38; }
+.app.dark .module-flow.isl .isl-zakat { background: linear-gradient(150deg, #12463F, #0C312D); border-color: #7FE0D233; box-shadow: none; }
+.app.dark .module-flow.isl .isl-zakat h2, .app.dark .isl-zakat-more { color: #7FE0D2; }
+.app.dark .module-flow.isl .isl-zakat p { color: #BFE6DF; }
+.app.dark .module-flow.isl .isl-zakat .isl-zakat-status { color: #fff; }
+.app.dark .isl-zakat-main:focus-visible, .app.dark .isl-zakat-more:focus-visible { outline-color: #fff; }
+/* navy like the other main buttons, so the one action stands out on mint */
+.isl-zakat-main { background: #0B246E; color: #fff; }
+.isl-zakat-main:active { background: #081B54; }
+.app.dark .isl-zakat-main { background: #3157C9; }
+/* the dots are big enough to tap */
+.isl-hl-dots button { height: 44px; align-content: end; padding-bottom: 10px; }

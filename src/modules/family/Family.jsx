@@ -8,8 +8,6 @@ import { ConfirmDialog } from '../../ConfirmDialog'
 import { readDemo } from '../../demoStorage'
 import { addDemoAlert } from '../../profileDemo'
 import { money, parseAmount } from '../../demo'
-import { idKey, idStart } from '../id/data'
-import { visibleToParent } from '../id/service'
 import { categories, familyKey, familyStart, notShared, relations, sharedWithParent, shops } from './data'
 import { acceptInvite, categoryTotals, endLink, fmt, isoDay, monthStart, invitePayload, myChild, newInvite, parseLimit, payFromChild, readInvite, resumeAllowance, spendable, spentSince, weekStart } from './service'
 import { runDueAllowances } from './scheduler'
@@ -340,7 +338,7 @@ export function Family({go, balance = 0, onSpend, role = 'parent'}) {
     const waitingToEnd = me.requests.some(req => req.kind === 'End' && req.status === 'Pending')
     const can = spendable(me, today)
     const why = {wallet: 'That is everything in your wallet.', payment: 'The most for one payment.', day: 'What is left of today’s limit.', week: 'What is left of this week’s limit.'}[can.rule]
-    return <Page title="My wallet" go={go}>
+    return <Page title="SKEB Family" go={go}>
       <div className="balance-card fm-card" role="group" aria-label="My wallet">
         <small>{isLinked ? 'You can spend now' : 'Your wallet'}</small>
         <span className="balance-number">{money(isLinked ? can.amount : me.balance)}</span>
@@ -448,7 +446,6 @@ export function Family({go, balance = 0, onSpend, role = 'parent'}) {
 
   if (page === 'child' && child) {
     const [, label] = statusChip(child)
-    const shared = visibleToParent(readDemo(idKey, idStart))
     const missed = child.missedRuns || []
     const active = child.status === 'active'
     const since = period === 'This week' ? weekStart(today) : period === 'This month' ? monthStart(today) : '0000-00-00'
@@ -477,7 +474,6 @@ export function Family({go, balance = 0, onSpend, role = 'parent'}) {
           <div className="fm-two"><Button onClick={() => openSend(((child.allowance?.amount || 0) / 100).toFixed(2))}>Send it now</Button><Button kind="secondary" onClick={() => setChild(child.id, {missedRuns: []})}>Dismiss</Button></div></div>}
         <section className="rw-section"><h2>Spent this month</h2><p className="fm-total">{money(spentSince(child.records, monthStart(today)))}</p></section>
         <section className="rw-section"><h2>Latest</h2>{child.records.length > 0 ? <Rows label="Latest">{child.records.slice(0, 3).map(entry => <Txn key={entry.id} entry={entry}/>)}</Rows> : <p className="rw-note">No payments yet.</p>}</section>
-        {store.me === child.id && <section className="rw-section"><h2>Check-ins</h2>{shared.length === 0 ? <p className="rw-note">{child.name} has not shared check-ins. They choose this in SKEB ID.</p> : <Rows label="Check-ins">{shared.slice(0, 6).map(entry => <Row key={entry.id} icon="check" title={entry.text} sub={new Date(entry.at).toLocaleString('en-GB', {day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'})}/>)}</Rows>}</section>}
       </>}
 
       {tab === 'Activity' && <>

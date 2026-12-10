@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { isOpen, closedText, menuOf, lineTotal, cartLines, soldOutInCart, pickupSlots, stageOf, canCancel, canCollect, refundDue, settleStage, salesFor, activityRecord, activityText, queueNumber } from '../src/modules/campus/service.js'
-import { stalls } from '../src/modules/campus/data.js'
+import { stalls, campusSite, campuses } from '../src/modules/campus/data.js'
+import { distanceMeters, whereIs, whereAmI, campusAccess, distanceText, closesText, isBusy } from '../src/modules/campus/service.js'
 import { payFromChild, refundToChild } from '../src/modules/family/service.js'
 
 const [canteen, drinks, satay] = stalls
@@ -101,4 +102,42 @@ test('child wallet: the parent rules apply to campus payments and refunds put th
   assert.equal(blocked.child.records[0].status, 'Declined')
   assert.equal(payFromChild(child, {id: 'p3', name: 'x', category: 'Food and drink', amount: 0}, '2026-12-07').child, child)
   assert.equal(refundToChild(ok.child, {id: 'p4', name: 'Kantin Utama', category: 'Food and drink', amount: 950}, '2026-12-07').balance, 5000)
+})
+
+test('location: inside the radius is on campus, outside is away, with the distance', () => {
+  assert.equal(distanceMeters(campusSite, campusSite), 0)
+  const near = {lat: campusSite.lat + 0.002, lng: campusSite.lng}
+  assert.equal(whereIs(near, campusSite).state, 'on')
+  const far = {lat: campusSite.lat + 0.02, lng: campusSite.lng}
+  const result = whereIs(far, campusSite)
+  assert.equal(result.state, 'off')
+  assert.ok(result.meters > 2000 && result.meters < 2400)
+  assert.equal(distanceText(240), '240 m')
+  assert.equal(distanceText(2300), '2.3 km')
+})
+
+test('shop details: closing time text and how busy the stall is', () => {
+  assert.equal(closesText(canteen, 17 * 60 + 35), 'Closes in 25 min')
+  assert.equal(closesText(canteen, 12 * 60), 'Closes at 18:00')
+  assert.equal(isBusy(canteen, 0), false)
+  assert.equal(isBusy(canteen, 2), false)
+  assert.equal(isBusy(canteen, 3), true)
+  assert.equal(isBusy(satay, 0), true)
+})
+
+test('campus access: students need a confirmed ID, parents a linked child, anyone else is locked out', () => {
+  assert.equal(campusAccess({role: 'student', idActive: true, hasFamily: false}), 'student')
+  assert.equal(campusAccess({role: 'student', idActive: false, hasFamily: true}), 'locked')
+  assert.equal(campusAccess({role: 'student', idActive: false, demoStudent: true}), 'student')
+  assert.equal(campusAccess({role: 'parent', hasFamily: true}), 'bills')
+  assert.equal(campusAccess({role: 'parent', hasFamily: false}), 'locked')
+  assert.equal(campusAccess({role: 'merchant'}), 'stall')
+})
+
+test('location: the nearest campus decides which shops show, and it must be inside the circle', () => {
+  const [home, other] = campuses
+  assert.deepEqual(whereAmI({lat: other.lat + 0.001, lng: other.lng}, campuses).campusId, 'pts')
+  assert.equal(whereAmI({lat: other.lat + 0.001, lng: other.lng}, campuses).state, 'on')
+  assert.equal(whereAmI({lat: home.lat + 0.001, lng: home.lng}, campuses).campusId, 'uos')
+  assert.equal(whereAmI({lat: 3.5, lng: 102.5}, campuses).state, 'off')
 })

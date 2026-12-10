@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Button, Icon } from './ui'
 import { Dropdown } from './Dropdown'
 import { Skeleton } from './Skeleton'
+import { englishDate, hijriText } from './prayerDates'
 
 const timeZone = 'Asia/Kuala_Lumpur'
 const masihiDate = new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone})
@@ -11,7 +12,7 @@ const clock = new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',s
 const liveClock = new Intl.DateTimeFormat('en-MY',{hour:'numeric',minute:'2-digit',second:'2-digit',hour12:true,timeZone})
 const apiDate = new Intl.DateTimeFormat('en-US',{day:'2-digit',month:'short',year:'numeric',timeZone})
 const monthKey = new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',timeZone})
-const endpoint = 'https://www.e-solat.gov.my/index.php?r=esolatApi/takwimsolat&period=month&zone='
+const endpoint = 'https://www.e-solat.gov.my/index.php?r=esolatApi/takwimsolat&period=year&zone='
 const cityKey = 'masrif-demo-prayer-city'
 const prayers = [['Fajr','fajr'],['Dhuhr','dhuhr'],['Asr','asr'],['Maghrib','maghrib'],['Isha','isha']]
 const cities = [
@@ -77,7 +78,7 @@ export function CompanionPrayerHeader({onPrayerTimes,onSummary,full=false}) {
        if (!response.ok) throw new Error('Prayer times unavailable')
        const data=await response.json()
        if (!Array.isArray(data.prayerTime)||!data.prayerTime.length) throw new Error('No timetable')
-       if (!abort.signal.aborted)setResult({key,days:data.prayerTime})
+       if (!abort.signal.aborted)setResult({key,days:data.prayerTime.map(day=>({...day,date:englishDate(day.date)}))})
      } catch {
        if (!abort.signal.aborted||abort.signal.reason==='timeout')setResult({key,error:true})
      } finally {clearTimeout(timer)}
@@ -108,13 +109,13 @@ export function CompanionPrayerHeader({onPrayerTimes,onSummary,full=false}) {
    <section className="prayer-header" aria-label="Prayer overview">
      <div className="prayer-meta">
        <div className="prayer-location"><Icon name="pin" size={18}/><span><strong>{label}</strong><small>{choice?'Selected location':detected?'Detected area':'Default location'}</small></span></div>
-       <div className="prayer-dates"><strong>{hijriDate.format(now)}</strong><small><time dateTime={now.toISOString()}>{masihiDate.format(now)}</time></small></div>
+       <div className="prayer-dates"><strong>{hijriText(days.find(day=>day.date===formatApiDate(now))?.hijri) || hijriDate.format(now)}</strong><small><time dateTime={now.toISOString()}>{masihiDate.format(now)}</time></small></div>
      </div>
      <div className="prayer-next">
-       <time className="companion-live-clock" dateTime={now.toISOString()} aria-label="Current Malaysia time">{liveClock.format(now)}</time>
-       {full
-         ? current ? <small>{next ? 'Next prayer · '+next.name+' · In '+countdown : 'Next prayer time unavailable'}</small> : <Skeleton className="skeleton-line prayer-next-skeleton"/>
-         : <button className="text-button prayer-link" onClick={onPrayerTimes}>{next ? 'Next prayer · '+next.name+' · In '+countdown : 'View prayer times'}</button>}
+       {next ? <><strong className="prayer-big">{next.name} {next.time}</strong><small>Next prayer · in {countdown}</small></>
+         : current ? <strong className="prayer-big">Next prayer time unavailable</strong> : <Skeleton className="skeleton-line prayer-next-skeleton"/>}
+       <small className="prayer-now">Now <time className="companion-live-clock" dateTime={now.toISOString()} aria-label="Current Malaysia time">{liveClock.format(now)}</time></small>
+       {!full&&<button type="button" className="prayer-all" onClick={onPrayerTimes}>All prayer times</button>}
      </div>
      {!current&&<div className="prayer-times prayer-loading" role="status">
        <span className="loading-label">Loading prayer timetable</span>

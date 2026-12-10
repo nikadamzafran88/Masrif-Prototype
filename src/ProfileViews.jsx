@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Button, Icon } from './ui'
-import { profileLinks } from './routes'
 import { ChangeDemoPin, DemoLegal, PersonalDetails, SupportDesk } from './ProfileWorkflows'
 import { demoContactKey, lockKey, nameInitials, signedInKey, signedOutKey } from './demoAuth'
 import { alertsKey, addDemoAlert, biometricKey, setMarketingPreference } from './profileDemo'
@@ -10,6 +9,12 @@ import { DeleteDemoAccount } from './PrivacyPages'
 import { roles } from './roles'
 import { useRole } from './useRole'
 
+/* The menu, grouped. Add card lives on Cards and Devices lives in Security. */
+const menuGroups = [
+  ['Account', [['Personal details','personal','user'],['Cards','cards','card']]],
+  ['Security', [['Security','security','lock'],['Notification settings','notifications','bell']]],
+  ['Support', [['Help and support','help','help'],['Legal','legal','book'],['App settings','settings','settings']]],
+]
 const appearanceLabels = {System:'Use device settings',Light:'Light',Dark:'Dark'}
 const notices = [
   ['payment','Payments','Payment successful','RM 150.00 to Ahmad Rahman','10:12'],
@@ -34,9 +39,9 @@ const reports = {
  pin: { title:'I shared my PIN or a code', detail:'Change your PIN and report the incident.' },
 }
 
-function ProfileRow({title,detail,onClick,trailing}) {
- const content=<><span><strong>{title}</strong>{detail&&<small>{detail}</small>}</span>{trailing??(onClick&&<Icon name="arrow" size={16}/>)}</>
- return onClick?<button className="module-row profile-row" onClick={onClick}>{content}</button>:<div className="module-row profile-row">{content}</div>
+function ProfileRow({title,detail,onClick,trailing,icon,danger}) {
+ const content=<>{icon&&<span className="profile-icon" aria-hidden="true"><Icon name={icon} size={20}/></span>}<span><strong>{title}</strong>{detail&&<small>{detail}</small>}</span>{trailing??(onClick&&<Icon name="arrow" size={16}/>)}</>
+ return onClick?<button className={'module-row profile-row'+(danger?' profile-danger':'')} onClick={onClick}>{content}</button>:<div className="module-row profile-row">{content}</div>
 }
 
 export function ProfileMenu({go,dark,applyAppearance}) {
@@ -45,10 +50,11 @@ export function ProfileMenu({go,dark,applyAppearance}) {
  const name = readDemo(demoContactKey,{})?.name || 'Adam Zafran'
  return <section className="stack profile-menu" aria-label="Profile options">
    <div className="profile-card"><span className="avatar" aria-hidden="true">{nameInitials(name)}</span><div><h2>{name}</h2><p>Atlas ••4812</p></div></div>
-   <div className="module-panel role-switch"><h3 id="role-heading">Use SKEB as</h3><div className="rw-chips" role="group" aria-labelledby="role-heading">{roles.map(item=><button type="button" key={item.id} aria-pressed={role===item.id} onClick={()=>setRole(item.id)}>{item.name}</button>)}</div><small>{roles.find(item=>item.id===role).detail}. In the prototype you switch role here. In the real app it comes from your account.</small></div>
-   {profileLinks.map(([label,slug])=><ProfileRow title={label} key={slug} onClick={()=>go('/profile/'+slug)}/>)}
-   <div className="module-row profile-row theme-row"><span><strong id="theme-label">Dark mode</strong><small>{dark?'On. Easier on the eyes at night.':'Off. Using the light look.'}</small></span>
-     <button type="button" role="switch" className="theme-switch" aria-checked={dark} aria-labelledby="theme-label" onClick={()=>applyAppearance(dark?'Light':'Dark')}><span aria-hidden="true"/></button></div>
+   {menuGroups.map(([group,rows])=><div className="profile-group" role="group" aria-label={group} key={group}><h3>{group}</h3><div className="profile-list">{rows.map(([label,slug,icon])=><ProfileRow title={label} icon={icon} key={slug} onClick={()=>go('/profile/'+slug)}/>)}</div></div>)}
+   <div className="profile-list"><div className="module-row profile-row theme-row"><span className="profile-icon" aria-hidden="true"><Icon name="moon" size={20}/></span><span><strong id="theme-label">Dark mode</strong><small>{dark?'On. Easier on the eyes at night.':'Off. Using the light look.'}</small></span>
+     <button type="button" role="switch" className="theme-switch" aria-checked={dark} aria-labelledby="theme-label" onClick={()=>applyAppearance(dark?'Light':'Dark')}><span aria-hidden="true"/></button></div></div>
+   <div className="module-panel role-switch"><h3 id="role-heading">Use SKEB as</h3><div className="rw-chips" role="group" aria-labelledby="role-heading">{roles.map(item=><button type="button" key={item.id} aria-pressed={role===item.id} onClick={()=>setRole(item.id)}>{item.name}</button>)}</div><small>Demo only. In the real app your role comes from your account.</small></div>
+   <div className="profile-group" role="group" aria-label="Credits"><h3>Credits</h3><div className="module-panel profile-credits"><p>Icons and illustrations by <a href="https://icons8.com" target="_blank" rel="noreferrer">Icons8</a>.</p></div></div>
    <button className="button logout-row" onClick={()=>setConfirmLogout(true)}>Log out</button>
    {confirmLogout&&<ConfirmDialog title="Log out of SKEB?" action="Log out" onConfirm={()=>{sessionStorage.removeItem(signedInKey);sessionStorage.setItem(signedOutKey,'true');go('/login',true)}} onCancel={()=>setConfirmLogout(false)}><p>You’ll need to sign in again to continue.</p></ConfirmDialog>}
  </section>
@@ -65,7 +71,7 @@ export function ProfilePage({section,go,appearance,applyAppearance,records,reset
  if(section==='settings') return <section className="stack"><h2>Preferences</h2>
   <ProfileRow title={'Appearance · '+(appearanceLabels[choice]||appearanceLabels.System)} onClick={open('settings/appearance')}/>
   <ProfileRow title="Language · English" onClick={open('settings/language')}/>
-  <ProfileRow title="Delete account" detail="Remove saved SKEB demo data" onClick={open('settings/delete-account')}/>
+  <ProfileRow title="Delete account" detail="Remove saved SKEB demo data" danger onClick={open('settings/delete-account')}/>
   <details className="profile-disclosure"><summary>Demo controls</summary><Button kind="secondary" onClick={()=>setConfirmReset(true)}>Reset demo account</Button></details>
   {confirmReset&&<ConfirmDialog title="Reset the demo account?" action="Reset demo account" onConfirm={reset} onCancel={()=>setConfirmReset(false)}><p>This clears demo transactions, applications, support tickets and preferences on this device.</p></ConfirmDialog>}
  </section>
@@ -158,7 +164,7 @@ function Faq() {
 
 function Preference({name,detail,storageKey,defaultOn=false,onChange}) {
  const [enabled,setEnabled]=useState(()=>localStorage.getItem(storageKey)==null?defaultOn:localStorage.getItem(storageKey)==='true')
- return <label className="module-row profile-row"><span><strong>{name}</strong>{detail&&<small>{detail}</small>}</span><input type="checkbox" checked={enabled} onChange={event=>{setEnabled(event.target.checked);localStorage.setItem(storageKey,String(event.target.checked));onChange?.(event.target.checked)}}/></label>
+ return <div className="module-row profile-row"><span><strong>{name}</strong>{detail&&<small>{detail}</small>}</span><button type="button" role="switch" className="theme-switch" aria-checked={enabled} aria-label={name} onClick={()=>{const next=!enabled;setEnabled(next);localStorage.setItem(storageKey,String(next));onChange?.(next)}}><span aria-hidden="true"/></button></div>
 }
 
 export function Inbox({id,go}) {

@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Button, Icon } from './ui'
 import { Dropdown } from './Dropdown'
+import { demoContactKey } from './demoAuth'
+import { readDemo } from './demoStorage'
 
-const cardholder = 'AISYAH BINTI AHMAD'
 const selectedCardKey = 'masrif-selected-card'
 const addedCardsKey = 'masrif-added-cards'
 const initialCards = [
@@ -27,7 +28,8 @@ function cardScrollLeft(panel, slot) {
   return slot.offsetLeft - (panel.clientWidth - slot.offsetWidth) / 2
 }
 
-export function CardViews({details, openDetails, done}) {
+export function CardViews({details, openDetails, done, addCard}) {
+  const cardholder = readDemo(demoContactKey,{})?.name || 'Adam Zafran'
   const [cards] = useState(readCards)
   const [initialIndex] = useState(()=>Math.max(0,cards.findIndex(card=>card.id===sessionStorage.getItem(selectedCardKey))))
   const [selectedIndex, setSelectedIndex] = useState(initialIndex)
@@ -152,6 +154,7 @@ export function CardViews({details, openDetails, done}) {
       <span><strong>Freeze card</strong><small>Confirm before each change</small></span><span className="card-switch" aria-hidden="true"/>
     </button>
     <Button kind="secondary" onClick={openDetails}>View card details</Button>
+    <Button kind="secondary" onClick={addCard}>Add card</Button>
     <dialog ref={dialog} className="sheet" aria-labelledby="card-freeze-title" onClick={event=>{if(event.target===dialog.current)dialog.current.close()}}>
       <div className="sheet-body stack">
         <div className="handle"/>

@@ -29,8 +29,8 @@ async function decodeImage(url) {
 }
 
 /* With onRead, the scanner only hands back the text of the code, for screens other than Pay. */
-export function QrScanner({onContinue, merchant, onRead}) {
-  const [running,setRunning] = useState(false)
+export function QrScanner({onContinue, merchant, onRead, autoStart = false}) {
+  const [running,setRunning] = useState(()=>autoStart && Boolean(navigator.mediaDevices?.getUserMedia))
   const [cameraReady,setCameraReady] = useState(false)
   const [reading,setReading] = useState(false)
   const [result,setResult] = useState('')
@@ -144,7 +144,7 @@ export function QrScanner({onContinue, merchant, onRead}) {
     return <div className="stack">
     <section className="module-panel" role="status">
       <h2>{result.kind==='expired'?'Cashier code expired':'QR code read'}</h2>
-      <p>{cashier?'Use Show to pay to simulate a cashier checkout.':result.kind==='sample'||result.kind==='receive'
+      <p>{cashier?'Use Pay at cashier to simulate a cashier checkout.':result.kind==='sample'||result.kind==='receive'
         ? result.name || merchant : 'This QR code will be used with the demo merchant, '+merchant+'.'}</p>
       <small>Demo payment only. No money will move.</small>
     </section>

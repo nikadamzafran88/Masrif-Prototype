@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Button } from '../../ui'
 import { money, parseAmount } from '../../demo'
-import { menuOf, salesFor, stageOf, ordersFor, queueNumber } from './service'
+import { menuOf, salesFor, stageOf, ordersFor, queueNumber, slotWords } from './service'
 import { myStall, stalls } from './data'
 import { ModuleHero, Row, Rows } from '../native'
 import { ModuleBanner } from '../banner'
@@ -24,14 +24,14 @@ export function Merchant({go, store, now, today, onAction, onMenu, onLunch}) {
   const open = mine.filter(order => !['Collected', 'Declined', 'Cancelled'].includes(stageOf(order, now, stall)))
   const sales = salesFor(store.orders, myStall, today, now, stall)
   const menu = menuOf(stall, store.menu)
-  return <div className="module-flow rw cp">
+  return <div className="module-flow rw mk cp">
     <ModuleBanner slug="campus" title="SKEB Campus" go={go}/>
     <ModuleHero label={stall.name + ' · sales today'} value={money(sales.sales)} sub={sales.orders + (sales.orders === 1 ? ' order' : ' orders') + ' · ' + open.length + ' open'} note="Merchant"/>
     <div className="segments" role="group" aria-label="Merchant sections">{[['orders', 'Orders'], ['menu', 'Menu'], ['sales', 'Sales']].map(([id, label]) => <button type="button" key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}</div>
     {tab === 'orders' && (mine.length === 0 ? <p className="rw-note">No orders yet. Orders placed by a student on this device appear here.</p> : <Rows label="Orders">{mine.map(order => {
       const stage = stageOf(order, now, stall)
       const actions = stage === 'Sent' ? [['accept', 'Accept'], ['decline', 'Decline']] : stage === 'Accepted' ? [['preparing', 'Start preparing'], ['decline', 'Decline']] : stage === 'Preparing' ? [['ready', 'Mark ready']] : []
-      return <Row key={order.id} icon="bag" title={order.ref + ' · ' + queueNumber(order)} sub={order.lines.map(line => line.qty + ' × ' + line.name).join(', ') + ' · pickup ' + order.slot} amount={money(order.total)} chip={stage} tone={tone(stage)}
+      return <Row key={order.id} icon="bag" title={order.ref + ' · ' + queueNumber(order)} sub={order.lines.map(line => line.qty + ' × ' + line.name).join(', ') + ' · pickup ' + slotWords(order.slot)} amount={money(order.total)} chip={stage} tone={tone(stage)}
         aside={actions.length > 0 && <span className="cp-order-side">{actions.map(([action, label]) => <Button kind="secondary" key={action} onClick={() => onAction(order, action)}>{label}</Button>)}</span>}/>
     })}</Rows>)}
     {tab === 'menu' && <><div className="rw-list">{menu.map(entry => <div className="rw-item cp-menu-edit" key={entry.id}><span><strong>{entry.name}</strong><small>{entry.sold ? 'Sold out' : 'Available'}</small></span>
@@ -44,6 +44,6 @@ export function Merchant({go, store, now, today, onAction, onMenu, onLunch}) {
       <div className="rw-item"><span><strong>Collected, ready to pay out</strong><small>Paid to your bank the next working day</small></span><b>{money(sales.payout)}</b></div>
       <div className="rw-item"><span><strong>Still to collect</strong><small>Paid out once the student collects</small></span><b>{money(sales.waiting)}</b></div>
       <p className="rw-note">Declined and cancelled orders are paid back to the student and are not counted.</p></div>}
-    <label className="mk-switch"><input type="checkbox" checked={store.lunch} onChange={event => onLunch(event.target.checked)}/><span><strong>Pretend it is lunchtime (12:00)</strong><small>For showing the stalls as open at any hour.</small></span></label>
+    <label className="mk-switch"><input type="checkbox" checked={store.lunch} onChange={event => onLunch(event.target.checked)}/><span><strong>Demo: pretend it is lunchtime (12:00)</strong><small>For showing the stalls as open at any hour.</small></span></label>
   </div>
 }

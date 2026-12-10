@@ -1,4 +1,10 @@
 const paths = {
+ pencil:'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',
+ store:'M4 4h16l1 5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 12v8h14v-8M10 20v-4h4v4',
+ calendar:'M4 6h16v14H4zM4 10h16M8 3v5m8-5v5',
+ message:'M4 5h16v11H10l-5 4v-4H4zM8 10h8',
+ share:'M12 15V3m-4 4 4-4 4 4M6 11H5v10h14V11h-1',
+ cap:'M12 4 2 9l10 5 10-5zM6 11v5c0 4 12 4 12 0v-5M22 9v6',
  medical:'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',
  suitcase:'M4 8h16v12H4zM9 8V4h6v4M8 8v12m8-12v12',
  alert:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 7v6m0 4h.01',
@@ -36,6 +42,17 @@ const paths = {
  calculator:'M5 3h14v18H5zM8 6h8v3H8zM8 13h1m3 0h1m3 0h1M8 17h1m3 0h1m3 0h1',
  home:'M3 10l9-7 9 7v11h-6v-6H9v6H3z', account:'M3 8h18v13H3zM3 8l15-5v5M16 14h2', scan:'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M7 12h10', grid:'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z', user:'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-2a8 8 0 0 1 16 0v2', bell:'M5 17h14l-2-3V9A5 5 0 0 0 7 9v5zm5 4h4', eyeOff:'M3 3l18 18M9.8 6.3A11 11 0 0 1 12 6c6 0 10 6 10 6a18 18 0 0 1-3.1 3.4M6.1 7.7A18 18 0 0 0 2 12s4 6 10 6a10 10 0 0 0 4.2-.9M10 10a2.8 2.8 0 0 0 4 4', eye:'M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12Zm13 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z', book:'M12 5v15M3 4c4 0 6 0 9 2 3-2 5-2 9-2v14c-4 0-6 0-9 2-3-2-5-2-9-2z', heart:'M12 20 4 12C-2 6 6 1 12 7c6-6 14-1 8 5z', compass:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0Zm-6-4-2 6-6 2 2-6z', pin:'M19 9c0 5-7 12-7 12S5 14 5 9a7 7 0 1 1 14 0Zm-5 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z', arrow:'M4 12h15m-6-6 6 6-6 6', back:'M20 12H5m6-6-6 6 6 6', plus:'M5 12h14m-7-7v14', transfer:'M4 7h15l-4-4m4 14H4l4 4', more:'M4 12h1m6 0h1m6 0h1', in:'M18 6 6 18m0-9v9h9', out:'M6 18 18 6m-9 0h9v9', close:'m6 6 12 12M18 6 6 18', spark:'M12 2v20M2 12h20M5 5l14 14M19 5 5 19'
 }
+/* Symbols for the Home actions. */
+Object.assign(paths, {
+  coinBack:'M4 12a8 8 0 1 0 2.4-5.7M4 3.5v3.8h3.8M12 8.2a3.8 3.8 0 1 0 0 7.6a3.8 3.8 0 1 0 0-7.6M12 10.4v3.2',
+  savingJar:'M8 3h8v3H8zM8 6c-1.8 1-3 2.6-3 5v7a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-7c0-2.4-1.2-4-3-5M12 10.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7M12 12.5v3',
+  qr:'M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7.5 7.5H11V11H7.5zM13 7.5h3.5V11H13zM7.5 13H11v3.5H7.5zM13.5 13.5h.01M16.5 13.5h.01M13.5 16.5h.01M16.5 16.5h.01',
+  userPlus:'M10 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8M3 20c0-3.9 3.1-6 7-6c1.4 0 2.7.3 3.8.9M18 14v6M15 17h6',
+  briefcase:'M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18M12 12v2',
+})
+paths.moon = 'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z'
+paths.myQr = 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5zM20 14h.01M14 20h.01'
+paths.barcode = 'M3 6v12M6.5 6v12M10 6v9M13 6v9M16.5 6v12M21 6v12M10 18h.01M13 18h.01'
 export function Icon({name, size=22}) {
  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]}/></svg>
 }

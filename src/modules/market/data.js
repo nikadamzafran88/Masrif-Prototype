@@ -39,6 +39,15 @@ export const products = {
   m8: [item('p21', 'Study guide: Accounting', 3900, 3400, 'Second edition', 'book', 'guide'), item('p22', 'Quran stand (wood)', 4200, null, 'Folds flat', 'book', 'stand'), item('p23', 'Journal notebook', 1800, 1500, 'Dotted pages', 'book', 'journal')],
 }
 
+/* Food shops show a menu: each item sits in a section and may have paid extras. */
+export const menuSections = ['Meals', 'Drinks', 'Snacks']
+export const isFood = merchant => merchant.category === 'Food and drink'
+const eggs = [{name: 'Fried egg', price: 100}, {name: 'Extra sambal', price: 50}]
+const menu = {p1: ['Drinks'], p2: ['Drinks'], p3: ['Meals', eggs], p4: ['Meals'], p5: ['Meals', eggs], p6: ['Meals', [{name: 'Extra rice', price: 150}]], p7: ['Drinks'],
+  p14: ['Snacks'], p15: ['Snacks'], p16: ['Snacks'], p17: ['Snacks'], p18: ['Snacks']}
+for (const entry of Object.values(products).flat()) if (menu[entry.id]) [entry.section, entry.addons = []] = menu[entry.id]
+export const extrasPrice = (product, extras = []) => (product.addons || []).filter(addon => extras.includes(addon.name)).reduce((sum, addon) => sum + addon.price, 0)
+
 export const promos = [
   {code:'STUDENT10', title:'10% off for students', text:'Up to RM 10 off orders of RM 20 or more. Needs verified student status.', rule:'student'},
   {code:'CAMPUS5', title:'RM 5 off on campus', text:'RM 5 off orders of RM 30 or more from campus shops.', rule:'campus'},
@@ -48,20 +57,20 @@ export const promos = [
 /* Who the buyer is dealing with. Sample details; a real launch collects and checks them before a shop goes live. */
 const trader = (legalName, registration, address, slug) => ({legalName, registration, address, email: slug + '@example.com', phone: '+60 3-0000 0000'})
 const traders = {
-  m1: trader('Seri Kopi Enterprise', 'SAMPLE-SSM-0001', 'Student centre, University of Sample', 'kopiseri'),
-  m2: trader('Nusantara Food Enterprise', 'SAMPLE-SSM-0002', 'Campus canteen, University of Sample', 'nusantara'),
-  m3: trader('Campus Bookshop Sdn. Bhd.', 'SAMPLE-SSM-0003', 'Library block, University of Sample', 'bookshop'),
+  m1: trader('Seri Kopi Enterprise', 'SAMPLE-SSM-0001', 'Student centre, UMPSA', 'kopiseri'),
+  m2: trader('Nusantara Food Enterprise', 'SAMPLE-SSM-0002', 'Campus canteen, UMPSA', 'nusantara'),
+  m3: trader('Campus Bookshop Sdn. Bhd.', 'SAMPLE-SSM-0003', 'Library block, UMPSA', 'bookshop'),
   m4: trader('TechNest Trading', 'SAMPLE-SSM-0004', 'Seksyen 7, Shah Alam, Selangor', 'technest'),
   m5: trader('Madu Hutan Asli Enterprise', 'SAMPLE-SSM-0005', 'Raub, Pahang', 'maduhutan'),
-  m6: trader('Azlina (student seller)', 'Student ID checked (sample)', 'Hostel block C, University of Sample', 'azlina'),
+  m6: trader('Azlina (student seller)', 'Student ID checked (sample)', 'Hostel block C, UMPSA', 'azlina'),
   m7: trader('Nadia (student seller)', 'Student ID checked (sample)', 'Kuala Lumpur', 'nadia'),
   m8: trader('Pustaka Ilmu Enterprise', 'SAMPLE-SSM-0008', 'Bandar Baru Bangi, Selangor', 'pustakailmu'),
-  [sellerId]: trader('Adam (student seller)', 'Student ID checked (sample)', 'On campus, University of Sample', 'adamcorner'),
+  [sellerId]: trader('Adam (student seller)', 'Student ID checked (sample)', 'On campus, UMPSA', 'adamcorner'),
 }
 export const traderOf = merchantId => traders[merchantId]
 
 export const reasons = ['Item not received', 'Item not as described', 'Wrong item', 'Quality problem', 'Other']
-export const schools = ['University of Sample', 'Sample College', 'Sample Polytechnic']
+export const schools = ['UMPSA', 'Sample College', 'Sample Polytechnic']
 export const sellerKinds = ['Student seller', 'SME', 'Campus stall']
 export const sellerCategories = ['Food and drink', 'Books and stationery', 'Gadgets', 'Fashion', 'Other']
 export const deliveryFee = 500
@@ -106,11 +115,30 @@ export const isoDay = (date = new Date()) => {
 export const fmt = iso => new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'}).replace('Sept', 'Sep')
 
 /* ----- shops and products ----- */
-export function allMerchants(store) {
-  return [...merchants, {id: sellerId, name: store.seller.shopName, kind: 'Student seller', category: 'Books and stationery', area: 'On campus', delivery: true, halalClaim: false, cert: null,
-    about: 'Handmade stationery from a student entrepreneur.'}]
+export const weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+/* The shop run in SKEB Business, with defaults for anything the seller has not set yet. */
+export function shopOf(seller, now = new Date()) {
+  const shop = {id: sellerId, name: seller.shopName, kind: seller.kind || 'Student seller', category: seller.category || 'Books and stationery', area: seller.area || 'On campus',
+    about: seller.about || 'Handmade stationery from a student entrepreneur.', delivery: seller.delivery ?? true, halalClaim: Boolean(seller.cert), cert: seller.cert || null,
+    photo: seller.photo || '', cover: seller.cover || '', closed: Boolean(seller.paused), days: seller.days || weekDays.slice(0, 5), opensAt: seller.opensAt || '09:00', closesAt: seller.closesAt || '17:00', prep: seller.prep || '30 minutes', busy: Boolean(seller.busy)}
+  // a food shop also closes itself outside its opening hours
+  const afterHours = isFood(shop) && !openAt(shop, now)
+  return {...shop, afterHours, closed: shop.closed || afterHours, busy: isFood(shop) && shop.busy}
 }
-export const productsOf = (store, merchantId) => merchantId === sellerId ? store.seller.products : (products[merchantId] || [])
+export function openAt({days, opensAt, closesAt}, now) {
+  const time = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0')
+  return days.includes(weekDays[(now.getDay() + 6) % 7]) && time >= opensAt && time < closesAt
+}
+/* "Mon to Fri, 09:00 to 17:00": days in a row are written as a range. */
+export function hoursText({days, opensAt, closesAt}) {
+  const first = weekDays.indexOf(days[0])
+  const inRow = days.length > 2 && days.every((day, index) => weekDays[first + index] === day)
+  return (days.length === 7 ? 'Every day' : inRow ? days[0] + ' to ' + days[days.length - 1] : days.join(', ')) + ', ' + opensAt + ' to ' + closesAt
+}
+export function allMerchants(store) {
+  return [...merchants, shopOf(store.seller)]
+}
+export const productsOf = (store, merchantId) => merchantId === sellerId ? store.seller.products.filter(product => !product.hidden).map(product => product.soldOutOn === isoDay() ? {...product, stock: 0} : product) : (products[merchantId] || [])
 export function findProduct(store, merchantId, productId) { return productsOf(store, merchantId).find(entry => entry.id === productId) }
 
 /* valid: show the halal mark. expired: the claim is hidden and the seller must renew. none: no halal claim. */
@@ -130,20 +158,21 @@ export const reviewsOfProduct = (store, merchantId, productId) => (store.reviews
 export const productRating = (store, merchantId, productId) => average(reviewsOfProduct(store, merchantId, productId))
 
 /* ----- cart and promotions ----- */
-export const lineKey = line => line.productId + '|' + (line.variant || '')
+export const lineKey = line => line.productId + '|' + (line.variant || '') + (line.extras?.length ? '|' + line.extras.join('+') : '') + (line.note ? '|' + line.note : '')
 /* Adds to a cart of one shop. All options of a product share its stock. */
-export function addLine(items, {productId, variant = '', qty}, stock) {
-  const others = items.filter(line => line.productId === productId && (line.variant || '') !== variant).reduce((sum, line) => sum + line.qty, 0)
-  const existing = items.find(line => lineKey(line) === lineKey({productId, variant}))
+export function addLine(items, {productId, variant = '', extras = [], note = '', qty}, stock) {
+  const wanted = {productId, variant, ...(extras.length && {extras}), ...(note && {note})}
+  const others = items.filter(line => line.productId === productId && lineKey(line) !== lineKey(wanted)).reduce((sum, line) => sum + line.qty, 0)
+  const existing = items.find(line => lineKey(line) === lineKey(wanted))
   const next = Math.min(Math.max(0, stock - others), (existing?.qty || 0) + qty)
   if (next <= 0) return items
-  return existing ? items.map(line => line === existing ? {...line, qty: next} : line) : [...items, {productId, variant, qty: next}]
+  return existing ? items.map(line => line === existing ? {...line, qty: next} : line) : [...items, {...wanted, qty: next}]
 }
 export function cartLines(store, student) {
   const merchant = allMerchants(store).find(entry => entry.id === store.cart.merchantId)
   const lines = store.cart.items.map(line => {
     const product = findProduct(store, store.cart.merchantId, line.productId)
-    return product ? {product, qty: line.qty, variant: line.variant || '', price: unitPrice(product, student)} : null
+    return product ? {product, productId: product.id, qty: line.qty, variant: line.variant || '', extras: line.extras || [], note: line.note || '', price: unitPrice(product, student) + extrasPrice(product, line.extras)} : null
   }).filter(Boolean)
   return {merchant, lines, subtotal: lines.reduce((sum, line) => sum + line.price * line.qty, 0)}
 }
@@ -177,6 +206,8 @@ export const feeFor = (method, subtotal) => method === 'Delivery' && subtotal < 
 /* ----- order progress, worked out from the time since the order was placed ----- */
 export const stagesFor = method => method === 'Delivery' ? ['Placed', 'Preparing', 'On the way', 'Delivered'] : ['Placed', 'Preparing', 'Ready for pickup', 'Collected']
 export function orderStage(order, now = Date.now()) {
+  // An order for a shop run in SKEB Business moves when the seller moves it, not with time.
+  if (order.sellerStatus) return {New: 0, Accepted: 1, Packed: 2, Completed: 3}[order.sellerStatus] ?? 0
   if (!order.placedAt) return 3
   const minutes = (now - order.placedAt) / 60000
   return minutes < 1 ? 0 : minutes < 3 ? 1 : minutes < 6 ? 2 : 3

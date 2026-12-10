@@ -114,3 +114,5 @@ export function challengeStatus(def, entry, {records = [], store, today = isoDay
   const state = spent > entry.budget ? 'failed' : today > deadline ? 'complete' : 'open'
   return {state, progress: spent, target: entry.budget, spent, deadline, daysLeft}
 }
+
+export const badgeCount = ids => Object.keys(ids).filter(id => badges.some(badge => badge.id === id)).length

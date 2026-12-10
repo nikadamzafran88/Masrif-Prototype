@@ -4,13 +4,16 @@ import { Button, Icon } from './ui'
 import { Dropdown } from './Dropdown'
 import { Skeleton } from './Skeleton'
 import { CompanionPrayerHeader } from './CompanionPrayerHeader'
+import { AsmaulHusna } from './AsmaulHusna'
 import { qiblaBearing, useWorshipData, worshipApi } from './worship'
 
 const quranKey = 'masrif-reading'
 const readingNumberKey = 'masrif-reading-number'
 
 export function CompanionTool({tool}) {
- if(tool==='quran') return <Quran/>
+ if(tool==='quran') return <Quran key="quran"/>
+ if(tool==='yasin') return <Quran key="yasin" only={36}/>
+ if(tool==='names') return <AsmaulHusna/>
  if(tool==='mosques') return <Mosques/>
  if(tool==='tasbih') return <Tasbih/>
  if(tool==='qibla') return <Qibla/>
@@ -32,14 +35,15 @@ function RequestNotice({request,reader=false}) {
  return null
 }
 
-function Quran() {
+function Quran({only}) {
  const [query,setQuery]=useState('')
- const [surah,setSurah]=useState(null)
+ const [picked,setSurah]=useState(null)
  const [bookmark,setBookmark]=useState(()=>localStorage.getItem('masrif-bookmark'))
- const [translation,setTranslation]=useState('en')
+ const [translation,setTranslation]=useState(only?'ms':'en')
  const [track,setTrack]=useState('')
  const [audioError,setAudioError]=useState(false)
  const list=useWorshipData('/quran/surahs')
+ const surah=only?list.data?.surahs?.find(item=>item.number===only):picked
  const reader=useWorshipData(surah?'/quran/surah/'+surah.number:null)
  const matches=(list.data?.surahs||[]).filter(item=>[item.number,item.name_ar,item.name_translit,item.english_name].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
  function open(item) {
@@ -62,8 +66,9 @@ function Quran() {
     {verse.transliteration&&<p>{verse.transliteration}</p>}
     <p lang={translation}>{(translation==='ms'?verse.translation_ms:verse.translation_en)||'Translation unavailable.'}</p>
   </article>)}
-  <Button kind="secondary" onClick={()=>{setTrack('');setSurah(null)}}>Back to surah list</Button>
+  {!only&&<Button kind="secondary" onClick={()=>{setTrack('');setSurah(null)}}>Back to surah list</Button>}
  </div>
+ if(only) return <div className="stack"><RequestNotice request={list}/></div>
  const resume=list.data?.surahs?.find(item=>String(item.number)===localStorage.getItem(readingNumberKey)||item.name_translit===localStorage.getItem(quranKey))||list.data?.surahs?.[0]
  return <div className="stack">
   <div className="module-panel"><h2>Start reading</h2><p>Malay and English translations</p><Button disabled={!resume} onClick={()=>open(resume)}>{resume&&localStorage.getItem(quranKey)?'Continue reading':'Start reading'}</Button></div>
@@ -91,7 +96,7 @@ function Duas() {
  </div>
  return <div className="stack"><h2>Daily supplications</h2><Dropdown label="Category" value={category} onChange={setCategory} options={[{value:'',label:'All categories'},...categories]}/>
   <input type="search" aria-label="Search duas" placeholder="Search duas" value={query} onChange={event=>setQuery(event.target.value)}/><RequestNotice request={request}/>
-  {matches.map(item=><button className="module-row" key={item.id} onClick={()=>setSelected(item)}><span><strong>{item.title}</strong><small>{item.category}</small></span><Icon name="arrow" size={18}/></button>)}
+  {matches.map(item=><button className="module-row" key={item.id} onClick={()=>setSelected(item)}><span><strong>{item.title}</strong><small>{item.category}</small></span><Icon name="chevron" size={18}/></button>)}
   {request.data&&!matches.length&&<p role="status">No duas match your search.</p>}
  </div>
 }
@@ -174,11 +179,11 @@ function Qibla() {
    <small>{live?'Live device compass':'Manual preview'}</small>
   </div>
   <div className="module-panel qibla-controls">
-   {live?<p>Hold your phone flat in portrait and turn until the arrow points forward.</p>:<>
+   {live?<p>Hold your phone flat in portrait and turn until the arrow points forward.</p>:<details className="qibla-try"><summary>Try without a compass</summary>
     <div className="row"><label htmlFor="qibla-heading">Preview heading</label><output htmlFor="qibla-heading">{manualHeading}°</output></div>
     <input id="qibla-heading" type="range" min="0" max="359" value={manualHeading} onChange={event=>setManualHeading(Number(event.target.value))}/>
     <div className="row"><button className="text-button" onClick={()=>setManualHeading(0)}>Reset to north</button><button className="text-button" onClick={()=>setManualHeading(angle)}>Align to Qibla</button></div>
-   </>}
+   </details>}
   </div>
   <Button onClick={compass?stop:enable}>{compass?'Stop live compass':'Activate live compass'}</Button>
   {sensorNote&&!live&&<p className="notice" role="status">{sensorNote}</p>}
@@ -229,7 +234,7 @@ function Mosques() {
   <RequestNotice request={directory}/>
   {view==='map'&&place&&<div className="stack"><Dropdown label="Map location" value={place.id} onChange={setSelected} options={mapped.map(item=>({value:item.id,label:item.name}))}/><PlaceMap place={place}/><PlaceDetails place={place}/></div>}
   {view==='map'&&entries.length>0&&!place&&<p className="notice">Map coordinates are unavailable for these places.</p>}
-  {view==='list'&&entries.map(item=><div className="stack" key={item.id}><button className="module-row" onClick={()=>setSelected(selected===item.id?null:item.id)} aria-expanded={selected===item.id}><span><strong>{item.name}</strong><small>{item.address||[item.district,item.state].filter(Boolean).join(', ')}</small></span><Icon name="arrow" size={18}/></button>{selected===item.id&&<PlaceDetails place={item}/>}</div>)}
+  {view==='list'&&entries.map(item=><div className="stack" key={item.id}><button className="module-row" onClick={()=>setSelected(selected===item.id?null:item.id)} aria-expanded={selected===item.id}><span><strong>{item.name}</strong><small>{item.address||[item.district,item.state].filter(Boolean).join(', ')||'Address not listed'}</small></span><Icon name="chevron" size={18}/></button>{selected===item.id&&<PlaceDetails place={item}/>}</div>)}
   {directory.data&&!entries.length&&<p role="status">No places match these filters.</p>}
   {(page>1||directory.data?.has_more)&&<div className="two"><Button kind="secondary" disabled={page<=1} onClick={()=>setPage(page-1)}>Previous</Button><Button kind="secondary" disabled={!directory.data?.has_more} onClick={()=>setPage(page+1)}>Next page</Button></div>}
  </div>
@@ -243,6 +248,6 @@ function PlaceMap({place}) {
 
 function PlaceDetails({place}) {
  const coordinates=place.lat&&place.lng?place.lat+','+place.lng:null
- return <article className="module-panel"><h2>{place.name}</h2><p>{place.address||[place.district,place.state].filter(Boolean).join(', ')}</p>{place.distance_km!=null&&<small>{Number(place.distance_km).toFixed(1)} km away</small>}{coordinates&&<ExternalLink href={'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(coordinates)}>Get directions <Icon name="arrow" size={16}/></ExternalLink>}</article>
+ return <article className="module-panel"><h2>{place.name}</h2><p>{place.address||[place.district,place.state].filter(Boolean).join(', ')||'Address not listed. Use Get directions to find it.'}</p>{place.distance_km!=null&&<small>{Number(place.distance_km).toFixed(1)} km away</small>}{coordinates&&<ExternalLink href={'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(coordinates)}>Get directions <Icon name="chevron" size={16}/></ExternalLink>}</article>
 }
 

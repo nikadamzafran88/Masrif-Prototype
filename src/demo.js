@@ -10,7 +10,16 @@ export const seed = [
 export const today = () => new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kuala_Lumpur'}).replace('Sept','Sep')
 export const opening = 171950
 export const money = amount => 'RM ' + (amount / 100).toLocaleString('en-MY', {minimumFractionDigits:2, maximumFractionDigits:2})
-export const balanceOf = records => opening + records.reduce((sum, item) => sum + (item.status && item.status !== 'Successful' ? 0 : item.amount), 0)
+// Each record belongs to one of the person's accounts. Records without a wallet are Savings.
+export const walletOf = item => item.wallet || 'savings'
+export const ownTransfer = 'Own transfer'
+export const balanceOf = (records, wallet = 'savings') => records.reduce((sum, item) => sum + (walletOf(item) !== wallet || (item.status && item.status !== 'Successful') ? 0 : item.amount), wallet === 'savings' ? opening : 0)
+const walletNames = {savings: 'Savings account', student: 'Student account'}
+export function moveMoney(records, {id, amount, from, to, date}) {
+  if (from === to || !walletNames[from] || !walletNames[to] || !Number.isSafeInteger(amount) || amount <= 0 || amount > balanceOf(records, from) || records.some(record => record.id === id)) return records
+  const side = {category: ownTransfer, date, status: 'Successful'}
+  return [{...side, id: id + '-in', name: 'From ' + walletNames[from], amount, wallet: to}, {...side, id, name: 'To ' + walletNames[to], amount: -amount, wallet: from}, ...records]
+}
 export function parseAmount(value) {
   if (!/^\d{1,8}(\.\d{1,2})?$/.test(value)) return 0
   const [ringgit, sen = ''] = value.split('.')
@@ -18,13 +27,13 @@ export function parseAmount(value) {
 }
 export function settle(records, item) {
   if (records.some(record => record.id === item.id)) return records
-  return [item.status === 'Successful' && -item.amount > balanceOf(records) ? {...item, status:'Failed'} : item, ...records]
+  return [item.status === 'Successful' && -item.amount > balanceOf(records, walletOf(item)) ? {...item, status:'Failed'} : item, ...records]
 }
 
 export function resolvePending(records, id) {
   const pending = records.find(record => record.id === id && record.status === 'Pending')
   if (!pending) return records
-  const status = -pending.amount <= balanceOf(records) ? 'Successful' : 'Failed'
+  const status = -pending.amount <= balanceOf(records, walletOf(pending)) ? 'Successful' : 'Failed'
   return records.map(record => record === pending ? {...record,status} : record)
 }
 

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { balanceOf, money, confirmedTransferRecipient, matchingPendingTransfer, resolvePending, seed, settle, today } from './demo'
+import { balanceOf, money, confirmedTransferRecipient, matchingPendingTransfer, moveMoney, ownTransfer, resolvePending, seed, settle, today, walletOf } from './demo'
 import { Button, Icon, Tile } from './ui'
 import { Transfer } from './Transfer'
 import { Extras } from './Extras'
@@ -8,6 +8,8 @@ import { StatementView } from './StatementView'
 import { AddMoney } from './AddMoney'
 import { Zakat } from './Zakat'
 import { AddCard, CardViews } from './CardViews'
+import { AccountSwitcher } from './AccountSwitcher'
+import { accountKey, accountsFor } from './accounts'
 import { AccessFlow, RegistrationProgress } from './AccessFlow'
 import { attemptsKey, demoContactKey, lockKey, nameInitials, recoveryNoticeKey, signedInKey, signedOutKey, signupDraftKey } from './demoAuth'
 import { Inbox, ProfileMenu, ProfilePage } from './ProfileViews'
@@ -17,8 +19,10 @@ import { insightOffsetForDate, insightRangeLabel, isInsightDate, isSpending } fr
 import { transferHeading, extraTitles, profileLinks, profileDetailTitles, accessTitles } from './routes'
 import { isEmbed, seedDraft } from './embed'
 import { StatusBar } from './StatusBar'
+import { ScreenSkeleton } from './ScreenSkeleton'
+import { PayTabButton } from './QuickPay'
 import { readDemo } from './demoStorage'
-import { homeBalances } from './rewardsData'
+import { homeBalances, drawProgress } from './rewardsData'
 import { bus } from './events'
 import { useRole } from './useRole'
 import { runDueAllowances } from './modules/family/scheduler'
@@ -40,13 +44,6 @@ const accountServices = [
 ]
 const navIndex = slug => tabs.findIndex(([label,,target=label.toLowerCase()])=>target===slug)
 const slideBetween = (from, to) => to > from ? 'slide-left' : 'slide-right'
-const revealGroup = '.stack, .module-flow, .module-grid, .tiles, .two'
-function revealTargets(container) {
-  return [...container.children].flatMap(child=>{
-    if (child.matches('dialog, [hidden]')) return []
-    return child.matches(revealGroup) ? revealTargets(child) : [child]
-  })
-}
 const accountTabs = [
   ['Overview', '/account'],
   ['Insights', '/account/insights'],
@@ -98,6 +95,10 @@ export default function App({preview=false}) {
   const [records,setRecords] = useState(readRecords)
   const [draft,setDraft] = useState(()=>isEmbed||location.search.includes('seed=1')?seedDraft(path):{})
   const [hidden,setHidden] = useState(true)
+  const [,setAccountPick] = useState('')
+  const accounts = accountsFor()
+  const shownAccount = accounts.find(item=>item.id===sessionStorage.getItem(accountKey))||accounts[0]
+  const chooseAccount = id => { sessionStorage.setItem(accountKey,id); setAccountPick(id) }
   const [goHidden,setGoHidden] = useState(false)
   const [highlight,setHighlight] = useState(()=>sessionStorage.getItem('masrif-highlight')!=='hidden')
   const [appearance,setAppearance] = useState(()=>localStorage.getItem('masrif-appearance')||'Light')
@@ -138,6 +139,10 @@ export default function App({preview=false}) {
   const historyIndex = useRef(history.state?.masrifIndex ?? 0)
   const nextScroll = useRef(0)
   const balance = balanceOf(records)
+  const walletRecords = records.filter(row=>walletOf(row)===shownAccount.id)
+  const savingsRecords = records.filter(row=>walletOf(row)==='savings')
+  // Moving money between your own accounts is not income or spending.
+  const everyday = savingsRecords.filter(row=>row.category!==ownTransfer)
   const spend = ({id,name,category,amount,...extra})=>{bus.emit('spend',{id,name,category,amount});setRecords(previous=>settle(previous,{id,name,category,amount:-amount,date:today(),status:'Successful',...extra}))}
   useEffect(()=>{ if (!isPreview&&role==='parent'&&canUseApp()) runDueAllowances({balance,onSpend:spend}) },[path,role]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(()=>{
@@ -176,38 +181,17 @@ export default function App({preview=false}) {
     setCompactHeader((path==='/home'||path==='/modules/companion') && viewport.current.scrollTop>=52)
   },[path])
   useLayoutEffect(()=>{
-    const slidePage = navigationMotion === 'slide-left' || navigationMotion === 'slide-right'
-    const slideAccount = navigationMotion === 'next' || navigationMotion === 'previous'
-    if (!slidePage && !slideAccount) return
+    // One short move and fade for the whole screen. Account tabs animate their own panel in CSS.
+    if (navigationMotion !== 'slide-left' && navigationMotion !== 'slide-right') return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const container = viewport.current
     if (!container.animate) return
-    const fromRight = navigationMotion === 'slide-left' || navigationMotion === 'next'
-    const offset = fromRight ? '100%' : '-100%'
-    const animation = slidePage && container.animate(
-      [{transform:'translateX('+offset+')'}, {transform:'translateX(0)'}],
-      {duration:290, easing:'cubic-bezier(.22,.75,.32,1)'}
+    const offset = navigationMotion === 'slide-left' ? '24px' : '-24px'
+    const animation = container.animate(
+      [{opacity:.4, transform:'translateX('+offset+')'}, {opacity:1, transform:'translateX(0)'}],
+      {duration:180, easing:'cubic-bezier(.22,.75,.32,1)'}
     )
-    const content = container.querySelector('.account-tab-panel') ?? container.querySelector('main')
-    const items = content ? revealTargets(content).slice(0, 8) : []
-    const distance = fromRight ? 24 : -24
-    const reveals = items.map((item,index)=>item.animate(
-      [
-        {opacity:0, transform:`translateX(${distance}px)`},
-        {opacity:1, transform:'translateX(0)'},
-      ],
-      {duration:260, delay:90 + index * 40, easing:'cubic-bezier(.22,.75,.32,1)', fill:'backwards'}
-    ))
-    function revealFocused(event) {
-      const index = items.findIndex(item=>item.contains(event.target))
-      reveals[index]?.cancel()
-    }
-    container.addEventListener('focusin',revealFocused)
-    return ()=>{
-      if (animation) animation.cancel()
-      reveals.forEach(reveal=>reveal.cancel())
-      container.removeEventListener('focusin',revealFocused)
-    }
+    return ()=>animation.cancel()
   },[path,navigationMotion])
   function go(target, replace=false, search='', direction='slide-left') {
     const allowed = accessRedirect(target,isPreview)
@@ -237,7 +221,7 @@ export default function App({preview=false}) {
   function newTransfer(recipient) {
     submitted.current=null
     const prefilled = recipient?.bank ? recipient : {}
-    setDraft({...prefilled,id:crypto.randomUUID(),origin:path.startsWith('/pay')?'/pay':'/account'})
+    setDraft({...prefilled,id:crypto.randomUUID(),from:shownAccount.id,origin:path.startsWith('/pay')?'/pay':'/account'})
     go(prefilled.bank ? '/transfer/verify' : '/transfer/bank')
   }
   function submit(details,amount,status) {
@@ -247,8 +231,13 @@ export default function App({preview=false}) {
     if(submitted.current) {go('/transfer/result/'+submitted.current,true); return}
     const id = details.id || crypto.randomUUID()
     submitted.current=id
-    const item = {id, name:recipient.name, category:'Transfers', amount:-amount, date:today(), bank:details.bank, account:details.account.slice(-4), recipientAccount:recipient.account, reference:details.reference, status}
+    const item = {id, name:recipient.name, category:'Transfers', amount:-amount, date:today(), bank:details.bank, account:details.account.slice(-4), recipientAccount:recipient.account, reference:details.reference, status, wallet:details.from||'savings'}
     setRecords(previous=>settle(previous,item))
+    go('/transfer/result/'+id,true)
+  }
+  function move(amount,from,to) {
+    const id = crypto.randomUUID()
+    setRecords(previous=>moveMoney(previous,{id,amount,from,to,date:today()}))
     go('/transfer/result/'+id,true)
   }
   const updateDraft = next=>setDraft({...next,id:draft.id || crypto.randomUUID()})
@@ -282,14 +271,14 @@ export default function App({preview=false}) {
     const to = navIndex(slug)
     go('/'+slug,false,'',slug==='pay' ? 'pay-up' : from===to ? 'slide-right' : slideBetween(from,to))
   }
-  const posted = records.filter(row=>!row.status || row.status==='Successful')
+  const posted = walletRecords.filter(row=>!row.status || row.status==='Successful')
   const scope = path==='/account/transactions'?transactionScope:null
-  const legacyStatement = scope?.month ? monthlyStatement(records,scope.month) : null
+  const legacyStatement = scope?.month ? monthlyStatement(everyday,scope.month) : null
   const scopedLabel = scope&&(legacyStatement?.label||insightRangeLabel(scope.start,scope.end))
   const transactionRows = scope
-    ? (legacyStatement?.transactions||postedEntries(records).filter(({date})=>date>=scope.start&&date<=scope.end).map(({item})=>item))
+    ? (legacyStatement?.transactions||postedEntries(everyday).filter(({date})=>date>=scope.start&&date<=scope.end).map(({item})=>item))
       .filter(row=>(scope.income?row.amount>0:isSpending(row))&&(row.category||'Other')===scope.category).reverse()
-    : records
+    : walletRecords
   const zakat = path === '/modules/zakat'
   return <div className="demo-stage">
     <aside className="demo-intro" aria-labelledby="demo-title">
@@ -328,14 +317,16 @@ export default function App({preview=false}) {
     {home && <>
 
       <section className="home-balances" aria-label="Cashback and Saving balances">{(()=>{const b=homeBalances();return [['Cashback',money(b.cashback),'/cashback',false],['Saving',goHidden?'RM ••••••':money(b.saving),'/saving',true]].map(([label,value,target,canHide])=><div className="hb-item" key={label} onClick={()=>go(target)}><button className="hb-label" onClick={event=>{event.stopPropagation();go(target)}}>{label}</button><span className="hb-value"><strong>{value}</strong>{canHide&&<button className="hb-eye" aria-label={goHidden?'Show Saving balance':'Hide Saving balance'} aria-pressed={goHidden} onClick={event=>{event.stopPropagation();setGoHidden(!goHidden)}}><Icon name={goHidden?'eye':'eyeOff'} size={18}/></button>}</span></div>)})()}</section>
-      <section className="home-quick" aria-labelledby="home-quick-title"><h2 id="home-quick-title">Quick actions</h2><div className="tiles quick-actions">{[['cashback','Cashback','/cashback'],['gift','Rewards','/rewards'],['rocket','Saving','/saving'],['scan','Scan QR','/pay/scan']].map(([icon,label,target])=><Tile key={label} icon={icon} label={label} onClick={()=>go(target)}/>)}</div></section>
-      {highlight&&<aside className="highlight"><span className="tile-icon"><Icon name="spark"/></span><div><h3>A moment for your day</h3><p>Prayer times and your daily companion</p><button className="text-button" onClick={()=>go('/modules/companion')}>Explore Muslim Companion <Icon name="arrow" size={16}/></button></div><button className="icon-button dismiss" aria-label="Dismiss highlight" onClick={()=>{sessionStorage.setItem('masrif-highlight','hidden');setHighlight(false)}}><Icon name="close" size={17}/></button></aside>}
-      <section><h2>Highlights</h2><div className="explore" aria-label="Highlights" tabIndex={0}>
-        <button className="explore-card highlight-slide" onClick={()=>go('/modules/companion')}><Icon name="compass"/><strong>Muslim Companion</strong><small>Prayer times and worship tools</small></button>
-        <button className="explore-card highlight-slide" onClick={()=>go('/modules/islamic')}><Icon name="heart"/><strong>SKEB Islamic</strong><small>Zakat and giving</small></button>
-      </div></section>
-      <section><div className="row"><h2>Explore SKEB</h2><button className="text-button" onClick={()=>go('/modules')}>View all <Icon name="arrow" size={16}/></button></div><div className="explore">{visibleCards([['SKEB Islamic','Zakat, giving and more','heart','/modules/islamic'],['SKEB Takaful','Protection and claims','shield','/modules/takaful'],['SKEB Smart Money','Learn and earn badges','book','/modules/smart-money'],['SKEB Market','Student and halal shops','bag','/modules/market'],['SKEB Business','Your business and shop','cart','/modules/business'],['SKEB Family','Allowance and limits','user','/modules/family'],['SKEB Education Fund','Scholarships and fees','book','/modules/education-fund'],['SKEB ID','Student ID and access','user','/modules/id'],['SKEB Campus','Food, bills and campus','bag','/modules/campus'],['Muslim Companion','Prayer and reading tools','compass','/modules/companion'],['Apply for account','Open a new account','account','/apply/account'],['Apply for card','Get a debit card','card','/apply/card'],['Apply for business card','Card for your business','bag','/apply/business-card']],role).map(([label,description,icon,target])=><button className="explore-card" key={label} onClick={()=>go(target)}><span className="tile-icon"><Icon name={icon}/></span><strong>{label}</strong><small>{description}</small></button>)}</div></section>
-      <HomeUpdates/>
+      <section className="home-quick" aria-labelledby="home-quick-title"><h2 id="home-quick-title">Quick actions</h2><div className="tiles quick-actions">{[['coinBack','Cashback','/cashback'],['gift','Rewards','/rewards'],['savingJar','Saving','/saving'],['qr','Scan QR','/pay/scan']].map(([icon,label,target])=><Tile key={label} icon={icon} label={label} onClick={()=>go(target)}/>)}</div></section>
+      {highlight&&<aside className="highlight moment"><div><h3>A moment for your day</h3><p>Prayer times and your daily companion</p><button className="moment-action" onClick={()=>go('/modules/companion')}>Open Muslim Companion <Icon name="arrow" size={16}/></button></div><button className="icon-button dismiss" aria-label="Dismiss highlight" onClick={()=>{sessionStorage.setItem('masrif-highlight','hidden');setHighlight(false)}}><Icon name="close" size={17}/></button></aside>}
+      <section><h2>Highlights</h2><div className="explore" aria-label="Highlights" tabIndex={0}>{[
+        {kind:'Promotion',title:'Win RM 1,000',text:'Lucky draw on '+drawProgress(records).date,action:'Join the draw',art:'/rewards/draw-gift.png',to:'/rewards',jump:['rw-open','draw']},
+        {kind:'Reward',title:'RM 5 coffee voucher',text:'A Bronze level reward',action:'View reward',art:'/rewards/coffee.png',to:'/rewards',jump:['rw-open','v1']},
+        {kind:'Article',title:'Why budget?',text:'A 3 minute read in Smart Money',action:'Read now',art:'/masrif/module-smart-money-dark.svg',to:'/modules/smart-money',jump:['sm-lesson','b1']},
+      ].map(item=><button className="explore-card highlight-slide hl-banner" key={item.kind} onClick={()=>{sessionStorage.setItem(...item.jump);go(item.to)}}><img src={item.art} alt="" width="112" height="112"/><span className="hl-kind">{item.kind}</span><strong>{item.title}</strong><small>{item.text}</small><span className="hl-action">{item.action} <Icon name="arrow" size={14}/></span></button>)}</div></section>
+      <section className="home-quick home-apply" aria-labelledby="home-apply-title"><h2 id="home-apply-title">Apply</h2><div className="tiles quick-actions">{[['userPlus','Account','/apply/account'],['card','Card','/apply/card'],['briefcase','Business card','/apply/business-card']].map(([icon,label,target])=><Tile key={label} icon={icon} label={label} onClick={()=>go(target)}/>)}</div></section>
+      <section><div className="row"><h2>Explore SKEB</h2><button className="text-button" onClick={()=>go('/modules')}>View all <Icon name="arrow" size={16}/></button></div><div className="explore explore-modules">{visibleCards([['SKEB Islamic','Zakat, giving and more','heart','/modules/islamic'],['SKEB Takaful','Protection and claims','shield','/modules/takaful'],['SKEB Smart Money','Learn and earn badges','book','/modules/smart-money'],['SKEB Market','Student and halal shops','bag','/modules/market'],['SKEB Business','Your business and shop','cart','/modules/business'],['SKEB Family','Allowance and limits','user','/modules/family'],['SKEB Education Fund','Scholarships and fees','book','/modules/education-fund'],['SKEB ID','Student ID and access','user','/modules/id'],['SKEB Campus','Food, bills and campus','bag','/modules/campus'],['Muslim Companion','Prayer and reading tools','compass','/modules/companion']],role).map(([label,description,,target])=><button className="explore-card" key={label} onClick={()=>go(target)}><span className="ex-art"><img src={'/masrif/module-'+target.split('/').pop()+(dark?'-dark':'-light')+'.svg'} alt="" width="88" height="88"/></span><strong>{label}</strong><small>{description}</small></button>)}</div></section>
+      <HomeUpdates go={go}/>
       <p className="demo-label"><span/>Interactive demo · No real money moves</p>
     </>}
     {accountView&&<>
@@ -343,16 +334,16 @@ export default function App({preview=false}) {
       <div className="account-tab-viewport" ref={accountViewport} tabIndex={0} role="region" aria-label={accountTab}>
       <div className="account-tab-panel" key={accountTab} data-direction={navigationMotion==='next'||navigationMotion==='previous' ? navigationMotion : undefined}>
       {accountTab==='Overview'&&<><div className="balance-card">
-        <strong>ATLAS Savings Account-i</strong>
-        <p className="account-number">0000 0000 4812</p>
+        <div className="account-head"><div><strong>{shownAccount.name}</strong><p className="account-number">{shownAccount.number}</p></div><AccountSwitcher accounts={accounts} selected={shownAccount.id} onSelect={chooseAccount} openNew={()=>go('/apply/account')}/></div>
         <div className="account-balance-row">
           <div className="account-balance-amount">
             <small>Available balance</small>
-            <span className="balance-number">{hidden?"RM ••••••":money(balance)}</span>
+            <span className="balance-number">{hidden?"RM ••••••":money(balanceOf(records,shownAccount.id))}</span>
           </div>
           <BalanceToggle hidden={hidden} toggle={()=>setHidden(!hidden)}/>
         </div>
       </div>
+      {shownAccount.student&&<p className="notice">Opened with your student card. Scan to pay, cashier payments, zakat and statements still use your Savings account.</p>}
       <div className="tiles account-actions"><Tile icon="plus" label="Add money" onClick={()=>go('/account/add')}/><Tile icon="transfer" label="Transfer" onClick={newTransfer}/><Tile icon="in" label="Receive" onClick={()=>go('/pay/receive')}/><button className="tile" ref={more} onClick={()=>sheet.current.showModal()}><span className="tile-icon"><Icon name="more"/></span>More</button></div>
       <dialog ref={sheet} className="sheet account-more-sheet" onClose={()=>more.current?.focus()} onClick={event=>{if(event.target===sheet.current) sheet.current.close()}} aria-labelledby="services-title">
         <div className="account-more-body">
@@ -373,8 +364,8 @@ export default function App({preview=false}) {
         </div>
       </dialog>
 
-      <section><h2>Recent transactions</h2><button className="history-link" onClick={()=>{setQuery('');setFilter('All');go('/account/transactions')}}>View all transactions <Icon name="arrow" size={16}/></button><RecordRows items={records.slice(0,3)} open={showRecord}/></section></>}
-      {accountTab==='Insights'&&<InsightsView records={records} period={insightPeriod} setPeriod={setInsightPeriod} mode={insightMode} setMode={setInsightMode}
+      <section><h2>Recent transactions</h2>{!walletRecords.length?<p className="notice">No transactions on this account yet.</p>:<><button className="history-link" onClick={()=>{setQuery('');setFilter('All');go('/account/transactions')}}>View all transactions <Icon name="arrow" size={16}/></button><RecordRows items={walletRecords.slice(0,3)} open={showRecord}/></>}</section></>}
+      {accountTab==='Insights'&&<InsightsView records={everyday} period={insightPeriod} setPeriod={setInsightPeriod} mode={insightMode} setMode={setInsightMode}
         onCategory={showInsightCategory} onSummary={()=>{
           setSummaryPeriod(insightPeriod)
           setSummaryMode(insightMode)
@@ -385,8 +376,8 @@ export default function App({preview=false}) {
       </div>
       </div>
     </>}
-    {path==='/account/planning'&&<PlanningView records={posted}/>}
-    {path===insightSummaryPath&&<CashFlowSummaryView records={records} period={summaryPeriod} mode={summaryMode} setMode={setSummaryMode}
+    {path==='/account/planning'&&<PlanningView records={everyday.filter(row=>!row.status||row.status==='Successful')}/>}
+    {path===insightSummaryPath&&<CashFlowSummaryView records={everyday} period={summaryPeriod} mode={summaryMode} setMode={setSummaryMode}
       offset={summaryOffset} setOffset={value=>{setSummaryOffset(value);setSummaryAnchor(null)}} onCategory={showInsightCategory}
       onChartDate={setSummaryAnchor} setPeriod={(value,fallbackDate)=>{
         if(value===summaryPeriod) return
@@ -407,9 +398,9 @@ export default function App({preview=false}) {
       }}>Reset filters</button>
       <RecordRows items={transactionRows.filter(row=>(scope||filter==='All'||(filter==='Money in'?row.amount>0:row.amount<0))&&[row.name,row.category,row.reference,row.id].join(' ').toLowerCase().includes(query.toLowerCase().trim()))} open={showRecord}/>
     </div>}
-    {transfer&&<Transfer key={step} step={step} draft={draft} setDraft={updateDraft} go={go} balance={balance} records={records} submit={submit}/>}
-    {receipt&&item&&(!item.status||item.status==='Successful')&&<><Receipt item={item}/><Button kind="secondary" onClick={back}>Done</Button></>}
-    {(detail||result||(receipt&&(!item||item.status&&item.status!=='Successful')))&&<div className="stack transaction-detail">{item?<><div className="result-card payment-result-card" data-status={item.status||"Successful"}>{result&&<div className="payment-result-symbol" aria-hidden="true">{item.status==="Pending"?"…":item.status==="Failed"?"!":"✓"}</div>}<small>{item.status || 'Successful'} · Demo</small><h2>{result?(item.status==='Pending'?'Payment is being checked':item.status==='Failed'?'Payment not completed':'Payment successful'):money(Math.abs(item.amount))}</h2><p>{result?money(Math.abs(item.amount))+' · '+item.name:item.name}</p></div><dl className="details"><dt>Reference</dt><dd>{item.reference || item.id}</dd><dt>Date</dt><dd>{item.date}</dd><dt>Category</dt><dd>{item.category}</dd>{item.bank&&<><dt>Bank</dt><dd>{item.bank}</dd><dt>Account</dt><dd>•••• {item.account}</dd></>}</dl>
+    {transfer&&<Transfer key={step} step={step} draft={draft} setDraft={updateDraft} go={go} accounts={accounts} records={records} submit={submit} move={move}/>}
+    {receipt&&item&&(!item.status||item.status==='Successful')&&<><Receipt item={item}/>{item.category==='Giving'&&<Button onClick={()=>{sessionStorage.setItem('skeb-track-gift',item.id);go('/modules/islamic')}}>Track this gift</Button>}<Button kind="secondary" onClick={back}>Done</Button></>}
+    {(detail||result||(receipt&&(!item||item.status&&item.status!=='Successful')))&&<div className="stack transaction-detail">{item?<><div className="result-card payment-result-card" data-status={item.status||"Successful"}>{result&&<div className="payment-result-symbol" aria-hidden="true">{item.status==="Pending"?"…":item.status==="Failed"?"!":"✓"}</div>}<small>{item.status || 'Successful'} · Demo</small><h2>{result?(item.status==='Pending'?'Payment is being checked':item.status==='Failed'?'Payment not completed':item.category===ownTransfer?'Money moved':'Payment successful'):money(Math.abs(item.amount))}</h2><p>{result?money(Math.abs(item.amount))+' · '+item.name:item.name}</p></div><dl className="details"><dt>Reference</dt><dd>{item.reference || item.id}</dd><dt>Date</dt><dd>{item.date}</dd><dt>Category</dt><dd>{item.category}</dd>{item.bank&&<><dt>Bank</dt><dd>{item.bank}</dd><dt>Account</dt><dd>•••• {item.account}</dd></>}</dl>
     {item.status==='Pending'&&<><div className="module-panel"><h3>What happens next</h3><p>Wait for the final status before sending the same payment again.</p></div><Button onClick={()=>go('/account/transactions')}>View transactions</Button><Button kind="secondary" onClick={()=>setRecords(previous=>resolvePending(previous,item.id))}>Check demo status</Button></>}
     {item.status==='Failed'&&<><div className="module-panel"><h3>What happens next</h3><p>This demo payment could not be completed. Review the recipient and amount before starting again.</p></div><Button onClick={()=>go('/pay')}>Return to Pay</Button></>}
     {(!item.status||item.status==='Successful')&&<>
@@ -435,15 +426,15 @@ export default function App({preview=false}) {
       go('/home')
     }}/>}
     {inbox&&<Inbox key={path} id={path.split('/')[2]} go={go}/>}
-    {path==='/account/add'&&<AddMoney go={go} onAdd={(amount,bank)=>{
+    {path==='/account/add'&&<AddMoney go={go} account={shownAccount} onAdd={(amount,bank)=>{
       const id=crypto.randomUUID()
-      setRecords(previous=>settle(previous,{id,name:'Top-up from '+bank,category:'Top-up',amount,date:today(),bank,account:'4812',status:'Successful'}))
+      setRecords(previous=>settle(previous,{id,name:'Top-up from '+bank,category:'Top-up',amount,date:today(),bank,account:shownAccount.number.slice(-4),wallet:shownAccount.id,status:'Successful'}))
       return id
     }}/>}
     {['/account/card','/account/card/details','/profile/cards','/profile/cards/details'].includes(path)&&
-      <CardViews key={path} details={path.endsWith('/details')} openDetails={()=>go(path+'/details')} done={back}/>}
+      <CardViews key={path} details={path.endsWith('/details')} openDetails={()=>go(path+'/details')} done={back} addCard={()=>go('/profile/cards/add')}/>}
     {path==='/profile/cards/add'&&<AddCard onCancel={back} onDone={()=>go('/profile/cards',true)}/>}
-    {path==='/account/statement'&&<StatementView records={records} renderRows={rows=><RecordRows items={rows} open={showRecord}/>}/>}
+    {path==='/account/statement'&&<StatementView records={savingsRecords} renderRows={rows=><RecordRows items={rows} open={showRecord}/>}/>}
     {path==='/account/receipts'&&<section className="stack">
       <p className="planning-note">Select a completed transaction to view or download its PDF receipt.</p>
       <RecordRows items={posted} open={row=>go('/receipts/'+row.id)}/>
@@ -452,32 +443,35 @@ export default function App({preview=false}) {
       const date = today()
       setRecords(previous=>settle(previous,{id,name:institution,category:'Zakat',zakatType:type,amount:-amount,date,status:'Successful'}))
     }}/>}
-    {!zakat&&!access&&!home&&!transfer&&!result&&!receipt&&!detail&&path!=='/account'&&path!=='/account/transactions'&&path!=='/profile'&&!profileSection&&!path.startsWith('/inbox')&&!path.startsWith('/account/')&&path!=='/profile/cards'&&!path.startsWith('/profile/cards/')&&<Extras key={path} path={path} dark={dark} records={records} onSpend={spend} onGive={({id,name,giftType,cause,amount})=>{bus.emit('give',{id,name,cause,amount});setRecords(previous=>settle(previous,{id,name,category:'Giving',giftType,cause,amount:-amount,date:today(),status:'Successful'}))}} onCredit={(amount,name='Cashback',category='Income')=>{bus.emit('credit',{name,category,amount});setRecords(previous=>settle(previous,{id:crypto.randomUUID(),name,category,amount,date:today(),status:'Successful'}))}} onCompanionSummary={setCompanionSummary} go={go} balance={balance} newTransfer={newTransfer} onPayment={(id,amount,status,name='Campus Bookshop')=>{setRecords(previous=>settle(previous,{id,name,amount:-amount,category:name==='Campus Bookshop'?'Education':'Payments',date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),status}));go('/pay/result/'+id,true)}}/>}
+    {!zakat&&!access&&!home&&!transfer&&!result&&!receipt&&!detail&&path!=='/account'&&path!=='/account/transactions'&&path!=='/profile'&&!profileSection&&!path.startsWith('/inbox')&&!path.startsWith('/account/')&&path!=='/profile/cards'&&!path.startsWith('/profile/cards/')&&<Extras key={path} path={path} dark={dark} account={shownAccount} records={everyday} onSpend={spend} onGive={({id,name,giftType,cause,amount})=>{bus.emit('give',{id,name,cause,amount});setRecords(previous=>settle(previous,{id,name,category:'Giving',giftType,cause,amount:-amount,date:today(),status:'Successful'}))}} onCredit={(amount,name='Cashback',category='Income')=>{bus.emit('credit',{name,category,amount});setRecords(previous=>settle(previous,{id:crypto.randomUUID(),name,category,amount,date:today(),status:'Successful'}))}} onCompanionSummary={setCompanionSummary} go={go} balance={balance} newTransfer={newTransfer} onPayment={(id,amount,status,name='Campus Bookshop')=>{setRecords(previous=>settle(previous,{id,name,amount:-amount,category:name==='Campus Bookshop'?'Education':'Payments',date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),status}));go('/pay/result/'+id,true)}}/>}
     </main>
     </div>
-    {!access&&(isPreview||canUseApp())&&(!transfer || step!=='authorise')&&!result&&<nav className="footer" aria-label="Main navigation">{tabs.map(([label,icon,slug=label.toLowerCase()])=>{return <button key={label} className={(slug==='pay'?'pay-tab ':'')+(active===slug?'selected':'')} aria-current={active===slug?'page':undefined} onClick={()=>selectNav(slug)}><span>{slug==='pay'?<img src="/masrif/pay-tab.svg" width="48" height="48" alt=""/>:<Icon name={icon}/>}</span>{label}</button>})}</nav>}
+    <ScreenSkeleton key={path} path={path} skip={!!access||isEmbed||path==='/'||path.startsWith('/account/insights')}/>
+    {!access&&(isPreview||canUseApp())&&(!transfer || step!=='authorise')&&!result&&<nav className="footer" aria-label="Main navigation">{tabs.map(([label,icon,slug=label.toLowerCase()])=>{if(slug==='pay')return <PayTabButton key={label} selected={active===slug} onTap={()=>selectNav(slug)} go={go}/>;return <button key={label} className={(slug==='pay'?'pay-tab ':'')+(active===slug?'selected':'')} aria-current={active===slug?'page':undefined} onClick={()=>selectNav(slug)}><span>{slug==='pay'?<img src="/masrif/pay-tab.svg" width="48" height="48" alt=""/>:<Icon name={icon}/>}</span>{label}</button>})}</nav>}
     </div>
     <span className="phone-button action" aria-hidden="true"/><span className="phone-button vol-up" aria-hidden="true"/><span className="phone-button vol-down" aria-hidden="true"/><span className="phone-button power" aria-hidden="true"/>
     </div>
   </div>
 }
 
-function HomeUpdates() {
+const homeUpdates = [
+  ['Student account','Your student card comes with its own account.','id','/modules/id'],
+  ['Pay at cashier','Show your code and pay at the counter.','market','/pay/code'],
+  ['Zakat','Calculate and pay your zakat.','zakat','/modules/zakat'],
+]
+function HomeUpdates({go}) {
+ const [current,setCurrent] = useState(0)
  return <section className="home-updates" aria-labelledby="home-updates-title">
    <h2 id="home-updates-title">What’s New?</h2>
-   <article className="home-update-card">
-     <div className="home-update-art" aria-hidden="true">
-       {['book','account','compass'].map(name=><div className="home-update-phone" key={name}>
-         <div className="home-update-phone-header"><Icon name={name} size={21}/></div>
-         <div className="home-update-phone-tiles"><i/><i/><i/><i/></div>
-       </div>)}
-     </div>
-     <div className="home-update-copy"><h3>2 Services, 1 Subscription</h3><p>Get the latest version of the SKEB app!</p></div>
-   </article>
+   <div className="home-update-track" onScroll={event=>setCurrent(Math.round(event.currentTarget.scrollLeft/(event.currentTarget.clientWidth+10)))}>
+     {homeUpdates.map(([title,text,art,target])=><button type="button" className="home-update-card" key={target} onClick={()=>go(target)}>
+       <span className="home-update-copy"><strong>{title}</strong><small>{text}</small></span>
+       <img src={'/masrif/module-'+art+'-dark.svg'} width="96" height="96" alt=""/>
+     </button>)}
+   </div>
+   <div className="home-update-dots" aria-hidden="true">{homeUpdates.map(([title],index)=><i key={title} data-on={index===current||undefined}/>)}</div>
  </section>
 }
-
-
 
 function BalanceToggle({hidden,toggle}) {
  const label=hidden?'Show balance':'Hide balance'

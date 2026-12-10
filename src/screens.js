@@ -31,8 +31,8 @@ export const screenGroups = [
     ['/account/card', 'Card'], ['/account/card/details', 'Card details'],
   ]),
   t('Pay', [
-    ['/pay', 'Pay & receive'], ['/pay/scan', 'Scan QR'], ['/pay/receive', 'Receive money'],
-    ['/pay/code', 'Show to pay'], ['/pay/recipients', 'Saved recipients'], ['/pay/result/M1001', 'Payment result'],
+    ['/pay', 'Pay & receive'], ['/pay/scan', 'Scan QR'], ['/pay/receive', 'My QR code'],
+    ['/pay/code', 'Pay at cashier'], ['/pay/recipients', 'Saved recipients'], ['/pay/result/M1001', 'Payment result'],
   ]),
   t('Transfer', [
     ['/transfer/bank', 'Choose bank'], ['/transfer/recipient', 'Account number'], ['/transfer/verify', 'Check recipient'],
@@ -43,6 +43,7 @@ export const screenGroups = [
     ['/modules', 'Features'], ['/modules/islamic', 'SKEB Islamic'], ['/modules/takaful', 'SKEB Takaful'], ['/modules/smart-money', 'SKEB Smart Money'], ['/modules/market', 'SKEB Market'], ['/modules/business', 'SKEB Business'], ['/modules/family', 'SKEB Family'], ['/modules/education-fund', 'SKEB Education Fund'], ['/modules/id', 'SKEB ID'], ['/modules/campus', 'SKEB Campus'], ['/modules/zakat', 'Zakat'], 
     ['/modules/companion', 'Muslim Companion'],
     ['/modules/companion/prayer-times', 'Prayer times'], ['/modules/companion/quran', 'Al-Quran'],
+    ['/modules/companion/yasin', 'Surah Yasin'], ['/modules/companion/names', '99 Names'],
     ['/modules/companion/duas', 'Duas'], ['/modules/companion/tasbih', 'Tasbih'],
     ['/modules/companion/qibla', 'Qibla'], ['/modules/companion/mosques', 'Mosques'],
   ]),

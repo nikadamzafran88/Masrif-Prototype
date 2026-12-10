@@ -144,3 +144,6 @@
 .tk-who button[aria-pressed="true"] { border-color: var(--accent); background: var(--tint); color: var(--accent); }
 .tk-link { justify-self: start; min-height: 44px; text-align: left; }
 .tk-pending { margin: 0; padding: 12px; border: 1px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: .85rem; }
+/* less empty colour above the cover card */
+.module-flow.tk:not(.tk-flat) .mod-banner[data-compact] { padding: 52px 24px 26px; }
+.module-flow.tk:not(.tk-flat) .mod-banner[data-compact] + * { margin-top: -20px; }

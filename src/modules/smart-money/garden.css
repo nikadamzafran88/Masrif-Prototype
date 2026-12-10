@@ -34,3 +34,10 @@
   @keyframes sg-sway { from { transform: rotate(-2.500deg); } to { transform: rotate(2.500deg); } }
   @keyframes sg-hop { 40% { transform: translateY(-8px); } 70% { transform: translateY(2px); } }
 }
+/* shorter, and drawn flat without dark outlines like the newer pictures */
+.sm .mod-banner:not([data-compact]) { padding: 56px 18px 40px; }
+.sm .sg-row svg { height: 84px; filter: drop-shadow(0 3px 3px #4a38102e); }
+.sm .sg-row :is(path, circle, rect, ellipse) { stroke: none; }
+.sm .sg-row .sg-stem { stroke: #2f8f5b; stroke-width: 4.5; }
+.sm .sg-row .sg-mark { stroke: #fff; stroke-width: 2.5; }
+.sm .sg { gap: 2px; }

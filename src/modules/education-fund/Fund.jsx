@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { canPay } from '../../payments'
 import { Button, Icon } from '../../ui'
 import { Dropdown } from '../../Dropdown'
-import { FlowDetails, FlowStep } from '../../FeatureFlow'
+import { FlowDetails } from '../../FeatureFlow'
+import { Page } from '../market/parts'
 import { readDemo } from '../../demoStorage'
 import { addDemoAlert } from '../../profileDemo'
 import { money, parseAmount } from '../../demo'
@@ -13,7 +14,6 @@ import { fundKey, fundStart, levels, pools, programmes, sponsorPresets, sponsors
 import { awarded, daysLeft, dueItems, fmt, isoDay, matchProgramme, received, scheduleFor, stageLabel, stageOf } from './service'
 import '../market/Market.css'
 import { ModuleHero, Row, Rows } from '../native'
-import { ModuleBanner } from '../banner'
 import './EducationFund.css'
 
 /* SKEB Education Fund: find scholarships and bursaries, check eligibility, apply, track the decision, accept an offer,
@@ -32,7 +32,7 @@ const tone = status => status === 'Offer made' || status === 'Accepted' ? 'ok' :
 function Fit({programme, profile, today}) {
   const fit = matchProgramme(programme, profile, today)
   if (programme.deadline < today) return <span className="mk-chip" data-tone="warn">Closed</span>
-  if (!fit.known) return <span className="mk-chip" data-tone="open">Check eligibility</span>
+  if (!fit.known) return null
   return fit.ok ? <span className="mk-chip" data-tone="ok">You may qualify</span> : <span className="mk-chip" data-tone="warn">Not eligible</span>
 }
 
@@ -60,8 +60,12 @@ export function Fund({go, balance = 0, onSpend, onCredit, onGive}) {
   const app = store.applications.find(entry => entry.id === appId)
   const invoice = store.invoices.find(entry => entry.id === invoiceId)
   const edit = (setter, value) => { setter(value); setError('') }
+  const [from, setFrom] = useState('home')
   const home = () => { setError(''); setPage('home') }
-  const open = id => { setProgrammeId(id); setError(''); setPage('detail') }
+  const back = () => { setError(''); setPage(from) }
+  const open = id => { setFrom(page); setProgrammeId(id); setError(''); setPage('detail') }
+  const openApp = id => { setFrom(page); setAppId(id); setPage('app') }
+  const openFee = id => { setFrom(page); setInvoiceId(id); setError(''); setPage('fee') }
 
   useEffect(() => { storeRef.current = store })
   useEffect(() => {
@@ -154,23 +158,23 @@ export function Fund({go, balance = 0, onSpend, onCredit, onGive}) {
     alertMe('Zakat referral sent', entry.reference + ' · ' + entry.state)
   }
 
-  if (page === 'zakat') return <Eligibility back={home} store={readDemo(islamicKey, islamicStart)} saveReferral={saveReferral}/>
+  if (page === 'zakat') return <Eligibility go={go} slug="education-fund" className="ef" back={home} backTo="Education Fund" store={readDemo(islamicKey, islamicStart)} saveReferral={saveReferral}/>
 
-  if (page === 'done' && done) return <FlowStep title={done.title}>
+  if (page === 'done' && done) return <Page slug="education-fund" className="ef" go={go} title={done.title} back={home}>
     <div className="module-panel rw-done"><span className="rw-done-icon"><Icon name="check" size={28}/></span><h3>{done.title}</h3><p>{done.text}</p></div>
     {done.receipt && <Button kind="secondary" onClick={() => go('/receipts/' + done.receipt)}>View receipt</Button>}
     <Button onClick={home}>Back to Education Fund</Button>
-  </FlowStep>
+  </Page>
 
   if (page === 'apply' && programme) return <Apply programme={programme} store={store} save={save} today={today} back={() => setPage('detail')} onSubmitted={entry => { setAppId(entry.id); alertMe('Application sent', entry.ref + ' · ' + programme.name); setPage('submitted') }}/>
 
-  if (page === 'submitted' && app) return <FlowStep title="Application sent">
+  if (page === 'submitted' && app) return <Page slug="education-fund" className="ef" go={go} title="Application sent" back={home}>
     <div className="module-panel rw-done"><span className="rw-done-icon"><Icon name="check" size={28}/></span><h3>{programmeOf(app.programmeId).name}</h3><p>Your application is with the reviewers. You will get an alert when there is a decision.</p><strong className="rw-code">{app.ref}</strong></div>
     <Button onClick={() => setPage('app')}>Track this application</Button>
     <Button kind="secondary" onClick={home}>Back to Education Fund</Button>
-  </FlowStep>
+  </Page>
 
-  if (page === 'profile') return <FlowStep title="Check eligibility" back={() => setPage(programmeId ? 'detail' : 'list')} backLabel="Cancel">
+  if (page === 'profile') return <Page slug="education-fund" className="ef" go={go} title="Check eligibility" back={() => setPage(programmeId ? 'detail' : 'list')}>
     <p className="rw-note">Tell us once about your studies. We use it to show which programmes you may qualify for and to fill in your applications.</p>
     <form id="ef-profile" className="module-panel registration-form-card" onSubmit={saveProfile} noValidate>
       <Dropdown label="Level of study" value={profile.level} options={levels} onChange={value => edit(setProfile, {...profile, level: value})}/>
@@ -180,44 +184,46 @@ export function Fund({go, balance = 0, onSpend, onCredit, onGive}) {
     </form>
     {error && <p className="notice passcode-error" role="alert">{error}</p>}
     <Button type="submit" form="ef-profile">Save and check</Button>
-  </FlowStep>
+  </Page>
 
   if (page === 'detail' && programme) {
     const fit = matchProgramme(programme, store.profile, today)
     const drafted = Boolean(store.drafts[programme.id])
     const left = daysLeft(programme, today)
-    return <FlowStep title={programme.name} back={() => setPage('list')} backLabel="Back to scholarships">
+    return <Page slug="education-fund" className="ef" go={go} title="Details" back={back}>
+      <h2 className="ef-title">{programme.name}</h2>
       <div className="module-panel ef-award"><span className="mk-kind">{programme.type}</span><strong>{money(programme.amount)}</strong><small>{programme.instalments === 1 ? 'Paid once' : 'Paid in ' + programme.instalments + ' instalments'} · {programme.sponsor}</small></div>
       <p>{programme.about}</p>
+      {programme.deadline >= today && <Button disabled={fit.known && !fit.ok} onClick={() => { setError(''); setPage('apply') }}>{drafted ? 'Continue my draft' : 'Apply'}</Button>}
       <FlowDetails rows={[['Open to', programme.levels.join(', ')], ['Based on', programme.need], ['Minimum result', programme.minCgpa.toFixed(2)], ['Household income', programme.maxIncome ? money(programme.maxIncome) + ' a month or less' : 'No limit'], ['Covers', programme.covers.join(', ')], ['Deadline', fmt(programme.deadline) + (left >= 0 ? ' · ' + left + (left === 1 ? ' day left' : ' days left') : '')]]}/>
       {fit.known ? <div className={'module-panel mk-escrow' + (fit.ok ? '' : ' mk-escrow-off')} role="status"><strong>{fit.ok ? 'You may qualify' : 'You may not qualify'}</strong>{fit.ok ? <small>Your profile matches the rules. The reviewers make the final decision.</small> : fit.reasons.map(text => <small key={text}>{text}</small>)}</div>
         : <Button kind="secondary" onClick={openProfile}>Check my eligibility</Button>}
-      {programme.deadline >= today && <Button disabled={fit.known && !fit.ok} onClick={() => { setError(''); setPage('apply') }}>{drafted ? 'Continue my draft' : 'Apply'}</Button>}
       {fit.known && <button type="button" className="text-button" onClick={openProfile}>Update my details</button>}
-    </FlowStep>
+    </Page>
   }
 
   if (page === 'list') {
     const text = query.trim().toLowerCase()
     const shown = programmes.filter(entry => (type === 'All' || entry.type === type) && (level === 'All' || entry.levels.includes(level)) && (!text || (entry.name + ' ' + entry.sponsor).toLowerCase().includes(text)))
       .sort((a, b) => (a.deadline < today ? 1 : 0) - (b.deadline < today ? 1 : 0) || a.deadline.localeCompare(b.deadline))
-    return <FlowStep title="Scholarships" back={home} backLabel="Back to Education Fund">
+    return <Page slug="education-fund" className="ef" go={go} title="Scholarships" back={home}>
       <label className="rw-search"><Icon name="search" size={18}/><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search scholarships" aria-label="Search scholarships"/></label>
       <div className="rw-chips" role="group" aria-label="Type">{['All', ...types].map(name => <button type="button" key={name} aria-pressed={type === name} onClick={() => setType(name)}>{name}</button>)}</div>
       <div className="rw-chips" role="group" aria-label="Level">{['All', ...levels].map(name => <button type="button" key={name} aria-pressed={level === name} onClick={() => setLevel(name)}>{name}</button>)}</div>
       {!store.profile && <button type="button" className="text-button" onClick={openProfile}>Tell us about your studies to see what you may qualify for</button>}
       {shown.length === 0 ? <p className="rw-note">No programmes match. Try another filter.</p>
-        : <Rows label="Scholarships">{shown.map(entry => <Row key={entry.id} icon="statement" title={entry.name} sub={entry.sponsor + ' · ' + entry.type + ' · closes ' + fmt(entry.deadline)} amount={money(entry.amount)} aside={<Fit programme={entry} profile={store.profile} today={today}/>} onClick={() => open(entry.id)}/>)}</Rows>}
-    </FlowStep>
+        : <Rows label="Scholarships">{shown.map(entry => <Row key={entry.id} icon="cap" title={entry.name} sub={entry.sponsor + ' · ' + entry.type + ' · closes ' + fmt(entry.deadline)} amount={money(entry.amount)} aside={<Fit programme={entry} profile={store.profile} today={today}/>} onClick={() => open(entry.id)}/>)}</Rows>}
+    </Page>
   }
 
   if (page === 'app' && app) {
     const owner = programmeOf(app.programmeId)
     const at = stageOf(app, now)
     const label = stageLabel(app, now)
-    const names = ['Submitted', 'In review', at === 2 && app.decision === 'Declined' ? 'Not successful' : 'Decision', 'Accepted']
-    return <FlowStep title={owner.name} back={() => setPage('apps')} backLabel="Back to my applications">
-      <div className="module-panel tk-claim-head mk-head"><div><strong>{app.ref}</strong><small>Sent {fmt(app.date)} · {money(owner.amount)}</small></div><span className="mk-chip" data-tone={tone(label)}>{label}</span></div>
+    const names = ['Submitted', 'In review', at === 2 && app.decision === 'Declined' ? 'Not successful' : at === 2 && app.status === 'Active' ? 'Your decision' : 'Decision', 'Accepted']
+    return <Page slug="education-fund" className="ef" go={go} title="Application" back={back}>
+      <h2 className="ef-title">{owner.name}</h2>
+      <div className="ef-ref"><strong>{app.ref}</strong><small>Sent {fmt(app.date)}, {money(owner.amount)}</small><span className="mk-chip" data-tone={tone(label)}>{label}</span></div>
       <ol className="mk-timeline" aria-label="Application progress">{names.map((name, index) => <li key={name} data-state={index < at ? 'done' : index === at ? 'now' : 'next'}><span className="mk-dot">{index < at ? '✓' : ''}</span><b>{name}</b><small>{index === 0 ? fmt(app.date) : index === 3 && app.acceptedOn ? fmt(app.acceptedOn) : ''}</small></li>)}</ol>
       {at === 2 && app.decision === 'Offer' && app.status === 'Active' && <div className="module-panel mk-escrow"><strong>You have an offer of {money(owner.amount)}</strong>
         <small>{owner.instalments === 1 ? 'Paid once, straight into your current account.' : 'Paid in ' + owner.instalments + ' instalments three months apart. The first is paid when you accept.'}</small>
@@ -226,27 +232,27 @@ export function Fund({go, balance = 0, onSpend, onCredit, onGive}) {
       {app.status === 'Offer declined' && <p className="rw-note">You declined this offer.</p>}
       {app.status === 'Accepted' && <section className="rw-section"><h2>Payments</h2><Rows label="Payments">{app.schedule.map(item => <Row key={item.id} icon={item.status === 'Paid' ? 'cashback' : 'history'} title={money(item.amount)} sub={item.status === 'Paid' ? 'Paid ' + fmt(item.paidOn) : 'Due ' + fmt(item.date)} chip={item.status === 'Paid' ? 'Paid' : 'Scheduled'} tone={item.status === 'Paid' ? 'ok' : 'open'}/>)}</Rows></section>}
       <FlowDetails rows={[['Institution', app.institution], ['Course', app.course], ['Result', Number(app.cgpa).toFixed(2)], ['Household income', money(app.income) + ' a month'], ['Documents', Object.keys(app.documents).length + ' attached']]}/>
-    </FlowStep>
+    </Page>
   }
 
-  if (page === 'apps') return <FlowStep title="My applications" back={home} backLabel="Back to Education Fund">
+  if (page === 'apps') return <Page slug="education-fund" className="ef" go={go} title="My applications" back={home}>
     {store.applications.length === 0 ? <p className="rw-note">No applications yet. Find a scholarship to apply.</p>
-      : <Rows label="Applications">{store.applications.map(entry => { const label = stageLabel(entry, now); return <Row key={entry.id} icon="statement" title={programmeOf(entry.programmeId).name} sub={entry.ref + ' · ' + fmt(entry.date)} chip={label} tone={tone(label)} onClick={() => { setAppId(entry.id); setPage('app') }}/> })}</Rows>}
-    {Object.keys(store.drafts).length > 0 && <section className="rw-section"><h2>Drafts</h2><Rows label="Drafts">{Object.keys(store.drafts).map(id => <Row key={id} icon="history" title={programmeOf(id).name} sub="Saved draft · tap to continue" onClick={() => open(id)}/>)}</Rows></section>}
-  </FlowStep>
+      : <Rows label="Applications">{store.applications.map(entry => { const label = stageLabel(entry, now); return <Row key={entry.id} icon="statement" title={programmeOf(entry.programmeId).name} sub={entry.ref + ' · ' + fmt(entry.date)} chip={label} tone={tone(label)} onClick={() => openApp(entry.id)}/> })}</Rows>}
+    {Object.keys(store.drafts).length > 0 && <section className="rw-section"><h2>Drafts</h2><Rows label="Drafts">{Object.keys(store.drafts).map(id => <Row key={id} icon="pencil" title={programmeOf(id).name} sub="Saved draft · tap to continue" onClick={() => open(id)}/>)}</Rows></section>}
+  </Page>
 
   if (page === 'balance') {
     const upcoming = store.applications.flatMap(entry => (entry.schedule || []).filter(item => item.status === 'Scheduled').map(item => ({entry, item}))).sort((a, b) => a.item.date.localeCompare(b.item.date))
     const paid = store.applications.flatMap(entry => (entry.schedule || []).filter(item => item.status === 'Paid').map(item => ({entry, item}))).sort((a, b) => b.item.paidOn.localeCompare(a.item.paidOn))
-    return <FlowStep title="Bursary balance" back={home} backLabel="Back to Education Fund">
+    return <Page slug="education-fund" className="ef" go={go} title="Bursary balance" back={home}>
       <ModuleHero label="Received so far" value={money(received(store.applications))} sub={'Awarded ' + money(awarded(store.applications)) + ' · still to come ' + money(awarded(store.applications) - received(store.applications))}/>
-      {upcoming.length > 0 && <section className="rw-section"><h2>Coming up</h2><Rows label="Coming up">{upcoming.map(({entry, item}) => <Row key={item.id} icon="history" title={programmeOf(entry.programmeId).name} sub={'Due ' + fmt(item.date)} amount={money(item.amount)} chip="Scheduled"/>)}</Rows></section>}
-      {paid.length > 0 && <section className="rw-section"><h2>Received</h2><Rows label="Received">{paid.map(({entry, item}) => <Row key={item.id} icon="cashback" direction="in" title={programmeOf(entry.programmeId).name} sub={'Paid ' + fmt(item.paidOn)} amount={'+' + money(item.amount)}/>)}</Rows></section>}
+      {upcoming.length > 0 && <section className="rw-section"><h2>Coming up</h2><Rows label="Coming up">{upcoming.map(({entry, item}) => <Row key={item.id} icon="calendar" title={programmeOf(entry.programmeId).name} sub={'Due ' + fmt(item.date)} amount={money(item.amount)} chip="Scheduled"/>)}</Rows></section>}
+      {paid.length > 0 && <section className="rw-section"><h2>Received</h2><Rows label="Received">{paid.map(({entry, item}) => <Row key={item.id} icon="in" direction="in" title={programmeOf(entry.programmeId).name} sub={'Paid ' + fmt(item.paidOn)} amount={'+' + money(item.amount)}/>)}</Rows></section>}
       {upcoming.length + paid.length === 0 && <p className="rw-note">Nothing yet. When you accept an offer, the payments show here.</p>}
-    </FlowStep>
+    </Page>
   }
 
-  if (page === 'sponsors') return <FlowStep title="Sponsors" back={home} backLabel="Back to Education Fund">
+  if (page === 'sponsors') return <Page slug="education-fund" className="ef" go={go} title="Sponsors" back={home}>
     <section className="rw-section"><h2>Our sponsors</h2><Rows label="Sponsors">{sponsors.map(entry => <Row key={entry.id} icon="gift" title={entry.name} sub={entry.about}/>)}</Rows></section>
     <div className="module-panel ef-sponsor"><strong>Sponsor a student</strong><small>Give to a bursary or to the general pool. You get a receipt.</small>
       <form id="ef-sponsor" className="registration-form-card" onSubmit={sponsor} noValidate>
@@ -260,9 +266,9 @@ export function Fund({go, balance = 0, onSpend, onCredit, onGive}) {
       <Button kind="secondary" onClick={() => { setError(''); setPage('need') }}>Ask for a sponsor</Button></div>
     {store.requests.length > 0 && <section className="rw-section"><h2>Your sponsor requests</h2><Rows label="Sponsor requests">{store.requests.map(entry => { const matched = now - entry.placedAt > 120000; return <Row key={entry.ref} icon="search" title={money(entry.amount) + ' · ' + entry.purpose} sub={entry.ref + ' · ' + fmt(entry.date) + (matched ? ' · Bina Ilmu Foundation is interested and will contact you' : '')} chip={matched ? 'Interest' : 'Listed'} tone={matched ? 'ok' : 'open'}/> })}</Rows></section>}
     {store.sponsorships.length > 0 && <section className="rw-section"><h2>Your sponsorships</h2><Rows label="Sponsorships">{store.sponsorships.map(entry => <Row key={entry.id} icon="gift" direction="out" title={entry.pool} sub={fmt(entry.date)} amount={'-' + money(entry.amount)}/>)}</Rows></section>}
-  </FlowStep>
+  </Page>
 
-  if (page === 'need') return <FlowStep title="Ask for a sponsor" back={() => setPage('sponsors')} backLabel="Cancel">
+  if (page === 'need') return <Page slug="education-fund" className="ef" go={go} title="Ask for a sponsor" back={() => setPage('sponsors')}>
     <form id="ef-need" className="module-panel registration-form-card" onSubmit={requestSponsor} noValidate>
       <label>Amount you need (RM)<input inputMode="decimal" autoComplete="off" placeholder="0.00" maxLength={8} value={need.amount} onChange={event => edit(setNeed, {...need, amount: event.target.value})}/></label>
       <Dropdown label="What it is for" value={need.purpose} options={amountPurposes} onChange={value => edit(setNeed, {...need, purpose: value})}/>
@@ -271,41 +277,50 @@ export function Fund({go, balance = 0, onSpend, onCredit, onGive}) {
     </form>
     {error && <p className="notice passcode-error" role="alert">{error}</p>}
     <Button type="submit" form="ef-need">List my request</Button>
-  </FlowStep>
+  </Page>
 
-  if (page === 'fee' && invoice) return <FlowStep title={invoice.title} back={() => { setError(''); setPage('fees') }} backLabel="Back to fees">
+  if (page === 'fee' && invoice) return <Page slug="education-fund" className="ef" go={go} title={invoice.title} back={back}>
     <div className="module-panel ef-award"><span className="mk-kind">{invoice.school}</span><strong>{money(invoice.amount)}</strong><small>{invoice.id} · due {fmt(invoice.due)}</small></div>
     <p className="rw-note">Your current account balance is {money(balance)}.</p>
     {error && <p className="notice passcode-error" role="alert">{error}</p>}
     <Button onClick={payInvoice}>Pay {money(invoice.amount)}</Button>
-  </FlowStep>
+  </Page>
 
-  if (page === 'fees') return <FlowStep title="Pay fees" back={home} backLabel="Back to Education Fund">
+  if (page === 'fees') return <Page slug="education-fund" className="ef" go={go} title="Pay fees" back={home}>
     <Rows label="Fees">{[...store.invoices].sort((a, b) => Number(a.paid) - Number(b.paid) || a.due.localeCompare(b.due)).map(entry => <Row key={entry.id} icon="receipt" title={entry.title} sub={entry.school + ' · ' + entry.id + ' · ' + (entry.paid ? 'paid ' + fmt(entry.paidOn) : 'due ' + fmt(entry.due))}
-      {...(entry.paid ? {chip: 'Paid', tone: 'ok'} : {amount: money(entry.amount), direction: 'out', chip: entry.due < today ? 'Overdue' : '', tone: 'warn', onClick: () => { setInvoiceId(entry.id); setError(''); setPage('fee') }})}/>)}</Rows>
+      {...(entry.paid ? {chip: 'Paid', tone: 'ok'} : {amount: money(entry.amount), direction: 'out', chip: entry.due < today ? 'Overdue' : '', tone: 'warn', onClick: () => openFee(entry.id)})}/>)}</Rows>
     {entryNote(store.invoices)}
     {store.invoices.filter(entry => entry.paid && entry.recordId).map(entry => <Button kind="secondary" key={entry.id} onClick={() => go('/receipts/' + entry.recordId)}>Receipt for {entry.title}</Button>)}
-  </FlowStep>
+  </Page>
 
   const offers = store.applications.filter(entry => stageOf(entry, now) === 2 && entry.decision === 'Offer' && entry.status === 'Active')
-  const soon = programmes.filter(entry => entry.deadline >= today).sort((a, b) => a.deadline.localeCompare(b.deadline)).slice(0, 3)
+  const soon = programmes.filter(entry => entry.deadline >= today).sort((a, b) => a.deadline.localeCompare(b.deadline))
   const unpaid = store.invoices.filter(entry => !entry.paid)
-  return <div className="module-flow rw ef">
-    <ModuleBanner slug="education-fund" title="SKEB Education Fund" go={go}/>
-    <ModuleHero label="Bursary received" value={money(received(store.applications))} note="SKEB Education Fund" sub={money(awarded(store.applications) - received(store.applications)) + ' still to come · ' + store.applications.length + (store.applications.length === 1 ? ' application' : ' applications')} actions={[
-      {label: 'Scholarships', icon: 'search', onClick: () => { setError(''); setPage('list') }},
-      {label: 'Applications', icon: 'statement', onClick: () => setPage('apps'), badge: offers.length || '', badgeText: offers.length === 1 ? 'offer waiting' : 'offers waiting'},
-      {label: 'Fees', icon: 'receipt', onClick: () => setPage('fees'), badge: unpaid.length || '', badgeText: 'to pay'},
-      {label: 'Sponsors', icon: 'gift', onClick: () => { setError(''); setPage('sponsors') }}]}/>
-    {offers.length > 0 && <section className="rw-section"><h2>Waiting for you</h2><Rows label="Offers">{offers.map(entry => <Row key={entry.id} icon="check" title={'Offer: ' + programmeOf(entry.programmeId).name} sub={money(programmeOf(entry.programmeId).amount) + ' · accept to receive it'} chip="Offer made" tone="ok" onClick={() => { setAppId(entry.id); setPage('app') }}/>)}</Rows></section>}
+  const due = [...unpaid].sort((a, b) => a.due.localeCompare(b.due))
+  const total = awarded(store.applications)
+  const sections = [
+    ['scholarships', '/masrif/ef-scholarships.svg', 'Scholarships', 'Find bursaries and scholarships and apply.', soon.length + ' open now', () => { setError(''); setPage('list') }],
+    ['applications', '/masrif/ef-applications.svg', 'Applications', 'Track what you sent and answer offers.', offers.length ? offers.length + (offers.length === 1 ? ' offer waiting' : ' offers waiting') : store.applications.length + ' sent', () => setPage('apps')],
+    ['fees', '/masrif/ef-fees.svg', 'Fees', 'Pay your school invoices and keep receipts.', unpaid.length ? unpaid.length + ' to pay' : 'All paid', () => setPage('fees')],
+    ['sponsors', '/masrif/ef-sponsors.svg', 'Sponsors', 'Sponsor a student, or ask for a sponsor.', sponsors.length + ' sponsors', () => { setError(''); setPage('sponsors') }],
+  ]
+  return <Page slug="education-fund" className="ef" go={go} title="SKEB Education Fund">
+    {offers.length + due.length > 0 && <section className="rw-section"><h2>Needs you</h2><ul className="ef-cards">
+      {offers.map(entry => <li key={entry.id} className="ef-todo"><span><strong>{programmeOf(entry.programmeId).name}</strong><small>{money(programmeOf(entry.programmeId).amount)} offered to you</small></span><button type="button" onClick={() => openApp(entry.id)}>View offer</button></li>)}
+      {due.map(entry => { const days = daysLeft({deadline: entry.due}, today); return <li key={entry.id} className="ef-todo"><span><strong>{entry.title}</strong><small data-late={days < 7 || undefined}>{money(entry.amount)}, {days < 0 ? 'overdue' : days === 0 ? 'due today' : 'due in ' + days + (days === 1 ? ' day' : ' days')}</small></span><button type="button" onClick={() => openFee(entry.id)}>Pay</button></li> })}
+    </ul></section>}
+    {total > 0 && <button type="button" className="ef-money" onClick={() => setPage('balance')}><small>Bursary received</small><strong>{money(received(store.applications))}</strong><small>{money(total - received(store.applications))} still to come</small></button>}
+    <ul className="ef-cards" aria-label="Education Fund">{sections.map(([key, art, title, about, status, go2]) => <li key={key}><button type="button" className="ef-feature" data-feature={key} onClick={go2}>
+      <span className="ef-feature-text"><strong>{title}</strong><small>{about}</small><b>{status}</b></span><img src={art} alt=""/>
+    </button></li>)}</ul>
     <section className="rw-section"><div className="row"><h2>Closing soon</h2><button type="button" className="text-button" onClick={() => setPage('list')}>See all</button></div>
-      <Rows label="Closing soon">{soon.map(entry => <Row key={entry.id} icon="statement" title={entry.name} sub={money(entry.amount) + ' · closes ' + fmt(entry.deadline)} aside={<Fit programme={entry} profile={store.profile} today={today}/>} onClick={() => open(entry.id)}/>)}</Rows>
+      <Rows label="Closing soon">{soon.slice(0, 3).map(entry => <Row key={entry.id} icon="cap" title={entry.name} sub={money(entry.amount) + ' · closes ' + fmt(entry.deadline)} aside={<Fit programme={entry} profile={store.profile} today={today}/>} onClick={() => open(entry.id)}/>)}</Rows>
     </section>
     <section className="rw-card ef-zakat"><strong>Zakat education assistance</strong>
       <small>Find out if you may get help from the zakat authority and ask them to contact you.</small>
       <Button kind="secondary" onClick={() => setPage('zakat')}>Check zakat eligibility</Button></section>
     {!store.profile && <section className="rw-card"><strong>See what you may qualify for</strong><small>Tell us about your studies once. We use it to match you with programmes.</small><Button kind="secondary" onClick={openProfile}>Check my eligibility</Button></section>}
-  </div>
+  </Page>
 }
 
 function entryNote(invoices) {

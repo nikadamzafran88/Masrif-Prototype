@@ -12,18 +12,18 @@ import { biometricKey } from './profileDemo'
 import { ConfirmDialog } from './ConfirmDialog'
 import { Skeleton } from './Skeleton'
 
-const payActions = [['Scan to pay','scan'],['Receive money','receive'],['Show payment code','code'],['Transfer','transfer'],['Saved recipients','recipients']]
+const payActions = [['Scan to pay','scan','Pay by scanning a QR code'],['My QR code','receive','Receive funds from others'],['Pay at cashier','code','Present your code at the counter'],['Transfer','transfer','Transfer funds to a bank account'],['Saved recipients','recipients','Manage your frequent payees']]
 const merchant='Campus Bookshop'
 
-export function PayViews({path,go,balance,newTransfer,onPayment,dark=false}) {
+export function PayViews({account,path,go,balance,newTransfer,onPayment,dark=false}) {
  if(path==='/pay') return <div className="stack pay-actions">
-  {payActions.map(([label,target],index)=><button className="mode" style={{'--pay-action-order':index}} key={target} onClick={target==='transfer'?newTransfer:()=>go('/pay/'+target)}>
-    <span className="pay-action-icon"><img src={'/masrif/'+target+'.svg'} width="24" height="24" alt=""/></span>
-    <strong>{label}</strong><Icon name="arrow" size={16}/>
+  {payActions.map(([label,target,about],index)=><button className="mode" style={{'--pay-action-order':index}} key={target} onClick={target==='transfer'?newTransfer:()=>go('/pay/'+target)}>
+    <span className="pay-action-icon">{target==='scan' ? <Icon name="scan" size={28}/> : <img src={'/pay/'+(target==='receive'?'myqr':target==='code'?'cashier':target)+'.png'} width="28" height="28" alt=""/>}</span>
+    <span className="pay-action-text"><strong>{label}</strong><small>{about}</small></span><Icon name="chevron" size={18}/>
   </button>)}
  </div>
  if(path==='/pay/scan') return <ScanPayment balance={balance} go={go} onPayment={onPayment}/>
- if(path==='/pay/receive') return <ReceiveMoney dark={dark}/>
+ if(path==='/pay/receive') return <ReceiveMoney dark={dark} account={account}/>
  if(path==='/pay/code') return <CashierCode onPayment={onPayment}/>
  if(path==="/pay/recipients") return <Recipients newTransfer={newTransfer}/>
  return <div className="stack"><p className="notice">This Pay screen is unavailable.</p><Button onClick={()=>go('/pay')}>Return to Pay</Button></div>
@@ -120,14 +120,15 @@ function ScanPayment({balance,go,onPayment}) {
  }}/>
 }
 
-function ReceiveMoney({dark}) {
+function ReceiveMoney({dark,account}) {
+ const ending=account?.number.slice(-4)||'4812'
  const [view,setView]=useState('code')
  const [amount,setAmount]=useState(0)
  const [feedback,setFeedback]=useState('')
  const [custom,setCustom]=useState('')
  const generated=usePaymentCode(receiveCode(amount))
  function change(value) {setAmount(value);setView('code')}
- const card='SKEB demo receiving code\nAdam Zafran · ATLAS •••• 4812\n'+(amount?money(amount):'Open amount')+'\nDemo only. No money will move.'
+ const card='SKEB demo receiving code\nAdam Zafran · ATLAS •••• '+ending+'\n'+(amount?money(amount):'Open amount')+'\nDemo only. No money will move.'
  async function share() {
    try {
      const bytes=dataUrlBytes(generated.image)
@@ -144,7 +145,7 @@ function ReceiveMoney({dark}) {
  }
  const code=<div className="result-card demo-code receive-card">
   <div className="receive-brand-box"><img className="receive-brand-logo" src={dark?'/brand/skeb-white.png':'/brand/skeb-navy.png'} width="96" height="41" alt="SKEB"/></div>
-  <div className="receive-account"><strong>Adam Zafran</strong><small>{amount?'Requested amount · '+money(amount):'ATLAS account •••• 4812'}</small></div>
+  <div className="receive-account"><strong>Adam Zafran</strong><small>{amount?'Requested amount · '+money(amount):(account?.student?'ATLAS student account •••• ':'ATLAS account •••• ')+ending}</small></div>
   <PaymentCodeDisplay result={generated} label="SKEB demo receiving QR code"/>
   <small>DEMO CODE · No money will move</small>
  </div>

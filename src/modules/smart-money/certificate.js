@@ -1,6 +1,5 @@
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib'
 import { drawLogo, loadBrandLogo, savePdf, wrap } from '../../receiptPdf'
-import { badges } from './data'
 
 const navy = rgb(.043, .141, .431)
 const ink = rgb(.059, .09, .165)
@@ -38,5 +37,3 @@ export async function makeCertificate({name, date, earned}) {
 export async function downloadCertificate(details) {
   await savePdf(await makeCertificate(details), 'skeb-smart-money-certificate.pdf')
 }
-
-export const badgeCount = ids => Object.keys(ids).filter(id => badges.some(badge => badge.id === id)).length

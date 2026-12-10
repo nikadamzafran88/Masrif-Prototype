@@ -10,3 +10,41 @@
 .ef-zakat { gap: 8px; }
 .ef .rw-item-button > span:first-child { min-width: 0; flex: 1; overflow-wrap: anywhere; }
 .ef .rw-item-button > .mk-chip { margin-left: 8px; }
+
+/* ----- one flat style: a card for each thing, as in SKEB ID ----- */
+.ef-title { margin: 0; font-size: 1.15rem; line-height: 1.3; }
+.ef-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.module-flow.ef .nv-rows, .module-flow.ef .rows-flat { display: grid; gap: 10px; background: none; box-shadow: none; border: 0; border-radius: 0; padding: 0; }
+.module-flow.ef .nv-li { border: 1px solid var(--line); border-radius: 14px; background: var(--bg); overflow: hidden; }
+.module-flow.ef .nv-li .nv-row { grid-template-columns: minmax(0, 1fr) auto; border: 0; padding: 12px 14px; width: 100%; }
+.module-flow.ef .nv-row .tile-icon { display: none; }
+.ef-todo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; }
+.ef-todo > span { display: grid; gap: 2px; min-width: 0; }
+.module-flow.ef .ef-todo small { color: var(--muted); font-size: .8rem; }
+.module-flow.ef .ef-todo small[data-late] { color: var(--red); font-weight: 700; }
+.module-flow.ef .ef-todo button { flex: none; min-width: 84px; min-height: 44px; border: 0; border-radius: 99px; background: var(--accent); color: var(--bg); font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; }
+.module-flow.ef .ef-feature { position: relative; overflow: hidden; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 116px; align-items: center; gap: 8px; min-height: 132px; padding: 16px 8px 16px 18px; border: 1px solid var(--line); border-radius: 22px; background: #fff; color: var(--ink); font: inherit; text-align: left; box-shadow: 0 3px 12px #07173d14; cursor: pointer; }
+.app.dark .module-flow.ef .ef-feature { background: var(--soft); }
+.ef-feature::before { content: ""; position: absolute; right: -30px; top: -20px; bottom: -20px; width: 154px; border-radius: 50% 0 0 50% / 46% 0 0 54%; background: var(--pc); }
+.ef-feature-text { position: relative; display: grid; gap: 4px; }
+.module-flow.ef .ef-feature strong { font-size: 1rem; line-height: 1.25; }
+.module-flow.ef .ef-feature small { color: var(--muted); font-size: .8rem; line-height: 1.4; }
+.module-flow.ef .ef-feature b { color: var(--accent); font-size: .85rem; margin-top: 2px; }
+.ef-feature img { position: relative; width: 116px; height: 96px; object-fit: contain; display: block; }
+.ef-feature[data-feature="scholarships"] { --pc: #CFF1F5; }
+.ef-feature[data-feature="applications"] { --pc: #E5DAFF; }
+.ef-feature[data-feature="fees"] { --pc: #D6E4FF; }
+.ef-feature[data-feature="sponsors"] { --pc: #FFE8B8; }
+.dark .ef-feature[data-feature="scholarships"] { --pc: #103F4A; }
+.dark .ef-feature[data-feature="applications"] { --pc: #30265F; }
+.dark .ef-feature[data-feature="fees"] { --pc: #17315F; }
+.dark .ef-feature[data-feature="sponsors"] { --pc: #4A3810; }
+.ef-ref { display: grid; gap: 4px; justify-items: start; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; }
+.ef-ref small { color: var(--muted); }
+.module-flow.ef .ef-money { display: grid; gap: 4px; width: 100%; padding: 16px; border: 0; border-radius: 18px; color: #fff; background: #0f5e6e; font: inherit; text-align: left; cursor: pointer; }
+.module-flow.ef .ef-money strong { font-size: 1.7rem; color: #fff; }
+.module-flow.ef .ef-money small { color: #cff1f5; }
+/* one tint and one tile style for all four cards */
+.ef-feature[data-feature] { --pc: #DDF4F8; }
+.dark .ef-feature[data-feature] { --pc: #103F4A; }
+.ef-feature img { width: 80px; height: 80px; justify-self: center; }

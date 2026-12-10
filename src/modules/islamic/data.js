@@ -50,6 +50,8 @@ const causes = {
 }
 export const causesFor = typeId => causes[typeId] || []
 export const featuredCampaign = causes.ramadan[0]
+/* Expected first day of Ramadan 2027; the real date depends on the moon sighting. */
+export const ramadanStarts = {iso: '2027-02-08', label: '8 Feb 2027'}
 
 export const presets = [1000, 2000, 5000, 10000]
 

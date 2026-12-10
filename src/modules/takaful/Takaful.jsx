@@ -10,7 +10,8 @@ import { money } from '../../demo'
 import { usePaymentCode } from '../../paymentCodes'
 import { addDays, addYear, claimStages, stageIndex, daysUntil, fmt, ineligible, isoDay, monthlyOf, operator, planById, plans, policyStatus, quote, relationships, takafulKey, takafulStart, tripPrices } from './data'
 import { ClaimDetail, ClaimList, NewClaim, StatusChip } from './Claims'
-import { downloadCertificate } from './certificate'
+/* The PDF library is large, so it loads only when a PDF is asked for. */
+const downloadCertificate = policy => import('./certificate').then(pdf => pdf.downloadCertificate(policy))
 import { Row, Rows } from '../native'
 import { ModuleBanner } from '../banner'
 import { FieldError, Lead, Meter, PlanCard, Screen, StepHead } from './parts'

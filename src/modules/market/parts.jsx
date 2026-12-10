@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Button, Icon } from '../../ui'
 import { money } from '../../demo'
-import { demoCode, storedDemoPin } from '../../demoAuth'
+import { storedDemoPin } from '../../demoAuth'
+import { CodeScreen } from '../../AccessFlow'
 import { ModuleBanner } from '../banner'
 import { ProductArt } from './Art'
 import { applyPromo, halalStatus, percentOff, productRating, promos, unitPrice } from './data'
@@ -56,35 +57,27 @@ export function Sheet({title, close, className = '', children}) {
   </dialog>
 }
 
-/* The last step before money leaves: what, from where, and the app PIN. */
-export function PaySheet({shop, total, count, method, balance, close, paid}) {
-  const [digits, setDigits] = useState('')
-  const [tries, setTries] = useState(0)
+/* The last step before money leaves. Tapping Pay opens the same PIN screen as sign-in, with the keypad and the Face ID key,
+   over a summary of what is being paid. Six digits check themselves; five wrong tries lock it. */
+export function PaySheet({shop, total, count, method, balance, close, paid, rows}) {
+  const dialog = useRef(null)
   const done = useRef(false)
-  const expected = storedDemoPin()
+  const [tries, setTries] = useState(0)
   const locked = tries >= 5
-  function submit(event) {
-    event.preventDefault()
-    if (done.current || locked) return
-    if (digits !== expected) { setTries(tries + 1); setDigits(''); return }
-    done.current = true
-    paid()
-  }
-  return <Sheet title="Confirm payment" close={close}>
-    <div className="mk-pay-total"><b>{money(total)}</b><span>to {shop}</span></div>
-    <dl className="details">
-      <div><dt>Items</dt><dd>{count}</dd></div>
-      <div><dt>You get it by</dt><dd>{method === 'Delivery' ? 'Delivery' : 'Pickup'}</dd></div>
-      <div><dt>From</dt><dd>Current account, {money(balance)}</dd></div>
-    </dl>
-    <form className="mk-pin" onSubmit={submit}>
-      <label>Enter your 6-digit app PIN<input autoFocus type="password" inputMode="numeric" autoComplete="off" maxLength={6} disabled={locked} aria-invalid={tries > 0} value={digits} onChange={event => setDigits(event.target.value.replace(/\D/g, ''))}/></label>
-      <small>{expected === demoCode ? 'Demo: the fictional PIN is ' + demoCode + '.' : 'Use the PIN you set for this session.'}</small>
-      {tries > 0 && <p className="notice passcode-error" role="alert">{locked ? 'Too many wrong tries. Close this and try again.' : 'That PIN is not right. You have ' + (5 - tries) + (5 - tries === 1 ? ' try' : ' tries') + ' left.'}</p>}
-      <Button type="submit" disabled={digits.length !== 6 || locked}>Pay {money(total)}</Button>
-    </form>
-    <p className="rw-note">SKEB holds the money until you confirm you got your order.</p>
-  </Sheet>
+  useEffect(() => {
+    const element = dialog.current, previous = document.activeElement
+    element.showModal()
+    return () => { element.close(); if (previous?.isConnected) previous.focus() }
+  }, [])
+  const finish = () => { if (done.current) return; done.current = true; paid() }
+  const list = rows || [['Items', count], ['You get it by', method === 'Delivery' ? 'Delivery' : 'Pickup'], ['From', 'Current account, ' + money(balance)]]
+  return <dialog ref={dialog} className="sheet mk mk-pinfull" aria-label="Confirm payment" onCancel={event => { event.preventDefault(); close() }}>
+    <CodeScreen heading="Confirm payment" description={'Enter your PIN to pay ' + money(total) + ' to ' + shop + '.'} expected={storedDemoPin()}
+      locked={locked} attemptsLeft={5 - tries} onIncorrect={() => setTries(value => value + 1)} onSuccess={finish} onBiometric={finish} onBack={close}
+      notice={locked ? 'Too many wrong tries. Go back and try again.' : undefined}
+      biometricTitle="Pay with Face ID" biometricText={'Preview of confirming ' + money(total) + ' to ' + shop + ' with Face ID.'}
+      footer={<dl className="details mk-pinrows">{list.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>}/>
+  </dialog>
 }
 
 /* Every voucher with what it saves, or why it cannot be used yet. */

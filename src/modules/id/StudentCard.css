@@ -1,0 +1,61 @@
+/* Bank-card proportions. Every size follows the card's width (cqw), so the layout is the same on any phone. */
+.sc-wrap { container-type: inline-size; }
+.sc { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; aspect-ratio: 1.586; border-radius: 4.5cqw; overflow: hidden; color: #fff; background: #0b246e url("/masrif/home-header.svg") center / cover no-repeat; box-shadow: inset 0 0 0 1px #ffffff2e, 0 10px 24px #07173d40; }
+.sc::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, #ffffff00 35%, #ffffff1c 48%, #ffffff00 62%); }
+.sc, .sc * { box-sizing: border-box; margin: 0; padding: 0; line-height: 1.2; }
+.sc-wrap .sc .sc-head-band { display: flex; justify-content: space-between; align-items: center; gap: 3cqw; padding: 3cqw 4cqw; border-bottom: .6cqw solid #f4c542; background: #07173d8c; }
+.sc-wrap .sc .sc-brand { height: 8cqw; width: auto; flex: none; }
+.sc-wrap .sc .sc-issuer { display: grid; justify-items: end; gap: .6cqw; text-align: right; min-width: 0; }
+.sc-wrap .sc .sc-issuer b { font-size: 2.9cqw; letter-spacing: .02em; }
+.sc-wrap .sc .sc-issuer span { font-size: 2.2cqw; opacity: .9; max-width: 46cqw; }
+.sc-wrap .sc .sc-body { display: grid; grid-template-columns: 21cqw minmax(0, 1fr) auto; gap: 3cqw; align-items: center; padding: 0 4cqw; }
+.sc-wrap .sc .sc-photo { height: 26cqw; border-radius: 1.4cqw; overflow: hidden; background: #f4efe6; border: .5cqw solid #fff; }
+.sc-wrap .sc .sc-face { display: block; width: 100%; height: 100%; }
+.sc-wrap .sc .sc-who { display: grid; gap: 1.2cqw; align-content: center; }
+.sc-wrap .sc .sc-who strong { font-size: 4.2cqw; overflow-wrap: anywhere; }
+.sc-wrap .sc .sc-who span { font-size: 2.6cqw; opacity: .92; }
+.sc-wrap .sc .sc-who .sc-matric { font-size: 3.4cqw; font-weight: 800; letter-spacing: .06em; opacity: 1; font-variant-numeric: tabular-nums; }
+.sc-wrap .sc .sc-mark { display: grid; justify-items: end; gap: 1cqw; align-self: end; padding-bottom: 2cqw; }
+.sc-wrap .sc .sc-mark b { display: grid; justify-items: end; font-size: 4cqw; font-weight: 900; font-style: italic; }
+.sc-wrap .sc .sc-mark b span { color: #ffd84d; }
+.sc-wrap .sc .sc-mark i { font-style: normal; font-size: 2.2cqw; letter-spacing: .3em; }
+.sc-wrap .sc .sc-foot { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 3cqw; align-items: center; padding: 2.6cqw 4cqw; background: #07173d8c; }
+.sc-wrap .sc .sc-chip { width: 10cqw; }
+.sc-wrap .sc .sc-foot dl { display: flex; justify-content: space-between; gap: 2cqw; }
+.sc-wrap .sc .sc-foot dt { font-size: 1.9cqw; opacity: .75; letter-spacing: .06em; }
+.sc-wrap .sc .sc-foot dd { font-size: 2.3cqw; font-weight: 700; }
+.sc-wrap .sc .sc-debit { display: grid; justify-items: end; }
+.sc-wrap .sc .sc-debit b { font-size: 4.8cqw; font-weight: 900; font-style: italic; }
+.sc-wrap .sc .sc-debit span { font-size: 2.4cqw; }
+.sc-wrap .sc .sc-proto { position: absolute; left: 50%; top: 47%; transform: translate(-50%, -50%) rotate(-14deg); font-size: 9cqw; font-weight: 900; letter-spacing: .2em; color: #ffffff1f; pointer-events: none; }
+.sc-wrap .sc .sc-head { animation: sc-nod 4s ease-in-out infinite; }
+.sc-wrap .sc .sc-eyes { transform-origin: 50px 56px; animation: sc-blink 4s infinite; }
+@keyframes sc-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes sc-nod { 50% { transform: translateY(1.5px); } }
+@media (prefers-reduced-motion: reduce) { .sc-head, .sc-eyes { animation: none; } }
+.sc-wrap .sc .sc-uni-logo { width: 19cqw; max-height: 15cqw; object-fit: contain; padding: 1cqw; border-radius: 1.4cqw; background: #fff; }
+
+/* Readable sizes: nothing on the card is smaller than 3cqw (about 10px on a usual phone). */
+.sc-wrap .sc img.sc-face { object-fit: cover; }
+.sc-wrap .sc .sc-head-band { padding: 2.4cqw 4cqw; }
+.sc-wrap .sc .sc-issuer b { font-size: 3.2cqw; letter-spacing: 0; }
+.sc-wrap .sc .sc-issuer span { font-size: 3cqw; max-width: 62cqw; }
+.sc-wrap .sc .sc-body { grid-template-columns: 22cqw minmax(0, 1fr) auto; gap: 2.6cqw; }
+.sc-wrap .sc .sc-who strong { font-size: 4.8cqw; }
+.sc-wrap .sc .sc-who span { font-size: 3.2cqw; }
+.sc-wrap .sc .sc-who .sc-matric { font-size: 4cqw; }
+.sc-wrap .sc .sc-mark i { font-size: 3cqw; letter-spacing: .16em; }
+.sc-wrap .sc .sc-foot { gap: 2.4cqw; padding: 2cqw 4cqw; }
+.sc-wrap .sc .sc-chip { width: 8.5cqw; }
+.sc-wrap .sc .sc-foot dl > div { min-width: 0; }
+.sc-wrap .sc .sc-foot dt { font-size: 3cqw; letter-spacing: 0; opacity: .8; }
+.sc-wrap .sc .sc-foot dd { font-size: 3.1cqw; line-height: 1.15; }
+.sc-wrap .sc .sc-debit span { font-size: 3cqw; }
+.sc-wrap .sc .sc-foot { gap: 1.8cqw; padding-inline: 3.2cqw; }
+.sc-wrap .sc .sc-foot dl { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 1.4cqw; }
+.sc-wrap .sc .sc-chip { width: 7.5cqw; }
+.sc-wrap .sc .sc-debit b { font-size: 4.4cqw; }
+/* small print a touch larger */
+.sc-wrap .sc .sc-issuer span, .sc-wrap .sc .sc-who span { font-size: 3.4cqw; }
+.sc-wrap .sc .sc-foot dt { font-size: 3.2cqw; opacity: .9; }
+.sc-wrap .sc .sc-mark i { font-size: 3.2cqw; }

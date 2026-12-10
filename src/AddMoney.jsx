@@ -5,9 +5,10 @@ import { PaymentAmount } from './PayViews'
 import { Button, Icon } from './ui'
 import { BankLogo } from './BankLogo'
 
-const demoDuitNowNumber='000000004812'
 
-export function AddMoney({go,onAdd}) {
+export function AddMoney({go,onAdd,account}) {
+ const duitNowNumber=account.number.replace(/\D/g,'')
+ const ending=account.number.slice(-4)
  const [stage,setStage]=useState('options')
  const [value,setValue]=useState('')
  const [bank,setBank]=useState('')
@@ -20,7 +21,7 @@ export function AddMoney({go,onAdd}) {
 
  async function copy() {
    try {
-     await navigator.clipboard.writeText(demoDuitNowNumber)
+     await navigator.clipboard.writeText(duitNowNumber)
      setFeedback('Demo DuitNow number copied.')
    } catch {
      setFeedback('Copy is unavailable. Select the number to copy it manually.')
@@ -36,11 +37,11 @@ export function AddMoney({go,onAdd}) {
  }
 
  if(stage==='options') return <section className="stack add-money">
-   <div className="module-panel funding-destination"><span className="tile-icon"><Icon name="account"/></span><div><small>Adding to</small><h2>ATLAS Savings Account-i</h2><small>Account •••• 4812</small></div></div>
+   <div className="module-panel funding-destination"><span className="tile-icon"><Icon name="account"/></span><div><small>Adding to</small><h2>{account.name}</h2><small>Account •••• {ending}</small></div></div>
    <section className="module-panel funding-number" aria-labelledby="duitnow-funding-heading">
      <div className="funding-number-row">
        <span className="duitnow-mark"><img src="/masrif/duitnow.png" alt="DuitNow"/></span>
-       <div><h2 id="duitnow-funding-heading">DuitNow account number</h2><strong>{demoDuitNowNumber.match(/.{4}/g).join(' ')}</strong></div>
+       <div><h2 id="duitnow-funding-heading">DuitNow account number</h2><strong>{duitNowNumber.match(/.{1,4}/g).join(' ')}</strong></div>
        <button className="button secondary funding-copy" onClick={copy}>Copy</button>
      </div>
      <small>Demo number · No real transfers</small>
@@ -66,7 +67,7 @@ export function AddMoney({go,onAdd}) {
 
  if(stage==='review') return <section className="stack add-money">
    <div className="payment-summary"><small>Review top-up</small><strong className="payment-total">{money(amount)}</strong><span className="funding-bank-summary"><BankLogo bank={bank}/>From {bank}</span></div>
-   <dl className="details"><dt>From</dt><dd>{bank}</dd><dt>To</dt><dd>ATLAS ••4812</dd><dt>Demo fee</dt><dd>{money(0)}</dd><dt>Total added</dt><dd>{money(amount)}</dd></dl>
+   <dl className="details"><dt>From</dt><dd>{bank}</dd><dt>To</dt><dd>ATLAS ••{ending}</dd><dt>Demo fee</dt><dd>{money(0)}</dd><dt>Total added</dt><dd>{money(amount)}</dd></dl>
    <p className="notice">This previews bank approval. No bank app will open and no real money will move.</p>
    <Button onClick={approve}>Simulate bank approval</Button>
    <Button kind="secondary" onClick={()=>setStage('bank')}>Change bank</Button>
@@ -74,7 +75,7 @@ export function AddMoney({go,onAdd}) {
  </section>
 
  return <section className="stack add-money">
-   <div className="result-card payment-result-card" data-status="Successful"><div className="payment-result-symbol" aria-hidden="true">✓</div><h2>Demo top-up successful</h2><strong>{money(amount)}</strong><p>From {bank} to ATLAS ••4812</p></div>
+   <div className="result-card payment-result-card" data-status="Successful"><div className="payment-result-symbol" aria-hidden="true">✓</div><h2>Demo top-up successful</h2><strong>{money(amount)}</strong><p>From {bank} to ATLAS ••{ending}</p></div>
    <Button onClick={()=>go('/receipts/'+completed)}>View receipt</Button>
    <Button kind="secondary" onClick={()=>go('/account')}>Done</Button>
  </section>

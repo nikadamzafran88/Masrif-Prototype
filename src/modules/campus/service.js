@@ -26,6 +26,10 @@ export const cartCount = cart => Object.values(cart).reduce((sum, qty) => sum + 
 /* Items that were sold out after they were added cannot be paid for. */
 export const soldOutInCart = (menu, cart) => menu.filter(entry => cart[entry.id] > 0 && entry.sold).map(entry => entry.name)
 
+/* "Now" is the first pickup choice: the stall makes it as soon as it can. The rest are times. */
+export const NOW = 'Now'
+export const slotText = slot => slot === NOW ? 'As soon as possible' : slot
+export const slotWords = slot => slot === NOW ? 'now' : slot
 /* Pickup times: 15 minutes apart, starting at least 15 minutes from now, until the stall closes. */
 export function pickupSlots(stall, minute, count = 4) {
   const slots = [], close = minutesOf(stall.to)
@@ -82,4 +86,36 @@ export function activityRecord({attendance = [], registrations = [], events = []
 export function activityText(name, records) {
   const rows = records.map(entry => new Date(entry.at).toLocaleString('en-GB') + '  ' + entry.kind + '  ' + entry.text)
   return ['Campus activity record', name, '', ...(rows.length ? rows : ['No activity yet.'])].join('\r\n')
+}
+
+/* Distance in metres between two points on the earth (haversine). */
+export function distanceMeters(a, b) {
+  const rad = degrees => degrees * Math.PI / 180
+  const h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lng - a.lng) / 2) ** 2
+  return Math.round(2 * 6371000 * Math.asin(Math.sqrt(h)))
+}
+/* Is a point inside the campus circle? Gives the state and how far from the centre. */
+export function whereIs(point, site) {
+  const meters = distanceMeters(point, site)
+  return {state: meters <= site.radius ? 'on' : 'off', meters}
+}
+export const distanceText = meters => meters < 1000 ? Math.max(10, Math.round(meters / 10) * 10) + ' m' : (meters / 1000).toFixed(1) + ' km'
+
+/* Shop details: when it closes, how busy it is, and a rough wait. */
+export const closesText = (stall, minute) => { const left = minutesOf(stall.to) - minute; return left <= 60 ? 'Closes in ' + left + ' min' : 'Closes at ' + stall.to }
+/* Is a stall busy? The sample "busy" flag, or three or more orders already waiting. */
+export const isBusy = (stall, queued) => stall.busy || queued >= 3
+
+/* Which campus is the point at? The nearest one, and whether the point is inside its circle. */
+export function whereAmI(point, campuses) {
+  const nearest = campuses.map(campus => ({campus, meters: distanceMeters(point, campus)})).sort((a, b) => a.meters - b.meters)[0]
+  return {state: nearest.meters <= nearest.campus.radius ? 'on' : 'off', meters: nearest.meters, campusId: nearest.campus.id}
+}
+
+/* Who may use Campus. Students need their school to have confirmed their SKEB ID; parents need a linked child; a merchant runs a stall.
+   Anyone else is on their own and gets the locked screen. */
+export function campusAccess({role, idActive, hasFamily, demoStudent}) {
+  if (role === 'merchant') return 'stall'
+  if (role === 'parent') return hasFamily ? 'bills' : 'locked'
+  return idActive || demoStudent ? 'student' : 'locked'
 }

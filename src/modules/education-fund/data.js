@@ -3,7 +3,7 @@
 
 export const fundKey = 'masrif-demo-fund'
 export const levels = ['Secondary', 'Diploma', 'Degree', 'Postgraduate']
-export const institutions = ['University of Sample', 'Sample College', 'Sample Polytechnic', 'Sample Secondary School']
+export const institutions = ['UMPSA', 'Sample College', 'Sample Polytechnic', 'Sample Secondary School']
 export const types = ['Scholarship', 'Bursary', 'Zakat-funded']
 export const documentsFor = programme => ['Identity card', 'Result slip', ...(programme.maxIncome ? ['Income proof'] : [])]
 
@@ -41,15 +41,15 @@ export const fundStart = {
   profile: null,
   drafts: {},
   applications: [
-    {id: 'a-seed', ref: 'EDU-7K2A9Q', programmeId: 'p7', placedAt: 0, date: '2026-11-25', level: 'Degree', institution: 'University of Sample', course: 'Diploma in Business', cgpa: 3.1, income: 280000,
+    {id: 'a-seed', ref: 'EDU-7K2A9Q', programmeId: 'p7', placedAt: 0, date: '2026-11-25', level: 'Degree', institution: 'UMPSA', course: 'Diploma in Business', cgpa: 3.1, income: 280000,
       documents: {'Identity card': 'skeb-sample-identity-card.pdf', 'Result slip': 'skeb-sample-result-slip.pdf', 'Income proof': 'skeb-sample-income-proof.pdf'},
       decision: 'Offer', reason: '', status: 'Active', schedule: []},
   ],
   requests: [],
   sponsorships: [],
   invoices: [
-    {id: 'INV-2041', school: 'University of Sample', title: 'Semester 2 tuition', amount: 185000, due: '2026-12-20', paid: false},
-    {id: 'INV-2042', school: 'University of Sample', title: 'Hostel fee, December', amount: 32000, due: '2026-12-15', paid: false},
-    {id: 'INV-2018', school: 'University of Sample', title: 'Exam fee', amount: 12000, due: '2026-11-10', paid: true, paidOn: '2026-11-08', recordId: ''},
+    {id: 'INV-2041', school: 'UMPSA', title: 'Semester 2 tuition', amount: 185000, due: '2026-12-20', paid: false},
+    {id: 'INV-2042', school: 'UMPSA', title: 'Hostel fee, December', amount: 32000, due: '2026-12-15', paid: false},
+    {id: 'INV-2018', school: 'UMPSA', title: 'Exam fee', amount: 12000, due: '2026-11-10', paid: true, paidOn: '2026-11-08', recordId: ''},
   ],
 }

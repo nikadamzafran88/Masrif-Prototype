@@ -79,27 +79,28 @@ export function Cashback({go,onTransfer}) {
 /* ---------- Rewards ---------- */
 
 const catalogue = [
-  {id:'r1',title:'Tote bag',brand:'SKEB Rewards',note:'Canvas tote with the SKEB logo',level:'Bronze',category:'Everyday',hot:true,icon:'bag',terms:'Canvas, 38 x 42 cm. Colour may vary.'},
-  {id:'r2',title:'Compact umbrella',brand:'SKEB Rewards',note:'Auto-open and windproof',level:'Silver',category:'Everyday',icon:'umbrella',terms:'Foldable 21-inch umbrella. Colour may vary.'},
-  {id:'r5',title:'Travel mug',brand:'SKEB Rewards',note:'Keeps drinks hot for 6 hours',level:'Silver',category:'Drinkware',icon:'cup',terms:'350 ml stainless steel with a leak-proof lid.'},
-  {id:'r3',title:'Thermos flask',brand:'SKEB Rewards',note:'Stainless steel, 500 ml',level:'Gold',category:'Drinkware',hot:true,icon:'cup',terms:'Double-wall vacuum flask. Keeps drinks hot or cold for 12 hours.'},
-  {id:'r4',title:'Lunch box set',brand:'SKEB Rewards',note:'Leak-proof, two compartments',level:'Gold',category:'Everyday',icon:'bag',terms:'Microwave-safe lunch box with cutlery set.'},
-  {id:'r7',title:'Weekender bag',brand:'SKEB Rewards',note:'Water-resistant travel bag',level:'Diamond',category:'Gadgets',icon:'bag',terms:'35-litre duffel with shoe compartment. Colour may vary.'},
-  {id:'v1',kind:'voucher',title:'RM 5 coffee voucher',brand:'Kedai Kopi Seri',note:'Any hot or cold drink',level:'Bronze',category:'Voucher',hot:true,icon:'cup',terms:'Valid for any hot or cold drink. One voucher per order.'},
-  {id:'v2',kind:'voucher',title:'RM 5 transit credit',brand:'Rapid KL',note:'Added to your travel card',level:'Bronze',category:'Voucher',icon:'bus',terms:'Credit is added to a linked travel card within 24 hours.'},
-  {id:'v3',kind:'voucher',title:'RM 10 meal voucher',brand:'Warung Nusantara',note:'Dine-in and takeaway',level:'Silver',category:'Voucher',icon:'cup',terms:'Valid for dine-in and takeaway. Not valid with other offers.'},
-  {id:'v4',kind:'voucher',title:'RM 10 bookshop voucher',brand:'Campus Bookshop',note:'Books and stationery',level:'Silver',category:'Voucher',icon:'book',terms:'Valid on books and stationery in store and online.'},
-  {id:'v5',kind:'voucher',title:'1 month streaming',brand:'Layar Plus',note:'For new subscribers',level:'Silver',category:'Voucher',icon:'ticket',terms:'For new subscribers only. Renews at the standard price.'},
-  {id:'v6',kind:'voucher',title:'RM 15 grocery voucher',brand:'Segar Mart',note:'Minimum spend RM 40',level:'Gold',category:'Voucher',icon:'cart',terms:'Minimum spend RM 40. Not valid on selected items.'},
-  {id:'v7',kind:'voucher',title:'Cinema ticket',brand:'Panggung Bintang',note:'One standard ticket',level:'Gold',category:'Voucher',icon:'ticket',terms:'One standard ticket, Monday to Thursday.'},
-  {id:'v8',kind:'voucher',title:'RM 20 fuel voucher',brand:'Petro Jaya',note:'At participating stations',level:'Platinum',category:'Voucher',icon:'bolt',terms:'Valid at participating stations. Cannot be exchanged for cash.'},
-  {id:'r6',title:'Power bank',brand:'SKEB Rewards',note:'10,000 mAh, fast charging',level:'Platinum',category:'Gadgets',icon:'bolt',terms:'Comes with a charging cable. One-year warranty from the supplier.'},
+  {id:'r1',art:'tote',title:'Tote bag',brand:'SKEB Rewards',note:'Canvas tote with the SKEB logo',level:'Bronze',category:'Everyday',hot:true,icon:'bag',terms:'Canvas, 38 x 42 cm. Colour may vary.'},
+  {id:'r2',art:'umbrella',title:'Compact umbrella',brand:'SKEB Rewards',note:'Auto-open and windproof',level:'Silver',category:'Everyday',icon:'umbrella',terms:'Foldable 21-inch umbrella. Colour may vary.'},
+  {id:'r5',art:'mug',title:'Travel mug',brand:'SKEB Rewards',note:'Keeps drinks hot for 6 hours',level:'Silver',category:'Drinkware',icon:'cup',terms:'350 ml stainless steel with a leak-proof lid.'},
+  {id:'r3',art:'flask',title:'Thermos flask',brand:'SKEB Rewards',note:'Stainless steel, 500 ml',level:'Gold',category:'Drinkware',hot:true,icon:'cup',terms:'Double-wall vacuum flask. Keeps drinks hot or cold for 12 hours.'},
+  {id:'r4',art:'lunchbox',title:'Lunch box set',brand:'SKEB Rewards',note:'Leak-proof, two compartments',level:'Gold',category:'Everyday',icon:'bag',terms:'Microwave-safe lunch box with cutlery set.'},
+  {id:'r7',art:'weekender',title:'Weekender bag',brand:'SKEB Rewards',note:'Water-resistant travel bag',level:'Diamond',category:'Gadgets',icon:'bag',terms:'35-litre duffel with shoe compartment. Colour may vary.'},
+  {id:'v1',art:'coffee',kind:'voucher',title:'RM 5 coffee voucher',brand:'Kedai Kopi Seri',note:'Any hot or cold drink',level:'Bronze',category:'Voucher',hot:true,icon:'cup',terms:'Valid for any hot or cold drink. One voucher per order.'},
+  {id:'v2',art:'transit',kind:'voucher',title:'RM 5 transit credit',brand:'Rapid KL',note:'Added to your travel card',level:'Bronze',category:'Voucher',icon:'bus',terms:'Credit is added to a linked travel card within 24 hours.'},
+  {id:'v3',art:'meal',kind:'voucher',title:'RM 10 meal voucher',brand:'Warung Nusantara',note:'Dine-in and takeaway',level:'Silver',category:'Voucher',icon:'cup',terms:'Valid for dine-in and takeaway. Not valid with other offers.'},
+  {id:'v4',art:'books',kind:'voucher',title:'RM 10 bookshop voucher',brand:'Campus Bookshop',note:'Books and stationery',level:'Silver',category:'Voucher',icon:'book',terms:'Valid on books and stationery in store and online.'},
+  {id:'v5',art:'streaming',kind:'voucher',title:'1 month streaming',brand:'Layar Plus',note:'For new subscribers',level:'Silver',category:'Voucher',icon:'ticket',terms:'For new subscribers only. Renews at the standard price.'},
+  {id:'v6',art:'grocery',kind:'voucher',title:'RM 15 grocery voucher',brand:'Segar Mart',note:'Minimum spend RM 40',level:'Gold',category:'Voucher',icon:'cart',terms:'Minimum spend RM 40. Not valid on selected items.'},
+  {id:'v7',art:'cinema',kind:'voucher',title:'Cinema ticket',brand:'Panggung Bintang',note:'One standard ticket',level:'Gold',category:'Voucher',icon:'ticket',terms:'One standard ticket, Monday to Thursday.'},
+  {id:'v8',art:'fuel',kind:'voucher',title:'RM 20 fuel voucher',brand:'Petro Jaya',note:'At participating stations',level:'Platinum',category:'Voucher',icon:'bolt',terms:'Valid at participating stations. Cannot be exchanged for cash.'},
+  {id:'r6',art:'powerbank',title:'Power bank',brand:'SKEB Rewards',note:'10,000 mAh, fast charging',level:'Platinum',category:'Gadgets',icon:'bolt',terms:'Comes with a charging cable. One-year warranty from the supplier.'},
 ]
+const picture = (name, size) => <img className="rw-pic" src={'/rewards/'+name+'.png'} width={size} height={size} alt=""/>
 const categories = ['All','Voucher','Drinkware','Everyday','Gadgets']
 const isVoucher = item => item.kind==='voucher'
 const states = ['Johor','Kedah','Kelantan','Melaka','Negeri Sembilan','Pahang','Penang','Perak','Perlis','Sabah','Sarawak','Selangor','Terengganu','W.P. Kuala Lumpur','W.P. Labuan','W.P. Putrajaya']
 const plural = (count,word) => count+' '+word+(count===1?'':'s')
-const tierColours = {Bronze:['#8a5a2b','#c98b4e'],Silver:['#6c7889','#aab4c3'],Gold:['#a87b0a','#e0b73a'],Platinum:['#3f5f86','#86a6cf'],Diamond:['#1f6fae','#59b8f0']}
+const tierColours = {Bronze:['#7d4a1e','#a8662c'],Silver:['#4a5872','#667594'],Gold:['#765300','#946c00'],Platinum:['#2f4d78','#4a6d9e'],Diamond:['#0f5791','#1a77b5']}
 const rm = sen => 'RM '+(sen/100).toLocaleString('en-MY',{maximumFractionDigits:0})
 
 export function Rewards({go,records=[]}) {
@@ -107,7 +108,14 @@ export function Rewards({go,records=[]}) {
   const [category,setCategory] = useState('All')
   const [mineTab,setMineTab] = useState('Active')
   const [search,setSearch] = useState('')
-  const [sheet,setSheet] = useState(null)
+  const [sheet,setSheet] = useState(()=>{const id=sessionStorage.getItem('rw-open');return id&&id!=='draw'?{kind:'reward',id}:null})
+  // A Home highlight can open one reward, or jump to the lucky draw.
+  useEffect(()=>{
+    const wanted = sessionStorage.getItem('rw-open')
+    if (!wanted) return
+    const timer = setTimeout(()=>{sessionStorage.removeItem('rw-open');if (wanted==='draw') document.querySelector('.rw-draw')?.scrollIntoView({block:'center'})},500)
+    return ()=>clearTimeout(timer)
+  },[])
   const [previewTier,setPreviewTier] = useState(null)
   const [data,setData] = useState(()=>readDemo(rewardsKey,rewardsStart))
   const save = next => { localStorage.setItem(rewardsKey,JSON.stringify(next)); setData(next) }
@@ -127,10 +135,13 @@ export function Rewards({go,records=[]}) {
   const voucherReward = voucher?catalogue.find(item=>item.id===voucher.rewardId):null
   const query = search.trim().toLowerCase()
   const shown = catalogue.filter(item=>(category==='All'||item.category===category)&&(!query||(item.title+' '+item.note).toLowerCase().includes(query)))
-  const hot = catalogue.filter(item=>item.hot)
   const unlock = item => unlockStatus(item.level,status)
   const isLocked = item => unlock(item).locked
-  const isClaimed = item => data.mine.some(entry=>entry.rewardId===item.id&&voucherStatus(entry)!=='Expired')
+  const claimOf = item => data.mine.find(entry=>entry.rewardId===item.id)
+  const isClaimed = item => Boolean(claimOf(item))
+  const isExpired = item => isClaimed(item)&&voucherStatus(claimOf(item))==='Expired'
+  const claimable = item => !isClaimed(item)&&!isLocked(item)
+  const order = item => claimable(item)?0:isClaimed(item)?3:unlock(item).levelLocked?2:1
 
   function claim() {
     if (!active || isLocked(active) || isClaimed(active)) return
@@ -153,7 +164,7 @@ export function Rewards({go,records=[]}) {
   const openVoucher = id => setSheet({kind:'voucher',id})
   const closeSheet = () => setSheet(null)
   const itemTag = item => {
-    if (isClaimed(item)) return 'Claimed'
+    if (isClaimed(item)) return isExpired(item)?'Expired':'Claimed'
     const state = unlock(item)
     return state.levelLocked?'Needs '+item.level:state.waitMonths>0?'Claim in '+plural(state.waitMonths,'month'):'Available'
   }
@@ -176,51 +187,47 @@ export function Rewards({go,records=[]}) {
       <span className="rw-hero-sub">{nextLevel?money(Math.max(0,nextLevel[1]-totalSpend))+' more in transactions to reach '+nextLevel[0]:'You have reached the top level.'}</span>
       <Button onClick={()=>{setTab('Discover');document.getElementById('rw-catalogue')?.scrollIntoView({behavior:'smooth'})}}>Claim a reward</Button>
     </section>
-    <section className="rw-section" aria-label="Loyalty levels"><h2>Your milestones</h2>
-      <div className="rw-tiers" role="group" aria-label="Preview a level">{loyaltyLevels.map(([name,minimum,claimMonths],index)=>{
-        const [from,to] = tierColours[name]
-        const state = index<levelIndex?'Reached':index===levelIndex?'Current':'Locked'
-        return <button key={name} className="rw-tier" data-state={state} aria-haspopup="dialog" style={{background:`linear-gradient(145deg,${from},${to})`}} onClick={()=>setPreviewTier(index)}>
-          <small>{minimum===0?'Start':rm(minimum)+'+'}</small><strong>{name}</strong><small>{claimMonths===0?'No waiting':plural(claimMonths,'month')+' member'}</small><span>{state}</span>
-        </button>})}</div>
-    </section>
     <label className="rw-search"><Icon name="search" size={18}/><input type="search" value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search rewards" aria-label="Search rewards"/></label>
     <div className="segments" role="group" aria-label="Rewards sections">{['Discover','My rewards','History'].map(name=><button key={name} aria-pressed={tab===name} onClick={()=>setTab(name)}>{name}</button>)}</div>
     {tab==='Discover'&&<>
-      {!query&&category==='All'&&<section className="rw-card rw-draw" aria-label="Lucky draw">
-        <img className="rw-draw-image" src="/masrif/lucky-draw.svg" width="390" height="150" alt={draw.name+' prizes'}/>
-        <div className="rw-draw-head"><strong>Prize reward of the month</strong><small>Draw on {draw.date}</small><ul className="rw-prize-list" aria-label="Prizes">{luckyDraw.prizes.map(prize=><li key={prize}>{prize}</li>)}</ul></div>
-        <h3 className="rw-prereq-title">Pre-requirements to participate</h3>
-        <small>Reach either target this month. Each target you reach earns one entry.</small>
-        {[['Spending',money(Math.min(draw.spend,luckyDraw.spendTarget))+' of '+money(luckyDraw.spendTarget),draw.spend/luckyDraw.spendTarget],
-          ['Transactions',Math.min(draw.transactions,luckyDraw.transactionTarget)+' of '+luckyDraw.transactionTarget,draw.transactions/luckyDraw.transactionTarget]].map(([label,text,ratio])=><div className="rw-draw-row" key={label}>
-          <div className="rw-row"><span>{label}</span><strong>{text}{ratio>=1?' ✓':''}</strong></div>
-          <div className="rw-bar" role="progressbar" aria-valuenow={Math.min(100,Math.round(ratio*100))} aria-valuemin="0" aria-valuemax="100" aria-label={label+' progress'}><i style={{width:Math.min(100,Math.round(ratio*100))+'%'}}/></div>
-        </div>)}
-        {entryNumbers.length>0&&<p className="rw-entered">You are in the draw · {plural(entryNumbers.length,'entry')} · {entryNumbers.join(', ')}</p>}
-        {entries===0&&<p className="rw-note" role="status">Not eligible yet. Spend {money(spendLeft)} more or make {plural(transactionsLeft,'more payment')} or transfer to qualify.</p>}
-        {entries>0&&remainingEntries>0&&<p className="rw-note" role="status">You qualify. Tap participate to {entryNumbers.length===0?'enter the draw':'add your extra entry'}.</p>}
-        <Button disabled={remainingEntries<=0} onClick={participate}>{entries===0?'Participate in the draw':remainingEntries>0?(entryNumbers.length===0?'Participate in the draw':'Add your extra entry'):'You are in the draw'}</Button>
-      </section>}
-      {!query&&category==='All'&&<section className="rw-section"><h2>Popular items</h2>
-        <div className="rw-hot">{hot.map(item=><button key={item.id} className="rw-hot-card" onClick={()=>openReward(item.id)}><span className="tile-icon"><Icon name={item.icon} size={20}/></span><strong>{item.title}</strong><small>{item.note}</small><b>{itemTag(item)}</b></button>)}</div>
-      </section>}
-      <section className="rw-section" id="rw-catalogue"><h2>All rewards</h2>
+      <section className="rw-section" id="rw-catalogue"><h2>Rewards</h2>
         <div className="rw-chips" role="group" aria-label="Reward categories">{categories.map(name=><button key={name} aria-pressed={category===name} onClick={()=>setCategory(name)}>{name}</button>)}</div>
         {shown.length===0?<p className="rw-note">No rewards match your search.</p>
-          :<div className="rw-grid">{shown.map(item=><button key={item.id} className="rw-reward" onClick={()=>openReward(item.id)}>
-            <span className="tile-icon"><Icon name={item.icon} size={20}/></span>
+          :<div className="rw-grid">{[...shown].sort((a,b)=>order(a)-order(b)).map(item=><button key={item.id} className="rw-reward" data-state={claimable(item)?'open':isClaimed(item)?'claimed':'locked'} onClick={()=>openReward(item.id)}>
+            <span className="rw-art">{picture(item.art,96)}{!isClaimed(item)&&isLocked(item)&&<span className="rw-lock">{picture('lock',22)}</span>}</span>
             <strong>{item.title}</strong><small>{item.note}</small>
             <b className={isLocked(item)||isClaimed(item)?'rw-low':''}>{itemTag(item)}</b></button>)}</div>}
       </section>
+      {!query&&category==='All'&&<section className="rw-card rw-draw" aria-label="Lucky draw">
+        <div className="rw-draw-top"><img src="/rewards/draw-gift.png" width="72" height="72" alt=""/>
+          <div className="rw-draw-head"><strong>Win RM 1,000 this month</strong><small>Draw on {draw.date}</small>
+            <small role="status">{entryNumbers.length>0?'You are in · '+entryNumbers.join(', '):entries>0?'You qualify. Enter now.':'Spend '+money(spendLeft)+' more, or make '+transactionsLeft+' more payments or transfers.'}</small></div></div>
+        {remainingEntries>0&&<Button onClick={participate}>{entryNumbers.length===0?'Enter the draw':'Add your extra entry'}</Button>}
+        <details className="rw-how"><summary>Prizes and how to enter</summary>
+          <ul className="rw-prize-list" aria-label="Prizes">{luckyDraw.prizes.map(prize=><li key={prize}>{prize}</li>)}</ul>
+          <small>Reach either target this month. Each target you reach earns one entry.</small>
+          {[['Spending',money(Math.min(draw.spend,luckyDraw.spendTarget))+' of '+money(luckyDraw.spendTarget),draw.spend/luckyDraw.spendTarget],
+            ['Transactions',Math.min(draw.transactions,luckyDraw.transactionTarget)+' of '+luckyDraw.transactionTarget,draw.transactions/luckyDraw.transactionTarget]].map(([label,text,ratio])=><div className="rw-draw-row" key={label}>
+            <div className="rw-row"><span>{label}</span><strong>{text}{ratio>=1?' ✓':''}</strong></div>
+            <div className="rw-bar" role="progressbar" aria-valuenow={Math.min(100,Math.round(ratio*100))} aria-valuemin="0" aria-valuemax="100" aria-label={label+' progress'}><i style={{width:Math.min(100,Math.round(ratio*100))+'%'}}/></div>
+          </div>)}
+        </details>
+      </section>}
+      {!query&&category==='All'&&<section className="rw-section" aria-label="Loyalty levels"><h2>Your milestones</h2>
+      <div className="rw-tiers" role="group" aria-label="Preview a level">{loyaltyLevels.map(([name,minimum,claimMonths],index)=>{
+        const state = index<levelIndex?'Reached':index===levelIndex?'Current':'Locked'
+        return <button key={name} className="rw-tier" data-state={state} aria-haspopup="dialog" style={{background:`linear-gradient(145deg,${tierColours[name][0]},${tierColours[name][1]})`}} onClick={()=>setPreviewTier(index)}>
+          <small>{minimum===0?'Start':rm(minimum)+'+'}</small><strong>{name}</strong><small>{claimMonths===0?'No waiting':plural(claimMonths,'month')+' member'}</small><span className="rw-tier-pill">{state==='Current'?'Your level':state}</span>
+        </button>})}</div>
+    </section>}
     </>}
     {tab==='My rewards'&&<>
       <div className="rw-chips" role="group" aria-label="Reward status">{mineTabs.map(name=><button key={name} aria-pressed={mineTab===name} onClick={()=>setMineTab(name)}>{name} ({data.mine.filter(item=>voucherStatus(item)===name).length})</button>)}</div>
       {(()=>{
         const items = data.mine.filter(item=>voucherStatus(item)===mineTab)
         if (items.length===0) return data.mine.length===0
-          ? <div className="module-panel rw-empty"><h3>No rewards yet</h3><p>Rewards you claim will appear here with their codes.</p><Button onClick={()=>setTab('Discover')}>Browse rewards</Button></div>
-          : <div className="module-panel rw-empty"><h3>No {mineTab.toLowerCase()} rewards</h3><p>{mineTab==='Active'?'Rewards you can still collect will appear here.':mineTab==='Used'?'Rewards a cashier has scanned will appear here.':'Rewards past their valid date will appear here.'}</p></div>
+          ? <div className="module-panel rw-empty"><img src="/rewards/empty-box.png" width="160" height="88" alt=""/><h3>No rewards yet</h3><p>Rewards you claim will appear here with their codes.</p><Button onClick={()=>setTab('Discover')}>Browse rewards</Button></div>
+          : <div className="module-panel rw-empty"><img src="/rewards/empty-box.png" width="160" height="88" alt=""/><h3>No {mineTab.toLowerCase()} rewards</h3><p>{mineTab==='Active'?'Rewards you can still collect will appear here.':mineTab==='Used'?'Rewards a cashier has scanned will appear here.':'Rewards past their valid date will appear here.'}</p></div>
         return <div className="rw-list">{items.map(item=>{
           const status = voucherStatus(item)
           return <button className="rw-item rw-item-button" key={item.id} onClick={()=>openVoucher(item.id)}>
@@ -231,13 +238,11 @@ export function Rewards({go,records=[]}) {
     </>}
     {tab==='History'&&<div className="rw-list">{data.history.map(item=><div className="rw-item" key={item.id}><span><strong>{item.title}</strong><small>{item.detail}</small></span><span className="rw-code-small rw-used">{item.tag}</span></div>)}</div>}
     {previewTier!==null&&<TierSheet index={previewTier} levelIndex={levelIndex} spend={totalSpend} items={catalogue.filter(item=>item.level===loyaltyLevels[previewTier][0])} onClose={()=>setPreviewTier(null)}/>}
-    {(active||voucher)&&<RewardSheet reward={active||voucherReward} voucher={voucher} status={voucher?voucherStatus(voucher):'Active'} fresh={sheet.fresh} level={level} locked={active?isLocked(active):false} lockNote={active?lockNote(active):''} lockLabel={active?lockLabel(active):''} claimed={active?isClaimed(active):false} onClose={closeSheet} onClaim={claim} onDeliver={()=>go('/rewards/delivery/'+active.id)} onMine={()=>{setTab('My rewards');setMineTab('Active');closeSheet()}}/>}
+    {(active||voucher)&&<RewardSheet reward={active||voucherReward} voucher={voucher} status={voucher?voucherStatus(voucher):'Active'} fresh={sheet.fresh} level={level} locked={active?isLocked(active):false} lockNote={active?lockNote(active):''} lockLabel={active?lockLabel(active):''} claimed={active?isClaimed(active):false} expired={active?isExpired(active):false} onClose={closeSheet} onClaim={claim} onDeliver={()=>go('/rewards/delivery/'+active.id)} onMine={()=>{setTab('My rewards');setMineTab('Active');closeSheet()}}/>}
   </div>
 }
 
-const bannerTone = {Voucher:['#4a1b6e','#8a4fc4'],Drinkware:['#7a3b00','#c76a12'],Everyday:['#0b4a3a','#1b8a6b'],Gadgets:['#0b3a6e','#2a79c4']}
-
-function RewardSheet({reward,voucher,status,fresh,level,locked,lockNote,lockLabel,claimed,onClose,onClaim,onDeliver,onMine}) {
+function RewardSheet({reward,voucher,status,fresh,level,locked,lockNote,lockLabel,claimed,expired,onClose,onClaim,onDeliver,onMine}) {
   const codes = usePaymentCode(voucher&&!voucher.delivery?voucher.code:'',voucher&&!voucher.delivery?voucher.code:'')
   useEffect(()=>{
     const onKey = event => { if (event.key==='Escape') onClose() }
@@ -245,7 +250,6 @@ function RewardSheet({reward,voucher,status,fresh,level,locked,lockNote,lockLabe
     return ()=>document.removeEventListener('keydown',onKey)
   },[onClose])
   if (!reward) return null
-  const [from,to] = bannerTone[reward.category]||bannerTone.Everyday
   const merchant = isVoucher(reward)
   const terms = merchant
     ? [reward.terms,'Use at '+reward.brand+'. Valid until '+(voucher?.expires||'31 Mar 2027')+'.','One claim per member for each voucher.','Cannot be exchanged for cash.']
@@ -254,13 +258,12 @@ function RewardSheet({reward,voucher,status,fresh,level,locked,lockNote,lockLabe
   return <div className="rw-backdrop" onClick={onClose}>
     <div className="rw-sheet" role="dialog" aria-modal="true" aria-label={reward.title} onClick={event=>event.stopPropagation()}>
       <button className="rw-sheet-close" onClick={onClose} aria-label="Close">×</button>
-      <div className="rw-banner" style={{background:`linear-gradient(135deg,${from},${to})`}} role="img" aria-label={reward.title+' promotional image'}>
-        <span className="rw-banner-icon"><Icon name={reward.icon} size={34}/></span>
-        <strong>{reward.title}</strong>
+      <div className="rw-banner rw-banner-blue">
+        <span className="rw-banner-icon">{picture(reward.art,76)}</span>
+        <h2>{reward.title}</h2>
         <small>{reward.note}</small>
       </div>
       <div className="rw-sheet-body">
-        <h2>{reward.title}</h2>
         <p className="rw-note">{reward.category} · {reward.level} level reward</p>
         {voucher&&voucher.delivery
           ? <div className="rw-voucher">
@@ -285,8 +288,8 @@ function RewardSheet({reward,voucher,status,fresh,level,locked,lockNote,lockLabe
         <h3>Terms and conditions</h3>
         <ul className="rw-terms">{terms.map(term=><li key={term}>{term}</li>)}</ul>
         {!voucher&&locked&&<p className="rw-note" role="alert">{lockNote}</p>}
-        {!voucher&&claimed&&<p className="rw-note">You have already claimed this reward. Find it in My rewards.</p>}
-        {!voucher&&<Button disabled={locked||claimed} onClick={onClaim}>{claimed?'Already claimed':locked?lockLabel:merchant?'Claim this voucher':'Collect at the counter'}</Button>}
+        {!voucher&&claimed&&<p className="rw-note">{status==='Expired'||expired?'Your voucher for this has expired. Each member can claim it once.':'You have already claimed this reward. Find it in My rewards.'}</p>}
+        {!voucher&&<Button disabled={locked||claimed} onClick={onClaim}>{expired?'Expired':claimed?'Already claimed':locked?lockLabel:merchant?'Claim this voucher':'Collect at the counter'}</Button>}
         {!voucher&&!merchant&&<Button kind="secondary" disabled={locked||claimed} onClick={onDeliver}>Deliver to my address</Button>}
         {voucher&&fresh&&<Button kind="secondary" onClick={onMine}>View my rewards</Button>}
         {voucher&&!fresh&&<Button kind="secondary" onClick={onClose}>Close</Button>}
@@ -316,7 +319,7 @@ function TierSheet({index,levelIndex,spend,items,onClose}) {
         <p className="rw-note">{index<=levelIndex?(index===levelIndex?'You are here. ':'')+'Your total transactions of '+money(spend)+' have passed '+(minimum===0?'the starting level.':rm(minimum)+'.'):'Spend '+money(minimum-spend)+' more in transactions to reach '+name+'.'}</p>
         <div className="rw-row rw-tier-duration"><span>Membership needed to claim</span><strong>{claimMonths===0?'None':plural(claimMonths,'month')}</strong></div>
         <h3>Rewards unlocked</h3>
-        <ul className="rw-tier-items">{items.length===0?<li>All rewards from the levels before it.</li>:items.map(item=><li key={item.id}><span className="tile-icon"><Icon name={item.icon} size={16}/></span>{item.title}</li>)}</ul>
+        <ul className="rw-tier-items">{items.length===0?<li>All rewards from the levels before it.</li>:items.map(item=><li key={item.id}>{picture(item.art,30)}{item.title}</li>)}</ul>
         <p className="rw-note">Each level keeps every reward from the levels before it.</p>
         <Button kind="secondary" onClick={onClose}>Close</Button>
       </div>
@@ -341,7 +344,7 @@ export function RewardDelivery({id,go,records=[]}) {
   if (!item || isVoucher(item)) return <FlowStep title="Delivery" back={back} backLabel="Back to rewards"><p className="rw-note">This reward cannot be delivered.</p></FlowStep>
   const unlockState = unlockStatus(item.level,memberStatus(data,records))
   const locked = unlockState.locked
-  const claimedAlready = data.mine.some(entry=>entry.rewardId===item.id&&voucherStatus(entry)!=='Expired')
+  const claimedAlready = data.mine.some(entry=>entry.rewardId===item.id)
   if (!done&&(locked||claimedAlready)) return <FlowStep title="Delivery" back={back} backLabel="Back to rewards"><p className="rw-note" role="alert">{locked?(unlockState.levelLocked?'Spend '+rm(unlockState.spendLeft)+' more in transactions to reach '+item.level+'.':item.level+' rewards can be claimed in '+plural(unlockState.waitMonths,'more month')+'.'):'You have already claimed this reward.'}</p></FlowStep>
 
   function submit(event) {
@@ -364,7 +367,7 @@ export function RewardDelivery({id,go,records=[]}) {
   </FlowStep>
 
   return <FlowStep title="Delivery address" back={back} backLabel="Cancel">
-    <div className="module-panel rw-delivery-item"><span className="tile-icon"><Icon name={item.icon} size={20}/></span><span><strong>{item.title}</strong><small>{item.note}</small></span></div>
+    <div className="module-panel rw-delivery-item">{picture(item.art,44)}<span><strong>{item.title}</strong><small>{item.note}</small></span></div>
     <p className="rw-note">Free delivery within Malaysia. It arrives in 5 to 7 working days.</p>
     <form id="rw-delivery" className="module-panel registration-form-card" onSubmit={submit} noValidate>
       <label>Full name<input autoComplete="name" maxLength={80} value={form.name} onChange={event=>edit('name',event.target.value)}/></label>

@@ -1,0 +1,88 @@
+/* SKEB Business: money first, then Orders, Products and Shop. */
+.sl-start { display: grid; gap: 10px; justify-items: stretch; padding-top: 8px; }
+.sl-start h2 { margin: 0; font-size: 1.4rem; }
+.sl-start p { margin: 0 0 8px; color: var(--muted); }
+.sl-cash { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 18px; }
+.sl-cash span { display: grid; gap: 2px; }
+.sl-cash small { color: var(--muted); font-size: .82rem; }
+.module-flow.sl .sl-cash strong { font-size: 1.7rem; font-variant-numeric: tabular-nums; }
+.module-flow.sl .sl-cash button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 99px; background: var(--accent); color: var(--bg); font: inherit; font-weight: 700; font-size: .85rem; cursor: pointer; }
+.module-flow.sl .sl-cash button:disabled { opacity: .45; }
+.sl-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 14px; background: var(--soft); }
+.module-flow.sl .sl-tabs button { min-height: 44px; border: 0; border-radius: 10px; background: none; color: var(--muted); font: inherit; font-weight: 700; font-size: .85rem; cursor: pointer; }
+.module-flow.sl .sl-tabs button[aria-pressed="true"] { background: var(--bg); color: var(--ink); box-shadow: 0 1px 4px #07173d1f; }
+.sl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.sl-order { display: grid; gap: 6px; justify-items: start; padding: 14px; border: 1px solid var(--line); border-radius: 14px; }
+.sl-order p { margin: 0; font-size: .88rem; }
+.sl-order small { color: var(--muted); font-size: .78rem; }
+.sl-line { display: flex; justify-content: space-between; gap: 12px; justify-self: stretch; }
+.sl-order .button { justify-self: stretch; margin-top: 4px; }
+.module-flow.sl .sl-product { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.sl-product > span:nth-child(2) { display: grid; gap: 2px; }
+.sl-product small { color: var(--muted); font-size: .78rem; }
+.sl-product b { font-size: .88rem; }
+/* a link to somewhere is a row; leaving the account is plain text, set apart */
+.module-flow.sl .sl-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; padding: 0 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--ink); font: inherit; font-weight: 700; font-size: .88rem; text-align: left; cursor: pointer; }
+.module-flow.sl .sl-signout { justify-self: center; align-self: center; min-height: 44px; min-width: 120px; margin-top: 24px; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 700; font-size: .88rem; cursor: pointer; }
+/* product details */
+.sl-photo { display: grid; place-items: center; }
+.sl-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.sl-head h2 { margin: 0; font-size: 1.2rem; line-height: 1.3; }
+.module-flow.sl .sl-head strong { font-size: 1.2rem; white-space: nowrap; }
+.sl-note { margin: 0; color: var(--muted); }
+.module-flow.sl .sl-remove { justify-self: center; align-self: center; min-height: 44px; border: 0; background: none; color: var(--red); font: inherit; font-weight: 700; font-size: .88rem; cursor: pointer; }
+/* one order */
+.sl-order-card { display: grid; gap: 4px; width: 100%; justify-items: start; }
+.module-flow.sl .sl-order-card { padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.sl-order-card .sl-line { width: 100%; }
+.sl-order-card small { color: var(--muted); font-size: .8rem; }
+.sl-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.sl-steps li { padding-top: 12px; border-top: 4px solid var(--line); color: var(--muted); font-size: .74rem; }
+.sl-steps li[data-state="done"] { border-top-color: var(--accent); color: var(--ink); font-weight: 700; }
+.sl-block { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; }
+.sl-block p { margin: 0; font-size: .88rem; }
+.sl-block small { color: var(--muted); font-size: .78rem; }
+.sl-quote { font-style: italic; }
+.sl-total { padding-top: 8px; border-top: 1px solid var(--line); }
+.sl-contact { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.module-flow.sl .sl-contact button, .module-flow.sl .sl-contact a { display: grid; place-items: center; min-height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--accent); font: inherit; font-weight: 700; font-size: .85rem; text-decoration: none; cursor: pointer; }
+.sl-cancelled { display: grid; gap: 2px; margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--red-bg); color: var(--red); }
+.sl-stock { display: flex; align-items: center; gap: 14px; }
+.sl-stock span { flex: 1; }
+.module-flow.sl .sl-stock button { width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font-size: 1.2rem; cursor: pointer; }
+.module-flow.sl .sl-stock button:disabled { opacity: .4; }
+/* shop settings */
+.module-flow.sl .sl-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; }
+.sl-switch span { display: grid; gap: 2px; }
+.sl-switch small { color: var(--muted); font-size: .8rem; }
+.module-flow.sl .sl-switch input { appearance: none; flex: none; width: 52px; height: 30px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 99px; background: var(--line); position: relative; cursor: pointer; }
+.sl-switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #0004; transition: translate .2s; }
+.module-flow.sl .sl-switch input:checked { background: var(--green); }
+.sl-switch input:checked::after { translate: 22px 0; }
+.module-flow.sl .sl-setting { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.sl-setting > span:not(.sl-logo) { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.sl-setting small { color: var(--muted); font-size: .78rem; }
+.sl-logo { flex: none; width: 44px; height: 44px; border-radius: 50%; object-fit: cover; display: grid; place-items: center; background: var(--soft); }
+.sl-form { display: grid; gap: 14px; }
+.module-flow.sl .sl-form textarea { width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; resize: vertical; }
+.sl-upload { display: grid; gap: 6px; justify-items: center; }
+.sl-upload > strong, .sl-upload > small { justify-self: start; }
+.sl-upload > small { color: var(--muted); font-size: .78rem; }
+.sl-avatar, .sl-cover { display: grid; place-items: center; object-fit: cover; background: var(--soft); border: 1px solid var(--line); color: var(--muted); }
+.sl-avatar { width: 96px; height: 96px; border-radius: 50%; }
+.sl-cover { width: 100%; height: 120px; border-radius: 14px; }
+.module-flow.sl .sl-file { display: inline-grid; place-items: center; min-height: 44px; padding: 0 18px; margin: 0; border: 1px solid var(--line); border-radius: 99px; color: var(--accent); font-weight: 700; font-size: .85rem; cursor: pointer; position: relative; }
+.module-flow.sl .sl-file input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; padding: 0; margin: 0; cursor: pointer; }
+.sl-file:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sl-days { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.module-flow.sl .sl-days button { min-height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-weight: 700; font-size: .82rem; cursor: pointer; }
+.module-flow.sl .sl-days button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+/* food: extras on a product, and what to make on an order */
+.sl-block .sl-tabs { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.sl-addons { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
+.sl-addons legend { font-weight: 700; margin-bottom: 6px; }
+.sl-addon { display: grid; grid-template-columns: minmax(0, 1fr) 76px 44px; gap: 6px; }
+.module-flow.sl .sl-addon input { width: 100%; min-width: 0; margin: 0; }
+.module-flow.sl .sl-addon button { min-height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font-size: 1.2rem; cursor: pointer; }
+.sl-item { display: grid; gap: 2px; }
+.sl-item em { font-size: .8rem; color: var(--red); }

@@ -10,13 +10,14 @@ import { ProductArt } from './Art'
 import { Chat, Page, PaySheet, ProductCard, PromoHero, Score, Sheet, Stepper, VoucherSheet } from './parts'
 import {
   addLine, allMerchants, applyPromo, askMessages, askReply, bestVoucher, browseProducts, canCancel, cartLines, cashbackFor, categories, clock, escrowDays, escrowOf, feeFor, findProduct, fmt, halalStatus, isStudent, isoDay,
-  lineKey, orderStage, percentOff, productRating, productsOf, promos, quickMessages, ratingOf, reasons, refundLabels, releaseDate, reviewsOfProduct, schools, shopReply,
+  lineKey, extrasPrice, isFood, menuSections, hoursText, orderStage, sellerId, percentOff, productRating, productsOf, promos, quickMessages, ratingOf, reasons, refundLabels, releaseDate, reviewsOfProduct, schools, shopReply,
   sorts, stageOffsets, stagesFor, traderOf, unitPrice,
 } from './data'
 import { Row, Rows } from '../native'
 import { ModuleBanner } from '../banner'
 import { alertMe, loadStore, saveStore } from './store'
 import './Market.css'
+import { fromMarket, moveStock } from '../business/orders'
 
 /* SKEB Market: an online marketplace of halal-certified, campus, student and local shops, with student prices.
    List and card styles (rw-*) come from Rewards.css, which loads with the app. */
@@ -55,6 +56,8 @@ export function Market({go, balance = 0, onSpend, onCredit}) {
   const [sheet, setSheet] = useState('')
   const [cartOpen, setCartOpen] = useState(false)
   const [variant, setVariant] = useState('')
+  const [extras, setExtras] = useState([])
+  const [note, setNote] = useState('')
   const [from, setFrom] = useState('shop')
   const [toast, setToast] = useState('')
   const [adding, setAdding] = useState(null)
@@ -116,18 +119,24 @@ export function Market({go, balance = 0, onSpend, onCredit}) {
   function openProduct(id, shopId) {
     setFrom(page === 'product' ? from : page)
     setMerchantId(shopId); setProductId(id); setQty(1); setToast(''); setError('')
-    setVariant(findProduct(store, shopId, id)?.options?.values[0] || '')
+    setVariant(findProduct(store, shopId, id)?.options?.values[0] || ''); setExtras([]); setNote('')
     setPage('product')
+  }
+  /* a menu item is added from the shop page itself */
+  function addFromMenu(id) {
+    setProductId(id); setQty(1); setToast(''); setError('')
+    setVariant(findProduct(store, merchant.id, id)?.options?.values[0] || ''); setExtras([]); setNote(''); setAdding('add')
   }
   function openProducts(nextCategory = 'All', nextQuery = '') { setCategory(nextCategory); setQuery(nextQuery); setPage('products') }
   const openCart = () => { setError(''); setToast(''); setCartOpen(true) }
   const closeCart = () => { setCartOpen(false); setSheet(''); setError('') }
 
   function addToCart({replace = false, buy = false} = {}) {
+    if (merchant.closed) return
     const current = store.cart
     if (current.items.length && current.merchantId !== merchant.id && !replace) { setSwap({buy}); return }
     const base = replace || current.merchantId !== merchant.id ? [] : current.items
-    const items = addLine(base, {productId: product.id, variant, qty}, product.stock)
+    const items = addLine(base, {productId: product.id, variant, extras, note: note.trim(), qty}, product.stock)
     setSwap(null)
     if (items === base && !buy) { setToast('You already have all the stock in your cart.'); return }
     save({...store, cart: {merchantId: merchant.id, items}})
@@ -139,6 +148,7 @@ export function Market({go, balance = 0, onSpend, onCredit}) {
   /* Checks the details and the balance, then asks for the PIN. Nothing is charged here. */
   function review() {
     if (method === 'Delivery' && cart.merchant.delivery && !(address.line1.trim() && /^\d{5}$/.test(address.postcode) && address.city.trim() && states.includes(address.state))) { setError('Enter a delivery address, a five-digit postcode, city or town, and state.'); return }
+    if (cart.merchant.closed) { setError(cart.merchant.name + ' is closed right now.'); return }
     const check = canPay({amount: total, balance})
     if (!check.ok) { setError(check.reason); return }
     setError(''); setSheet('pay')
@@ -149,9 +159,12 @@ export function Market({go, balance = 0, onSpend, onCredit}) {
     const id = 'MKT-' + crypto.randomUUID().slice(0, 6).toUpperCase()
     const recordId = crypto.randomUUID()
     onSpend({id: recordId, name: cart.merchant.name, category: 'Market', amount: total, orderRef: id})
-    const entry = {id, merchantId: cart.merchant.id, items: cart.lines.map(line => ({productId: line.product.id, name: line.product.name, variant: line.variant, qty: line.qty, price: line.price})),
+    const entry = {id, merchantId: cart.merchant.id, items: cart.lines.map(line => ({productId: line.product.id, name: line.product.name, variant: line.variant, extras: line.extras, note: line.note, qty: line.qty, price: line.price})),
       subtotal: cart.subtotal, discount: off, fee, total, method: how, address: how === 'Delivery' ? address : null, placedAt: new Date().getTime(), date: today, recordId, reviewed: false, dispute: '', promo: off ? applied : '', escrow: 'held', messages: []}
-    save({...store, orders: [entry, ...store.orders], cart: {merchantId: '', items: []}, address: how === 'Delivery' ? address : store.address})
+    const own = entry.merchantId === sellerId
+    if (own) entry.sellerStatus = 'New'
+    const seller = own ? {...store.seller, orders: [fromMarket(entry, how === 'Delivery' ? addressText(address) : ''), ...store.seller.orders], products: moveStock(store.seller.products, entry.items, -1)} : store.seller
+    save({...store, seller, orders: [entry, ...store.orders], cart: {merchantId: '', items: []}, address: how === 'Delivery' ? address : store.address})
     alertMe('Order placed', cart.merchant.name + ' · ' + id)
     setNow(entry.placedAt); setOrderId(id); setVoucher(null); setSheet(''); setError(''); setCartOpen(false)
     setPage('placed')
@@ -165,7 +178,9 @@ export function Market({go, balance = 0, onSpend, onCredit}) {
   }
   const giveBack = (target, why) => {
     onCredit(target.total, 'Market refund ' + target.id)
-    save({...store, orders: updateOrder(target.id, {escrow: 'refunded', refundedOn: today, refundReason: why, refund: null})})
+    // nothing was made yet, so the items go back on the shelf
+    const seller = target.sellerStatus === 'New' ? {...store.seller, products: moveStock(store.seller.products, target.items, 1)} : store.seller
+    save({...store, seller, orders: updateOrder(target.id, {escrow: 'refunded', refundedOn: today, refundReason: why, refund: null})})
     alertMe('Refund sent', money(target.total) + ' to your current account · ' + target.id)
   }
   function cancelOrder() {
@@ -223,11 +238,11 @@ export function Market({go, balance = 0, onSpend, onCredit}) {
     return <Sheet title="Your cart" close={closeCart} className="mk-cart">
       <button type="button" className="module-panel tk-claim-head mk-head mk-link" onClick={() => { closeCart(); openShop(cart.merchant.id) }}><span><strong>{cart.merchant.name}</strong><small>{cart.merchant.area}</small></span><HalalChip merchant={cart.merchant}/></button>
       <div className="rw-list">{cart.lines.map(line => {
-        const key = lineKey({productId: line.product.id, variant: line.variant})
-        const others = cart.lines.filter(other => other.product.id === line.product.id && other.variant !== line.variant).reduce((sum, other) => sum + other.qty, 0)
+        const key = lineKey(line)
+        const others = cart.lines.filter(other => other.product.id === line.product.id && lineKey(other) !== key).reduce((sum, other) => sum + other.qty, 0)
         return <div className="mk-line" key={key}>
           <ProductArt product={line.product} size="thumb"/>
-          <span className="mk-line-text"><strong>{line.product.name}</strong><small>{[line.variant, money(line.price) + ' each', line.price < line.product.price ? 'student price' : ''].filter(Boolean).join(' · ')}</small>
+          <span className="mk-line-text"><strong>{line.product.name}</strong><small>{[line.variant, ...line.extras, line.note && '“' + line.note + '”', money(line.price) + ' each', line.price - extrasPrice(line.product, line.extras) < line.product.price ? 'student price' : ''].filter(Boolean).join(' · ')}</small>
             <button type="button" className="mk-remove" onClick={() => setLineQty(key, 0)} aria-label={'Remove ' + line.product.name}>Remove</button></span>
           <Stepper name={line.product.name} value={line.qty} max={line.product.stock - others} change={next => setLineQty(key, next)}/>
         </div>
@@ -349,6 +364,7 @@ export function Market({go, balance = 0, onSpend, onCredit}) {
       const refund = escrow === 'held' ? order.refund : null
       const timeFor = index => {
         if (!order.placedAt) return index === 0 || index === 3 ? fmt(order.date) : ''
+        if (order.sellerStatus && index > 0) return ''
         const time = clock(order.placedAt + stageOffsets[index] * 60000)
         return index <= at ? time : 'About ' + time
       }
@@ -368,7 +384,7 @@ export function Market({go, balance = 0, onSpend, onCredit}) {
         {refund && refund.status !== 'declined' && <div className="mk-demo"><small>Demo only: answer as {refund.status === 'escalated' ? 'SKEB' : 'the shop'}</small>
           <button type="button" onClick={() => giveBack(order, refund.reason)}>Approve refund</button>
           <button type="button" onClick={() => setRefund(refund.status === 'escalated' ? null : 'declined')}>Decline</button></div>}
-        <Rows label="Items">{order.items.map(line => <Row key={lineKey(line)} icon="bag" title={line.name} sub={[line.variant, line.qty + ' × ' + money(line.price)].filter(Boolean).join(' · ')} amount={money(line.qty * line.price)}/>)}</Rows>
+        <Rows label="Items">{order.items.map(line => <Row key={lineKey(line)} icon="bag" title={line.name} sub={[line.variant, ...(line.extras || []), line.note && '“' + line.note + '”', line.qty + ' × ' + money(line.price)].filter(Boolean).join(' · ')} amount={money(line.qty * line.price)}/>)}</Rows>
         <FlowDetails rows={[['Items', money(order.subtotal)], ...(order.discount ? [['Voucher' + (order.promo ? ' (' + order.promo + ')' : ''), '−' + money(order.discount)]] : []), [order.method === 'Delivery' ? 'Delivery' : 'Pickup', order.fee ? money(order.fee) : 'Free'], ['Total', money(order.total)], ...(order.address ? [['Delivering to', addressText(order.address)]] : [])]}/>
         {dispute && <div className="module-panel"><h3>Problem reported</h3><p>{dispute.reason}. Reference {dispute.id}. {dispute.status}: we reply within 3 working days.</p></div>}
         {error && <p className="notice passcode-error" role="alert">{error}</p>}
@@ -402,6 +418,22 @@ export function Market({go, balance = 0, onSpend, onCredit}) {
       <Button kind="secondary" onClick={home}>Keep shopping</Button>
     </Page>
 
+    const sheets = product && merchant ? <>
+        {adding && <Sheet title={adding === 'buy' ? 'Buy now' : 'Add to cart'} close={() => setAdding(null)}>
+          <div className="mk-adding"><ProductArt product={product} size="thumb"/><span><strong>{product.name}</strong><b>{money(unitPrice(product, student) + extrasPrice(product, extras))}</b></span></div>
+          {product.options && <fieldset className="mk-options"><legend>{product.options.label}</legend>{product.options.values.map(value => <label key={value}><input type="radio" name="mk-sheet-option" checked={variant === value} onChange={() => setVariant(value)}/><span>{value}</span></label>)}</fieldset>}
+          {product.addons?.length > 0 && <fieldset className="mk-extras"><legend>Add extras</legend>{product.addons.map(addon => <label key={addon.name}><input type="checkbox" checked={extras.includes(addon.name)} onChange={event => setExtras(event.target.checked ? [...extras, addon.name] : extras.filter(name => name !== addon.name))}/><span>{addon.name}</span><b>+{money(addon.price)}</b></label>)}</fieldset>}
+          {isFood(merchant) && <label className="mk-note">Note to the shop (optional)<input autoComplete="off" maxLength={60} placeholder="No sambal" value={note} onChange={event => setNote(event.target.value)}/></label>}
+          <div className="mk-adding-qty"><span>Quantity</span><Stepper name={product.name} value={qty} max={product.stock} change={setQty}/></div>
+          <Button onClick={() => { const buy = adding === 'buy'; setAdding(null); addToCart({buy}) }}>{(adding === 'buy' ? 'Buy for ' : 'Add for ') + money((unitPrice(product, student) + extrasPrice(product, extras)) * qty)}</Button>
+        </Sheet>}
+        {swap && <Sheet title="Start a new cart?" close={() => setSwap(null)}>
+          <p className="rw-note">Your cart has items from {cart.merchant?.name}. One order comes from one shop.</p>
+          <Button onClick={() => addToCart({replace: true, buy: swap.buy})}>Clear cart and add this item</Button>
+          <Button kind="secondary" onClick={() => setSwap(null)}>Keep my cart</Button>
+        </Sheet>}
+    </> : null
+
     if (page === 'product' && product) {
       const price = unitPrice(product, student)
       const halal = halalStatus(merchant)
@@ -421,7 +453,7 @@ export function Market({go, balance = 0, onSpend, onCredit}) {
         </div>
         {product.options && <fieldset className="mk-options"><legend>{product.options.label}</legend>{product.options.values.map(value => <label key={value}><input type="radio" name="mk-option" checked={variant === value} onChange={() => setVariant(value)}/><span>{value}</span></label>)}</fieldset>}
         <div className="module-panel mk-seller">
-          <button type="button" className="mk-link mk-seller-name" onClick={() => openShop(merchant.id)}><span className="tile-icon"><Icon name="home" size={20}/></span><span><strong>{merchant.name}</strong><small>{merchant.area}</small></span><Icon name="chevron" size={18}/></button>
+          <button type="button" className="mk-link mk-seller-name" onClick={() => openShop(merchant.id)}>{merchant.photo ? <img className="mk-logo" src={merchant.photo} alt=""/> : <span className="tile-icon"><Icon name="store" size={20}/></span>}<span><strong>{merchant.name}</strong><small>{merchant.area}</small></span><Icon name="chevron" size={18}/></button>
         </div>
         <FlowDetails rows={[['Halal', halal === 'valid' ? 'Certificate valid until ' + fmt(merchant.cert.expires) : halal === 'expired' ? 'Not shown. The shop’s halal certificate has expired.' : 'No halal claim'], ['Get it by', merchant.delivery ? 'Pickup or delivery' : 'Pickup'], ['Payment', 'Held by SKEB until you confirm']]}/>
         <section className="rw-section"><h2>Reviews</h2>{reviews.length ? reviewRows(reviews) : <p className="rw-note">No reviews yet. Buyers can review after their order.</p>}</section>
@@ -430,20 +462,10 @@ export function Market({go, balance = 0, onSpend, onCredit}) {
           {toast && <div className="mk-toast" role="status"><span>{toast}</span><button type="button" onClick={openCart}>View cart</button></div>}
           <div className="mk-buyrow">
             <button type="button" className="mk-buyrow-chat" onClick={() => setPage('ask')}>Chat</button>
-            {soldOut ? <Button disabled>Sold out</Button> : <><Button kind="secondary" onClick={() => setAdding('add')}>Add to cart</Button><Button onClick={() => setAdding('buy')}>Buy now</Button></>}
+            {soldOut || merchant.closed ? <Button disabled>{soldOut ? 'Sold out' : 'Shop closed'}</Button> : <><Button kind="secondary" onClick={() => setAdding('add')}>Add to cart</Button><Button onClick={() => setAdding('buy')}>Buy now</Button></>}
           </div>
         </div>
-        {adding && <Sheet title={adding === 'buy' ? 'Buy now' : 'Add to cart'} close={() => setAdding(null)}>
-          <div className="mk-adding"><ProductArt product={product} size="thumb"/><span><strong>{product.name}</strong><b>{money(price)}</b></span></div>
-          {product.options && <fieldset className="mk-options"><legend>{product.options.label}</legend>{product.options.values.map(value => <label key={value}><input type="radio" name="mk-sheet-option" checked={variant === value} onChange={() => setVariant(value)}/><span>{value}</span></label>)}</fieldset>}
-          <div className="mk-adding-qty"><span>Quantity</span><Stepper name={product.name} value={qty} max={product.stock} change={setQty}/></div>
-          <Button onClick={() => { const buy = adding === 'buy'; setAdding(null); addToCart({buy}) }}>{(adding === 'buy' ? 'Buy for ' : 'Add for ') + money(price * qty)}</Button>
-        </Sheet>}
-        {swap && <Sheet title="Start a new cart?" close={() => setSwap(null)}>
-          <p className="rw-note">Your cart has items from {cart.merchant?.name}. One order comes from one shop.</p>
-          <Button onClick={() => addToCart({replace: true, buy: swap.buy})}>Clear cart and add this item</Button>
-          <Button kind="secondary" onClick={() => setSwap(null)}>Keep my cart</Button>
-        </Sheet>}
+        {sheets}
       </Page>
     }
 
@@ -452,14 +474,26 @@ export function Market({go, balance = 0, onSpend, onCredit}) {
       const reviews = store.reviews[merchant.id] || []
       const list = productsOf(store, merchant.id)
       return <Page title={merchant.name} back={() => setPage('directory')} go={go} action={cartAction}>
+        {merchant.cover && <img className="mk-cover" src={merchant.cover} alt=""/>}
+        {merchant.photo && <img className="mk-logo mk-logo-big" src={merchant.photo} alt={merchant.name}/>}
+        {merchant.closed && <p className="notice" role="status">This shop is closed right now.</p>}
+        {merchant.opensAt && <p className="rw-note">Open {hoursText(merchant)}. Orders take about {merchant.prep.toLowerCase()}{merchant.busy ? ', plus 15 minutes while the shop is busy' : ''}.</p>}
         <div className="module-panel mk-shop"><div className="mk-shop-top"><span className="mk-kind">{merchant.kind}</span><HalalChip merchant={merchant}/></div><p>{merchant.about}</p><small>{merchant.category} · {merchant.area}</small><Score {...ratingOf(merchant, store)}/>
           <div className="mk-buybar-actions"><Button kind="secondary" onClick={() => { setProductId(''); setPage('ask') }}>Chat</Button><Button kind="secondary" onClick={() => setPage('trader')}>Seller details</Button></div></div>
         {halal === 'valid' && <details className="module-panel mk-cert"><summary>Halal certificate, valid until {fmt(merchant.cert.expires)}</summary><FlowDetails rows={[['Number', merchant.cert.number], ['Issued by', merchant.cert.issuer], ['Last checked', fmt(merchant.cert.checked)]]}/><small>Sample certificate for the prototype. A real launch checks it against the certifying body.</small></details>}
         {halal === 'expired' && <div className="module-panel mk-cert mk-cert-expired" role="alert"><h3>Halal certificate expired</h3><p>The certificate ended on {merchant.cert ? fmt(merchant.cert.expires) : 'an unknown date'}. The halal mark is hidden until the shop renews it.</p></div>}
-        <section className="rw-section"><h2>Products</h2>
+        {isFood(merchant) && list.length > 0 ? <>
+          {toast && <div className="mk-menu-toast" role="status"><span>{toast}</span><button type="button" onClick={openCart}>View cart</button></div>}
+          {menuSections.map(section => { const items = list.filter(entry => (entry.section || 'Meals') === section); return items.length > 0 && <section className="rw-section" key={section}><h2>{section}</h2>
+            <ul className="mk-menu">{items.map(entry => <li key={entry.id}>
+              <button type="button" className="mk-menu-item" onClick={() => openProduct(entry.id, merchant.id)}><ProductArt product={entry} size="thumb"/><span><strong>{entry.name}</strong>{entry.note && <small>{entry.note}</small>}<b>{money(unitPrice(entry, student))}</b></span></button>
+              <button type="button" className="mk-menu-add" aria-label={'Add ' + entry.name} disabled={entry.stock < 1 || merchant.closed} onClick={() => addFromMenu(entry.id)}>{entry.stock < 1 ? 'Sold out' : 'Add'}</button>
+            </li>)}</ul></section> })}
+          {sheets}
+        </> : <section className="rw-section"><h2>Products</h2>
           <div className="mk-grid">{list.map(entry => <ProductCard inShop key={entry.id} store={store} product={entry} merchant={merchant} student={student} open={() => openProduct(entry.id, merchant.id)}/>)}</div>
           {list.length === 0 && <p className="rw-note">This shop has no products yet.</p>}
-        </section>
+        </section>}
         {reviews.length > 0 && <section className="rw-section"><h2>Reviews</h2>{reviewRows(reviews)}</section>}
       </Page>
     }
@@ -476,7 +510,7 @@ export function Market({go, balance = 0, onSpend, onCredit}) {
         <div className="rw-chips" role="group" aria-label="Filter shops">{filters.map(name => <button type="button" key={name} aria-pressed={filter === name} onClick={() => setFilter(name)}>{name}</button>)}</div>
         {halalSwitch}
         {shown.length === 0 ? <p className="rw-note">No shops match. Try another filter.</p>
-          : <Rows label="Shops">{shown.map(entry => <Row key={entry.id} icon="home" title={entry.name} sub={<>{entry.kind + ' · ' + entry.category + ' · ' + entry.area}<span className="mk-row-chips"><HalalChip merchant={entry}/><Score {...ratingOf(entry, store)}/></span></>} onClick={() => openShop(entry.id)}/>)}</Rows>}
+          : <Rows label="Shops">{shown.map(entry => <Row key={entry.id} icon="store" media={entry.photo && <img className="mk-logo" src={entry.photo} alt=""/>} title={entry.name} sub={<>{entry.kind + ' · ' + entry.category + ' · ' + entry.area}<span className="mk-row-chips"><HalalChip merchant={entry}/><Score {...ratingOf(entry, store)}/></span></>} onClick={() => openShop(entry.id)}/>)}</Rows>}
       </Page>
     }
 
@@ -505,8 +539,8 @@ export function Market({go, balance = 0, onSpend, onCredit}) {
     const shortcuts = [
       ['Orders', 'bag', () => setPage('orders'), open.length],
       ['Vouchers', 'ticket', () => setPage('promos')],
-      ['Student', 'card', () => { setError(''); setPage('student') }],
-      ['Shops', 'home', () => { setFilter('All'); setQuery(''); setPage('directory') }],
+      ['Student', 'cap', () => { setError(''); setPage('student') }],
+      ['Shops', 'store', () => { setFilter('All'); setQuery(''); setPage('directory') }],
     ]
     const next = open[0]
     return <div className="module-flow rw mk">
