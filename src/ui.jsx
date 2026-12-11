@@ -59,6 +59,11 @@ export function Icon({name, size=22}) {
 export function Button({children, kind='primary', ...props}) {
  return <button className={'button '+kind} {...props}>{children}</button>
 }
+/* Navy line icon on a small white tile, one per module. */
+export function ModuleIcon({slug, size = 80}) {
+  return <span className="module-icon" style={{'--size': size + 'px'}}><img src={'/module-icons/' + slug + '.png'} alt=""/></span>
+}
+
 export function Tile({icon, label, onClick, disabled}) {
  return <button className="tile" onClick={onClick} disabled={disabled}><span className="tile-icon"><Icon name={icon}/></span><span>{label}</span></button>
 }

@@ -387,13 +387,15 @@ html.native .status-time, html.native .status-icons { visibility: hidden; }
   background: var(--pay-surface);
 }
 /* Features: modules in grouped trays, three across */
-.module-trays { display: grid; gap: 12px; }
-.tray { display: grid; gap: 10px; padding: 12px 8px; border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(160deg, var(--bg), var(--soft)); box-shadow: 0 3px 10px #07173d10; }
+.module-trays { display: grid; }
+.tray { display: grid; gap: 12px; padding: 18px 0; }
+.tray:first-child { padding-top: 0; }
+.tray + .tray { border-top: 1px solid var(--line); }
 .tray h2 { margin: 0; padding: 0 6px; font-size: .9rem; }
 .tray-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .tray-tile, .tray-row { border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; border-radius: 14px; }
 .tray-tile { display: grid; justify-items: center; align-content: start; gap: 6px; min-width: 0; padding: 6px 2px; text-align: center; font-size: .8rem; font-weight: 700; line-height: 1.25; }
-.tray-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 20px; background: linear-gradient(160deg, var(--bg), var(--soft)); text-align: start; }
+.tray-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 18px 6px 6px; border-top: 1px solid var(--line); border-radius: 0; text-align: start; }
 .tray-row .module-tile-art { width: 52px; height: 52px; }
 .tray-row span { display: grid; gap: 2px; }
 .tray-row small { color: var(--muted); font-size: .76rem; line-height: 1.35; }
@@ -2258,12 +2260,12 @@ label.access-option { min-height: 52px; justify-content: flex-start; }
 .hl-action { position: relative; align-self: end; display: inline-flex; align-items: center; gap: 6px; margin-top: auto; padding: 7px 12px; border-radius: 99px; background: #fff; color: #0b246e; font-size: .76rem; font-weight: 700; }
 .hl-kind { position: relative; padding: 2px 9px; border-radius: 99px; background: #ffffff2e; font-size: .7rem; font-weight: 700; }
 /* A moment for your day: dawn sky over a mosque skyline */
-.app .highlight.moment { display: block; min-height: 168px; padding: 18px 16px; border: 0; border-radius: 20px; overflow: hidden; background: url("/masrif/module-companion-light.svg") right -4px bottom -6px / 124px auto no-repeat, linear-gradient(160deg, #dbe7ff 0%, #eef3ff 55%, #fff4e0 100%); color: #0b246e; }
+.app .highlight.moment { display: block; min-height: 168px; padding: 18px 16px; border: 0; border-radius: 20px; overflow: hidden; background: linear-gradient(160deg, #dbe7ff 0%, #eef3ff 55%, #fff4e0 100%); color: #0b246e; }
 .app .moment h3 { margin: 0; font-size: 1.1rem; color: #0b246e; }
 .app .moment p { max-width: 70%; margin: 6px 0 0; color: #33436b; font-size: .84rem; line-height: 1.4; }
 .moment-action { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin-top: 14px; padding: 0 14px; border: 0; border-radius: 99px; background: #0b246e; color: #fff; font-size: .8rem; font-weight: 700; }
 .moment .dismiss { top: 4px; right: 4px; }
-.dark .highlight.moment { background: url("/masrif/module-companion-dark.svg") right -4px bottom -6px / 124px auto no-repeat, linear-gradient(160deg, #0e1f46, #17306b); color: #fff; }
+.dark .highlight.moment { background: linear-gradient(160deg, #0e1f46, #17306b); color: #fff; }
 .app.dark .moment h3 { color: #fff; } .app.dark .moment p { color: #d5defa; } .dark .moment-action { background: #fff; color: #0b246e; } .dark .moment .dismiss { color: #fff; }
 /* Explore SKEB: swipe cards with the module artwork on top */
 .app[data-screen="home"] .explore.explore-modules { grid-auto-columns: 44%; gap: 12px; }
@@ -2347,3 +2349,23 @@ label.access-option { min-height: 52px; justify-content: flex-start; }
 .app.dark .footer .quick-menu button img { filter: brightness(0) invert(1); }
 .app.dark .footer .quick-menu button[data-hot] span { background: #3558a8; }
 .app.dark .pay-actions .pay-action-icon { background: #24407f; }
+
+/* Module icons: navy line icon on a white tile */
+.module-icon { display: grid; place-items: center; flex: none; width: var(--size); height: var(--size); border: 1px solid #e8ecf6; border-radius: calc(var(--size) * .27); background: #fff; box-shadow: 0 3px 12px rgba(11,36,110,.08); }
+.app .module-icon img { position: static; width: 50%; height: 50%; object-fit: contain; }
+.app.dark .module-icon { border-color: #2b447f; background: #17306b; box-shadow: none; }
+.app.dark .module-icon img { filter: brightness(0) invert(1); }
+.hl-banner .module-icon { position: absolute; right: 14px; bottom: 14px; }
+.moment .module-icon { position: absolute; right: 14px; bottom: 14px; }
+
+/* Muslim Companion: frosted glass over a soft blue glow */
+.app .tray-row { position: relative; margin-top: 18px; padding: 14px 12px; border: 1px solid #fff; border-radius: 20px; background: linear-gradient(135deg, rgba(255,255,255,.62), rgba(255,255,255,.22)), radial-gradient(circle at 14% 60%, rgba(76,111,216,.42), transparent 48%), radial-gradient(circle at 88% 15%, rgba(125,155,240,.40), transparent 52%), #e9eefc; box-shadow: inset 0 1px 0 #fff, 0 0 0 1px #d8e1f7, 0 6px 16px rgba(11,36,110,.10); }
+.app .tray-row::before { content: ""; position: absolute; left: 0; right: 0; top: -20px; border-top: 1px solid var(--line); }
+.app.dark .tray-row { border-color: rgba(255,255,255,.18); background: linear-gradient(135deg, rgba(255,255,255,.10), rgba(255,255,255,.03)), radial-gradient(circle at 14% 60%, rgba(76,111,216,.55), transparent 50%), radial-gradient(circle at 88% 15%, rgba(125,155,240,.32), transparent 52%), #10224d; box-shadow: inset 0 1px 0 rgba(255,255,255,.16); }
+
+/* Home quick actions: blue squares, label underneath */
+.app .home-quick:not(.home-apply) .tile { min-height: 0; padding: 0; border: 0; background: none; box-shadow: none; gap: 8px; }
+.app .home-quick:not(.home-apply) .tile-icon { width: 64px; height: 64px; border-radius: 18px; background: #0b246e; color: #fff; box-shadow: 0 4px 12px rgba(11,36,110,.20); }
+.app .home-quick:not(.home-apply) .tile-icon svg { width: 28px; height: 28px; }
+.app.dark .home-quick:not(.home-apply) .tile-icon { background: #2c4a9e; color: #fff; box-shadow: none; }
+.app .home-quick:not(.home-apply) .tile:active .tile-icon { transform: scale(.95); }
