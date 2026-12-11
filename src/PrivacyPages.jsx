@@ -1,8 +1,8 @@
 import { ExternalLink } from './ExternalLink'
 import { useEffect, useId, useRef, useState } from 'react'
 import { ConfirmDialog } from './ConfirmDialog'
-import { storedDemoPin } from './demoAuth'
-import { Button, Icon } from './ui'
+import { PinSheet } from './PinSheet'
+import { Button, CloseButton, Icon } from './ui'
 
 function PrivacyLink({href,icon,children,onClick}) {
   const Link = href==='/'?'a':ExternalLink
@@ -43,7 +43,7 @@ export function PrivacyNoticeButton({children='Privacy notice'}) {
       <div className="privacy-notice-layout">
         <header className="privacy-notice-header">
           <h2 id={title}>Privacy Notice</h2>
-          <button type="button" className="icon-button" aria-label="Close Privacy Notice" autoFocus onClick={()=>dialog.current.close()}><Icon name="close"/></button>
+          <CloseButton label="Close Privacy Notice" autoFocus onClick={()=>dialog.current.close()}/>
         </header>
         <div className="privacy-notice-scroll"><PrototypePrivacy/></div>
       </div>
@@ -71,8 +71,7 @@ function clearDemoStorage() {
 
 export function DeleteDemoAccount({inApp=false}) {
   const [confirm,setConfirm] = useState(false)
-  const [pin,setPin] = useState('')
-  const [error,setError] = useState('')
+  const [asking,setAsking] = useState(false)
   const [deleted,setDeleted] = useState(false)
   function remove() {
     clearDemoStorage()
@@ -81,11 +80,8 @@ export function DeleteDemoAccount({inApp=false}) {
   }
   function request(event) {
     event.preventDefault()
-    if (inApp&&pin!==storedDemoPin()) {
-      setError('Incorrect demo PIN.')
-      return
-    }
-    setConfirm(true)
+    if (inApp) setAsking(true)
+    else setConfirm(true)
   }
   if (deleted) return <DeletionComplete/>
   return <div className="stack privacy-content">
@@ -95,10 +91,9 @@ export function DeleteDemoAccount({inApp=false}) {
       <p className="notice privacy-warning">This action can’t be undone.</p>
     </section>
     <form className="module-panel stack" onSubmit={request}>
-      {inApp&&<label>Current demo PIN<input type="password" inputMode="numeric" autoComplete="off" maxLength={6} value={pin} onChange={event=>{setPin(event.target.value.replace(/\D/g,''));setError('')}}/></label>}
-      {error&&<p role="alert" className="notice">{error}</p>}
-      <Button type="submit" disabled={inApp&&pin.length!==6}>Review demo deletion</Button>
+      <Button type="submit">Review demo deletion</Button>
     </form>
+    {asking&&<PinSheet heading="Confirm it is you" description="Enter your PIN before deleting your demo data." onSuccess={()=>{setAsking(false);setConfirm(true)}} onClose={()=>setAsking(false)}/>}
     {inApp&&<PrivacyLink href="/account-deletion" icon="trash">Open the public deletion page</PrivacyLink>}
     <AtlasSupport closure/>
     {confirm&&<ConfirmDialog destructive title="Delete your demo account?" action="Delete demo account" onCancel={()=>setConfirm(false)}

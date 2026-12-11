@@ -1,0 +1,34 @@
+/* One shape for each job, across every screen.
+   This file has the last word on corner shapes, so screen and module styles do not set their own for these. */
+:root { --r-control: 14px; --r-card: 18px; --r-pill: 999px; --h-button: 52px; --h-button-small: 44px; }
+
+/* Back and header icons: the same rounded square as the close button */
+.app .page-header .icon-button,
+.app .mod-back button,
+.app .mod-back .mod-action,
+.app .passcode-back,
+.app .icon-button.home-notifications,
+.app .profile-search .icon-button,
+button.close-button,
+.view-gear { border-radius: var(--r-control) !important; }
+
+/* Main and second buttons */
+.app .button { min-height: var(--h-button) !important; border-radius: var(--r-control) !important; }
+.app :is(.funding-number-row, .cp-statusactions, .tk-call) .button { min-height: var(--h-button-small) !important; }
+.app :is(.isl-zakat-main, .moment-action, .prayer-all, .history-link, .account-switch, .insight-duration-trigger, .masrif-dropdown-trigger) { border-radius: var(--r-control) !important; }
+
+/* Tabs and filters: full pill, the track and each choice */
+.app :is(.segments, .sl-tabs, .id-tabs, .insight-detail-segments),
+.app :is(.segments, .sl-tabs, .id-tabs, .insight-detail-segments, .rw-chips) button,
+.app .transaction-filters button { border-radius: var(--r-pill) !important; }
+.app .module-flow.id .id-tabs { gap: 4px; padding: 4px; border-bottom: 0; background: var(--soft); }
+.app .module-flow.id .id-tabs button { border-bottom: 0; }
+.app .module-flow.id .id-tabs button[aria-pressed="true"],
+.app .module-flow.id .id-tabs button[aria-selected="true"] { background: var(--tint); color: var(--accent); }
+
+/* List rows */
+.app :is(.module-row, .planning-row, .mode) { border-radius: var(--r-control) !important; }
+
+/* Cards */
+.app :is(.module-panel, .tile, .explore-card, .home-update-card, .cp-stallcard, .cp-statuscard, .ef-feature, .id-feature, .mk-card, .planning-budget, .balance-card,
+  .rw-card, .rw-reward, .rw-tier, .sm-path, .sm-shelf, .tk-pc, .tk-claimcard, .tray-row, .zakat-action, .isl-zakat) { border-radius: var(--r-card) !important; }

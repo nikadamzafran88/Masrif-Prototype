@@ -2369,3 +2369,146 @@ label.access-option { min-height: 52px; justify-content: flex-start; }
 .app .home-quick:not(.home-apply) .tile-icon svg { width: 28px; height: 28px; }
 .app.dark .home-quick:not(.home-apply) .tile-icon { background: #2c4a9e; color: #fff; box-shadow: none; }
 .app .home-quick:not(.home-apply) .tile:active .tile-icon { transform: scale(.95); }
+
+/* ----- Photo banners (public/banners). Dark pictures keep their left side plain for the text. ----- */
+.app .explore-card.hl-banner { background-color: #0b246e; background-size: cover; background-position: right center; min-height: 158px; }
+.app .home-update-card { background-color: #102a67; background-size: cover; background-position: right center; }
+.app .home-update-copy { flex: 0 1 62%; text-shadow: 0 1px 6px #00000080; }
+.app .highlight.moment { background: #eef3ff url(/banners/moment-light.webp) right bottom / cover no-repeat; }
+.app.dark .highlight.moment { background: #0e1f46 url(/banners/moment-dark.webp) right bottom / cover no-repeat; }
+.mk-slide-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: right center; }
+.app .module-flow .mk-slide:has(.mk-slide-photo) { color: #fff; background: #0b246e; }
+.app .module-flow .mk-slide:has(.mk-slide-photo)::before { content: ''; position: absolute; z-index: 1; inset: 0; width: auto; height: auto; border: 0; border-radius: 0; background: linear-gradient(90deg, #07153acc 0%, #07153a80 48%, #07153a00 72%); }
+.app .module-flow .mk-slide:has(.mk-slide-photo)::after { display: none; }
+.app .module-flow .mk-slide:has(.mk-slide-photo) .mk-slide-text { z-index: 2; }
+.app .module-flow .mk-slide:has(.mk-slide-photo) .mk-slide-text small { color: #fff; }
+.app .module-flow .mk-slide:has(.mk-slide-photo) .mk-slide-cta { background: #fff; color: #0b246e; }
+
+/* Campus header and dots follow its navy photo banner, as Market does. */
+.app:has(.mod-banner[data-module="campus"]), .app.dark:has(.mod-banner[data-module="campus"]) { --band: #0b246e; }
+.app:has(.mod-banner[data-module="campus"]) > .screen-status.status-fixed { color: #fff; }
+.app .mk.cp:has(.mod-banner[data-module="campus"]) .mod-bar h1 { color: #fff; }
+.app .mk.cp:has(.mod-banner[data-module="campus"]) .mod-back button { background: #ffffff26; color: #fff; box-shadow: none; }
+.app[data-scrolled]:has(.mod-banner[data-module="campus"]) > .screen-status.status-fixed { background: var(--band); }
+.app .module-flow.cp .mk-dots { z-index: 2; bottom: 4px; }
+.app .module-flow.cp .mk-dots button::before { background: #fff; }
+
+/* SKEB Islamic highlight text: clear of the header, lined up with the page's left margin. */
+.module-flow.isl .isl-hl-slide span { top: 20px; max-width: 80%; gap: 6px; padding: 0 0 0 24px; }
+
+/* Eased scrim: the header colour fades down into the picture, behind the highlight text. */
+.module-flow.isl .isl-hl-slide::before { content: ''; position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: 170px; pointer-events: none;
+  background: linear-gradient(to bottom,
+    var(--band) 0%,
+    color-mix(in srgb, var(--band) 94%, transparent) 16%,
+    color-mix(in srgb, var(--band) 80%, transparent) 32%,
+    color-mix(in srgb, var(--band) 58%, transparent) 50%,
+    color-mix(in srgb, var(--band) 33%, transparent) 68%,
+    color-mix(in srgb, var(--band) 12%, transparent) 84%,
+    transparent 100%); }
+.module-flow.isl .isl-hl-slide span { z-index: 2; top: 12px; }
+.app.dark .module-flow.isl .isl-hl-slide span, .app.dark .module-flow.isl .isl-hl-slide small { color: #fff; }
+
+/* ----- SKEB Islamic icons: teal line icon on a small white tile, no card around the six ways to give ----- */
+.isl-icon { display: grid; place-items: center; flex: none; width: 68px; height: 68px; border-radius: 18px; background: #fff; box-shadow: 0 3px 12px #0f766e2b; }
+.isl-icon img { width: 38px; height: 38px; }
+.isl-zakat-top .isl-icon-zakat { width: 84px; height: 84px; border-radius: 22px; }
+.isl-zakat-top .isl-icon-zakat img { width: 48px; height: 48px; border-radius: 0; background: none; }
+.module-flow.isl .isl-tile { border: 0; background: none; padding: 4px 2px; gap: 8px; }
+.app.dark .isl-icon { background: #12463f; box-shadow: none; }
+.app.dark .isl-icon img { filter: brightness(0) invert(1); }
+
+/* The zakat card is plain white. */
+.app:not(.dark) .module-flow.isl .isl-zakat { background: #fff; border-color: #e3e8f4; box-shadow: 0 8px 22px #0b246e14; }
+.app:not(.dark) .isl-zakat .isl-icon-zakat { box-shadow: 0 3px 14px #0f766e33; }
+
+/* ----- Market shortcuts: navy line icon on a small white tile, no card around the row ----- */
+.app .module-flow.mk .mk-shortcuts { gap: 4px; padding: 0; border: 0; background: none; box-shadow: none; }
+.app .module-flow.mk .mk-shortcuts button { padding: 4px 0; gap: 8px; }
+.app .module-flow.mk .mk-shortcuts button + button::before { display: none; }
+.mk-icon { position: relative; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 18px; background: #fff; box-shadow: 0 3px 12px #0b246e24; }
+.mk-icon img { width: 34px; height: 34px; }
+.app.dark .mk-icon { background: #17306b; box-shadow: none; }
+.app.dark .mk-icon img { filter: brightness(0) invert(1); }
+
+/* Muslim Companion now leads the Features list, so its space goes below it and the old divider is dropped. */
+.app .module-trays > .tray-row:first-child { margin: 4px 0 14px; }
+.app .module-trays > .tray-row:first-child::before { content: none; }
+
+/* ----- Close button: one shape, size and X everywhere ----- */
+button.close-button.close-button { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 14px; background: var(--tint, #e9eefc); color: var(--accent, #0b246e); cursor: pointer; }
+button.close-button:focus-visible { outline: 2px solid var(--accent, #0b246e); outline-offset: 2px; }
+.rw-sheet button.close-button.close-button { background: #ffffff26; color: #fff; }
+
+/* Muslim Companion tiles match Features: the white icon tile and its name, with no box behind them. */
+.app .companion-tiles .tile, .app.dark .companion-tiles .tile { background: none; border: 0; box-shadow: none; }
+.app .companion-tiles .tile { align-content: start; }
+
+/* ----- Scan QR: the camera fills the screen ----- */
+.qr-full { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; background: #0b1020; color: #fff; }
+.qr-full-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 104px 16px 106px; }
+.qr-full-stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
+.qr-full-top { position: absolute; top: 52px; left: 16px; right: 16px; z-index: 2; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
+.qr-full-top h1 { margin: 0; text-align: center; font-size: 1.1rem; color: #fff; }
+.app .qr-full-top button.close-button.close-button { background: #00000066; color: #fff; }
+.qr-full-message { position: relative; margin: 0; padding: 0 12px; text-align: center; font-weight: 600; color: #fff; text-shadow: 0 1px 4px #000; }
+.qr-full-retry { position: relative; min-height: 44px; padding: 0 20px; border: 0; border-radius: 14px; background: #fff; color: #0b246e; font: inherit; font-weight: 700; cursor: pointer; }
+.qr-tools { position: absolute; bottom: 12px; display: flex; gap: 36px; }
+.qr-tools button { display: grid; justify-items: center; gap: 6px; border: 0; background: none; color: #fff; font: inherit; font-size: .78rem; font-weight: 600; cursor: pointer; text-shadow: 0 1px 4px #000; }
+.qr-tools button span { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #00000073; }
+.qr-tools button[aria-pressed="true"] span { background: #fff; color: #0b246e; }
+.qr-full-sheet { display: grid; gap: 12px; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; background: var(--bg); color: var(--ink); }
+.qr-account { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 14px; }
+.qr-account span:nth-child(2) { display: grid; }
+.qr-account strong { font-size: .85rem; }
+.qr-account small { color: var(--muted); }
+.qr-account button { display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: var(--accent); cursor: pointer; }
+.app:has(.qr-full) > .screen-status.status-fixed { color: #fff; background: transparent; }
+.qr-sample-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
+
+/* Corner frame, used by every scanner */
+.qr-corners { position: relative; flex: none; width: min(230px, 70%); aspect-ratio: 1; border-radius: 28px; }
+.qr-full .qr-corners { box-shadow: 0 0 0 999px #00000059; }
+.qr-corners i { position: absolute; width: 46px; height: 46px; border: 0 solid #fff; }
+.qr-corners i:nth-child(1) { top: 0; left: 0; border-width: 4px 0 0 4px; border-radius: 28px 0 0 0; }
+.qr-corners i:nth-child(2) { top: 0; right: 0; border-width: 4px 4px 0 0; border-radius: 0 28px 0 0; }
+.qr-corners i:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 4px 4px; border-radius: 0 0 0 28px; }
+.qr-corners i:nth-child(4) { bottom: 0; right: 0; border-width: 0 4px 4px 0; border-radius: 0 0 28px 0; }
+.qr-corners b { position: absolute; left: 18px; right: 18px; top: 50%; height: 2px; background: #7ea2ff; box-shadow: 0 0 12px #7ea2ff; animation: qr-sweep 2.4s ease-in-out infinite alternate; }
+.qr-corners.done i { border-color: #4ade80; }
+.qr-corners.done b { display: none; }
+@keyframes qr-sweep { from { top: 18%; } to { top: 82%; } }
+@media (prefers-reduced-motion: reduce) { .qr-corners b { animation: none; } }
+
+/* ----- The same Scan / Receive / Cashier code switch on all three screens ----- */
+.app .segments.pay-modes { flex-wrap: nowrap; }
+.app .segments.pay-modes button[aria-pressed="true"] { background: #0b246e; color: #fff; }
+.pay-dock { position: absolute; left: 0; right: 0; bottom: 0; z-index: 20; padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); border-radius: 24px 24px 0 0; }
+.app:is([data-screen="pay/receive"], [data-screen="pay/code"]) > .footer { display: none; }
+.app:has(.pay-dock) main { padding-bottom: 96px; }
+/* No moving line while the camera is off. */
+.qr-full:not(:has(video)) .qr-corners b, .qr-live-frame:not(:has(video)) .qr-corners b { display: none; }
+
+/* Scanner: larger frame in SKEB blue, white close button. */
+.qr-full .qr-corners { width: min(300px, 84%); }
+.qr-full .qr-corners i { width: 58px; height: 58px; border-color: #2a56b8; border-style: solid; }
+.qr-corners i { border-color: #2a56b8; }
+.qr-corners.done i, .qr-full .qr-corners.done i { border-color: #4ade80; }
+.qr-full .qr-corners i:nth-child(1) { border-width: 5px 0 0 5px; }
+.qr-full .qr-corners i:nth-child(2) { border-width: 5px 5px 0 0; }
+.qr-full .qr-corners i:nth-child(3) { border-width: 0 0 5px 5px; }
+.qr-full .qr-corners i:nth-child(4) { border-width: 0 5px 5px 0; }
+.app .qr-full-top button.close-button.close-button { background: #fff; color: #0b246e; }
+/* Short phones: the frame shrinks so it stays clear of the title and the Gallery button. */
+.qr-full-stage { container-type: size; }
+.qr-full .qr-corners { width: min(380px, 92cqw); aspect-ratio: auto; height: min(380px, 92cqw, max(180px, 100cqh - 44px)); }
+.qr-full:not(:has(video)) .qr-corners { height: min(380px, 92cqw, max(110px, 100cqh - 124px)); }
+
+/* ----- PIN page over the whole app, the same as sign-in ----- */
+.pin-screen { --access-panel: #e6f1ff; --access-line: #dbe3ee; --access-key: #eef2f7; position: absolute; inset: 0; z-index: 24; display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden; padding: 52px 21px 0; background: var(--bg); color: var(--ink); }
+.app.dark .pin-screen { --access-panel: #0e2049; --access-line: #2f3b4f; --access-key: #1f293a; }
+.pin-screen > .access-step { flex: 1; min-height: 0; display: flex; flex-direction: column; outline: none; }
+.pin-screen .access-content { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; }
+.pin-screen .passcode-keyboard { margin-inline: -21px; padding-inline: 21px; }
+.pin-screen .passcode-prompt p { text-align: center; }
+.pin-screen .access-actions { align-self: stretch; }

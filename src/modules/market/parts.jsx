@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { Button, Icon } from '../../ui'
+import { Button, CloseButton, Icon } from '../../ui'
 import { money } from '../../demo'
 import { storedDemoPin } from '../../demoAuth'
 import { CodeScreen } from '../../AccessFlow'
@@ -51,7 +51,7 @@ export function Sheet({title, close, className = '', children}) {
     onClick={event => { if (event.target === dialog.current) leave() }}>
     <div className="mk-sheet-top" {...pull}>
       <div className="handle" aria-hidden="true"/>
-      <div className="mk-sheet-head"><h2 id={id}>{title}</h2><button type="button" className="mk-close" aria-label="Close" onClick={leave}>×</button></div>
+      <div className="mk-sheet-head"><h2 id={id}>{title}</h2><CloseButton onClick={leave}/></div>
     </div>
     <div className="mk-sheet-body">{children}</div>
   </dialog>
@@ -117,8 +117,8 @@ export function PromoHero({slides}) {
   return <section className="mk-hero" aria-roledescription="carousel" aria-label="Promotions">
     <div className="mk-hero-track" ref={track} onScroll={event => setAt(Math.round(event.currentTarget.scrollLeft / event.currentTarget.clientWidth))}>
       {slides.map((slide, index) => <button type="button" className="mk-slide" data-tone={slide.id} key={slide.id} onClick={slide.action} onFocus={() => show(index)}>
+        <img className="mk-slide-photo" src={'/banners/' + slide.photo + '.webp'} alt=""/>
         <span className="mk-slide-text"><strong>{slide.title}</strong><small>{slide.text}</small><span className="mk-slide-cta">{slide.cta}</span></span>
-        <span className="mk-slide-scene" aria-hidden="true">{slide.arts.map(art => <ProductArt key={art} product={{id: art, art}} size="hero"/>)}</span>
       </button>)}
     </div>
     <div className="mk-dots">{slides.map((slide, index) => <button type="button" key={slide.id} aria-label={'Show offer ' + (index + 1) + ': ' + slide.title} aria-current={at === index} onClick={() => show(index)}/>)}</div>

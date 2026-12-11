@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { extraRecipients, money, parseAmount, savedRecipients } from './demo'
 import { Button, Icon } from './ui'
 import { BankLogo } from './BankLogo'
@@ -7,9 +8,8 @@ import { QrScanner } from './QrScanner'
 import { dataUrlBytes, isNativeApp, saveFile } from './saveFile'
 import { cashierCode, receiveCode, usePaymentCode } from './paymentCodes'
 
-import { demoCode, storedDemoPin } from './demoAuth'
+import { PinSheet } from './PinSheet'
 import { biometricKey } from './profileDemo'
-import { ConfirmDialog } from './ConfirmDialog'
 import { Skeleton } from './Skeleton'
 
 const payActions = [['Scan to pay','scan','Pay by scanning a QR code'],['My QR code','receive','Receive funds from others'],['Pay at cashier','code','Present your code at the counter'],['Transfer','transfer','Transfer funds to a bank account'],['Saved recipients','recipients','Manage your frequent payees']]
@@ -23,10 +23,23 @@ export function PayViews({account,path,go,balance,newTransfer,onPayment,dark=fal
   </button>)}
  </div>
  if(path==='/pay/scan') return <ScanPayment balance={balance} go={go} onPayment={onPayment}/>
- if(path==='/pay/receive') return <ReceiveMoney dark={dark} account={account}/>
- if(path==='/pay/code') return <CashierCode onPayment={onPayment}/>
+ if(path==='/pay/receive') return <ReceiveMoney dark={dark} account={account} go={go}/>
+ if(path==='/pay/code') return <CashierCode onPayment={onPayment} go={go}/>
  if(path==="/pay/recipients") return <Recipients newTransfer={newTransfer}/>
  return <div className="stack"><p className="notice">This Pay screen is unavailable.</p><Button onClick={()=>go('/pay')}>Return to Pay</Button></div>
+}
+
+/* One switch for the three QR screens, always in the same place at the bottom. */
+const payModes = [['Scan','/pay/scan'],['Receive','/pay/receive'],['Cashier code','/pay/code']]
+function PayModes({current,go}) {
+ return <div className="segments pay-modes" role="group" aria-label="QR screens">{payModes.map(([label,target])=><button type="button" key={target} aria-pressed={current===target} onClick={()=>{if(current!==target)go(target,true,'',null)}}>{label}</button>)}</div>
+}
+/* The same switch on the ordinary pages, docked over the app where the scanner's sheet sits. */
+function PayModeDock({current,go}) {
+ const anchor=useRef(null)
+ const [host,setHost]=useState(null)
+ useLayoutEffect(()=>{setHost(anchor.current?.closest('.app')??null)},[])
+ return <span ref={anchor}>{host&&createPortal(<div className="pay-dock"><PayModes current={current} go={go}/></div>,host)}</span>
 }
 
 export function PaymentAmount({value,change,balance}) {
@@ -41,13 +54,8 @@ export function PaymentAmount({value,change,balance}) {
  </div>
 }
 
-export function PaymentApproval({name,amount,onSubmit,onCancel,transfer=false}) {
- const [pin,setPin]=useState(transfer)
- const [digits,setDigits]=useState('')
- const [expectedPin]=useState(storedDemoPin)
- const [pinError,setPinError]=useState(false)
- const [confirmBiometric,setConfirmBiometric]=useState(false)
- const biometricEnabled=localStorage.getItem(biometricKey)==='true'
+/* Transfers are confirmed with the app PIN. A scanned QR payment only needs approving in the app. */
+export function PaymentApproval({name,amount,onSubmit,onCancel,onEdit,rows,transfer=false}) {
  const [status,setStatus]=useState('Successful')
  const [processing,setProcessing]=useState(false)
  const submitted=useRef(false)
@@ -61,36 +69,26 @@ export function PaymentApproval({name,amount,onSubmit,onCancel,transfer=false}) 
    submitted.current=true
    setProcessing(true)
  }
- function verifyPin(event) {
-   event.preventDefault()
-   if(digits!==expectedPin) {
-     setPinError(true)
-     return
-   }
-   approve()
- }
  if(processing) return <div className="result-card payment-processing" role="status">
    <Skeleton className="payment-result-skeleton"/>
    <Skeleton className="skeleton-line skeleton-title"/>
    <h2>{transfer?'Processing transfer':'Processing payment'}</h2>
    <p>Please do not close the app.</p>
  </div>
+ const outcome=<Dropdown className="payment-demo-choice" label="Demo outcome" value={status} onChange={setStatus}
+   options={[{value:'Successful',label:'Preview success'},{value:'Pending',label:'Preview pending'},{value:'Failed',label:'Preview failure'}]}/>
+ if(transfer) return <section className="stack payment-approval">
+   <PaymentSummary label="Verify your transfer" name={name} amount={amount}/>
+   <PinSheet heading="Confirm transfer" description={'Enter your PIN to send '+money(amount)+' to '+name+'.'} onSuccess={approve} onClose={onCancel}
+     onBiometric={localStorage.getItem(biometricKey)==='true'?approve:undefined} footer={outcome}/>
+ </section>
  return <section className="stack payment-approval">
-   <PaymentSummary label={transfer?"Verify your transfer":"Approve payment"} name={name} amount={amount}/>
-   {transfer&&<p>Verify your identity to send this transfer.</p>}
-   <Dropdown className="payment-demo-choice" label="Demo outcome" value={status} onChange={setStatus}
-     options={[{value:'Successful',label:'Preview success'},{value:'Pending',label:'Preview pending'},{value:'Failed',label:'Preview failure'}]}/>
-   {pin?<form className="stack" onSubmit={verifyPin}>
-     <label>Demo PIN<input inputMode="numeric" type="password" autoComplete="off" maxLength={6} aria-invalid={pinError} value={digits} onChange={event=>{setDigits(event.target.value.replace(/\D/g,''));setPinError(false)}}/></label>
-     <small>{expectedPin===demoCode?'Use the fictional PIN 123456.':'Use the PIN you set for this session.'}</small>
-     {pinError&&<p className="notice" role="alert">Incorrect demo PIN. Try again.</p>}
-     <Button disabled={digits.length!==6}>Verify PIN</Button>
-   </form>:<><Button onClick={approve}>Face ID or fingerprint · Demo</Button><Button kind="secondary" onClick={()=>setPin(true)}>Use PIN instead</Button></>}
-   {transfer&&biometricEnabled&&<Button kind="secondary" onClick={()=>setConfirmBiometric(true)}>Use Face ID · Demo</Button>}
-   <Button kind="secondary" onClick={onCancel}>Cancel</Button>
-   {confirmBiometric&&<ConfirmDialog title="Verify with Face ID" action="Simulate Face ID" onCancel={()=>setConfirmBiometric(false)} onConfirm={()=>{if(biometricEnabled){setConfirmBiometric(false);approve()}}}>
-     <p>Simulate verifying your identity to send {money(amount)} to {name}.</p>
-   </ConfirmDialog>}
+   <PaymentSummary label="Approve this payment" name={name} amount={amount}/>
+   <dl className="details payment-breakdown">{rows.map(([label,value])=><Fragment key={label}><dt>{label}</dt><dd>{value}</dd></Fragment>)}</dl>
+   {outcome}
+   <Button onClick={approve}>Approve</Button>
+   <Button kind="secondary" onClick={onCancel}>Reject</Button>
+   <button type="button" className="text-button" onClick={onEdit}>Edit amount</button>
  </section>
 }
 
@@ -101,26 +99,29 @@ function ScanPayment({balance,go,onPayment}) {
  const id=useRef(null)
  const amount=parseAmount(value)
  const valid=amount>0&&amount<=balance
- if(stage==='scan') return <QrScanner merchant={merchant} onContinue={({name,amount:requested})=>{
+ const [shown,setShown]=useState(false)
+ const footer=<>
+  <PayModes current="/pay/scan" go={go}/>
+  <div className="qr-account"><span className="tile-icon"><Icon name="account" size={18}/></span><span><strong>Pay from Savings account</strong><small>{shown?money(balance):'RM ••••••'}</small></span>
+   <button type="button" aria-pressed={shown} aria-label={shown?'Hide balance':'Show balance'} onClick={()=>setShown(!shown)}><Icon name={shown?'eyeOff':'eye'} size={20}/></button></div>
+ </>
+ if(stage==='scan') return <QrScanner full autoStart footer={footer} onClose={()=>history.state?.from?history.back():go('/pay',true)} merchant={merchant} onContinue={({name,amount:requested})=>{
   setPayee(name);setValue(requested?(requested/100).toFixed(2):'');setStage('amount')
  }}/>
- if(stage==='amount') return <form className="stack scan-amount" onSubmit={event=>{event.preventDefault();if(valid)setStage('review')}}>
+ if(stage==='amount') return <form className="stack scan-amount" onSubmit={event=>{event.preventDefault();if(valid)setStage('approve')}}>
   <div className="payment-recipient scan-recipient"><span className="tile-icon"><Icon name="account"/></span><div><small>Paying to</small><h2>{payee}</h2></div></div>
   <PaymentAmount value={value} change={setValue} balance={balance}/>
   {amount>balance&&<p className="notice">Amount exceeds the available demo balance.</p>}
-  <Button disabled={!valid}>Review</Button><Button type="button" kind="secondary" onClick={()=>setStage('scan')}>Back to scan</Button>
+  <Button disabled={!valid}>Continue</Button><Button type="button" kind="secondary" onClick={()=>setStage('scan')}>Back to scan</Button>
  </form>
- if(stage==='review') return <div className="stack"><PaymentSummary label="Check the details" name={payee} amount={amount}/><dl className="details payment-breakdown"><dt>Fee</dt><dd>{money(0)}</dd><dt>From</dt><dd>Atlas ••4812</dd><dt>Date</dt><dd>Today · Demo</dd></dl>
-  <Button onClick={()=>setStage('approve')}>Confirm and pay</Button><Button kind="secondary" onClick={()=>setStage('amount')}>Edit amount</Button><Button kind="secondary" onClick={()=>go('/pay')}>Cancel</Button>
- </div>
- return <PaymentApproval name={payee} amount={amount} onCancel={()=>setStage('review')} onSubmit={status=>{
+ return <PaymentApproval name={payee} amount={amount} rows={[['Fee',money(0)],['From','Atlas ••4812'],['Date','Today · Demo']]} onEdit={()=>setStage('amount')} onCancel={()=>go('/pay')} onSubmit={status=>{
   if(id.current) return
   id.current=crypto.randomUUID()
   onPayment(id.current,amount,status,payee)
  }}/>
 }
 
-function ReceiveMoney({dark,account}) {
+function ReceiveMoney({dark,account,go}) {
  const ending=account?.number.slice(-4)||'4812'
  const [view,setView]=useState('code')
  const [amount,setAmount]=useState(0)
@@ -165,10 +166,10 @@ function ReceiveMoney({dark,account}) {
     : <a className="button secondary pay-download" href={generated.image} download="skeb-demo-receive.png">Save demo QR</a>)}
   <Button kind="secondary" onClick={()=>setView('code')}>Back to Receive</Button>{feedback&&<p className="notice" role="status">{feedback}</p>}
  </div>
- return <div className="stack payment-code-layout"><p>Share your QR to receive money.</p>{code}<Button onClick={()=>amount?change(0):setView('amount')}>{amount?'Clear amount':'Set amount'}</Button><Button kind="secondary" onClick={()=>setView('share')}>Save / share preview</Button></div>
+ return <div className="stack payment-code-layout"><p>Share your QR to receive money.</p>{code}<Button onClick={()=>amount?change(0):setView('amount')}>{amount?'Clear amount':'Set amount'}</Button><Button kind="secondary" onClick={()=>setView('share')}>Save / share preview</Button><PayModeDock current="/pay/receive" go={go}/></div>
 }
 
-function CashierCode({onPayment}) {
+function CashierCode({onPayment,go}) {
  const [expiry,setExpiry]=useState(()=>Date.now()+60000)
  const [now,setNow]=useState(()=>Date.now())
  const previewed=useRef(false)
@@ -182,6 +183,7 @@ function CashierCode({onPayment}) {
  return <div className="stack payment-code-layout"><p>Let the cashier scan your payment code.</p><div className="result-card demo-code cashier-card"><span className="pay-code-label"><Icon name="scan" size={16}/> Cashier code</span><strong>ATLAS •••• 4812</strong><small>Show only when you are ready to pay</small><PaymentCodeDisplay result={generated} label="Demo cashier QR code"/><small>DEMO CODE · No money will move</small><div className="code-expiry"><small>Expires in {remaining}s</small><progress aria-label="Time left before code expiry" value={remaining} max={60}/></div></div>
   <Button onClick={()=>{if(previewed.current||Date.now()>=expiry)return;previewed.current=true;onPayment(crypto.randomUUID(),2500,'Successful')}}>Preview successful payment</Button>
   <Button kind="secondary" onClick={()=>setExpiry(0)}>Preview code expiry</Button>
+  <PayModeDock current="/pay/code" go={go}/>
  </div>
 }
 

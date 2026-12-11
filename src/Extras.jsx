@@ -32,7 +32,7 @@ export function Extras({account,path,go,balance,newTransfer,onPayment,dark=false
  if(path===companion) return <div className="stack companion-flow">
    <CompanionPrayerHeader onSummary={onCompanionSummary} onPrayerTimes={()=>go(companion+'/prayer-times')}/>
    {['Reading & Duas','Worship Tools'].map((heading,index)=><section key={heading}><h2>{heading}</h2><div className="companion-tiles">{tools.slice(index*4,index*4+4).map(([name,,slug])=>{
-     const art=<><img src={'/masrif/companion-'+(slug||'tahlil')+'.svg'} width="56" height="56" alt=""/><span>{name}</span></>
+     const art=<><span className="module-icon" style={{'--size':'64px'}}><img src={'/companion-icons/'+(slug||'tahlil')+'.png'} alt=""/></span><span>{name}</span></>
      // Tahlil opens JAKIM's own booklet: its text may not be reproduced without their permission.
      return slug?<button type="button" className="tile" key={name} onClick={()=>go(companion+'/'+slug)}>{art}</button>
        :<ExternalLink key={name} className="tile" href="https://esiraj.islam.gov.my/document/136/view">{art}<small>JAKIM booklet</small></ExternalLink>

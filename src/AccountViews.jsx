@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { money, parseAmount } from './demo'
-import { Button, Icon } from './ui'
+import { Button, CloseButton, Icon } from './ui'
 import { Dropdown } from './Dropdown'
 import { monthlyStatement, statementMonths } from './accountStatement'
 import { buildCashFlow, buildCashFlowSummary, insightPeriods, insightRangeLabel } from './cashFlowInsights'
@@ -28,7 +28,7 @@ function InsightDuration({period,setPeriod,start,end}) {
         <div className="handle"/>
         <header className="row">
           <h2 id="insight-duration-title">Select duration</h2>
-          <button type="button" className="icon-button" aria-label="Close duration selector" onClick={()=>sheet.current.close()}><Icon name="close" size={20}/></button>
+          <CloseButton label="Close duration selector" onClick={()=>sheet.current.close()}/>
         </header>
         <div className="insight-duration-options" role="group" aria-label="Duration options">
           {insightPeriods.map(([value,title])=><button type="button" key={value} aria-pressed={period===value} onClick={()=>{

@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Dropdown } from './Dropdown'
-import { Button, Icon } from './ui'
+import { Button, CloseButton, Icon } from './ui'
 import { FlowDetails, FlowStep } from './FeatureFlow'
 import { readDemo } from './demoStorage'
 import { addDemoAlert } from './profileDemo'
@@ -17,11 +18,12 @@ const alertsOn = () => localStorage.getItem('masrif-demo-programmes')!=='false'
 
 /* ---------- Cashback ---------- */
 
+/* Category, rate, monthly limit in sen, icon. */
 const offers = [
-  ['Food & drink','5%','Up to RM 10 a month','cup'],
-  ['Groceries','3%','Up to RM 8 a month','cart'],
-  ['Transport','3%','Up to RM 6 a month','bus'],
-  ['Shopping','2%','Up to RM 6 a month','bag'],
+  ['Food & drink','5%',1000,'food'],
+  ['Groceries','3%',800,'groceries'],
+  ['Transport','3%',600,'transport'],
+  ['Shopping','2%',600,'shopping'],
 ]
 const howItWorks = [
   ['Pay with SKEB','Scan to pay or pay a participating merchant to earn cashback.'],
@@ -29,11 +31,15 @@ const howItWorks = [
   ['Transfer it to your current account','Move your cashback balance into your current account any time.'],
 ]
 
-export function Cashback({go,onTransfer}) {
+export function Cashback({onTransfer}) {
   const [page,setPage] = useState('home')
-  const [tab,setTab] = useState('Activity')
+  const [all,setAll] = useState(false)
+  const [header,setHeader] = useState(null)
+  const anchor = useCallback(node=>setHeader(node?.closest('.app')?.querySelector('.page-header') ?? null),[])
   const [data,setData] = useState(()=>readDemo(cashbackKey,cashbackStart))
   const save = next => { localStorage.setItem(cashbackKey,JSON.stringify(next)); setData(next) }
+  const pending = data.activity.filter(item=>item.status==='Pending').reduce((sum,item)=>sum+item.amount,0)
+  const month = data.month || cashbackStart.month
 
   function transfer() {
     const entry = {id:'c'+crypto.randomUUID().slice(0,8),title:'Transferred to current account',detail:today()+' · Cashback transfer',amount:-data.balance,status:'Credited'}
@@ -54,25 +60,37 @@ export function Cashback({go,onTransfer}) {
     <Button onClick={()=>setPage('home')}>Done</Button>
   </FlowStep>
 
-  return <div className="module-flow rw">
+  if (page==='how') return <FlowStep title="How cashback works" back={()=>setPage('home')} backLabel="Back to cashback">
+    <div className="rw-list">{howItWorks.map(([title,text],index)=><div className="rw-item" key={title}><span className="rw-step">{index+1}</span><span><strong>{title}</strong><small>{text}</small></span></div>)}</div>
+    <p className="rw-note">Rates, limits, merchants and this month’s figures are samples for this demo.</p>
+  </FlowStep>
+
+  return <div className="module-flow rw" ref={anchor}>
+    {header&&createPortal(<button type="button" className="icon-button cb-info" aria-label="How cashback works" onClick={()=>setPage('how')}><Icon name="help" size={20}/></button>,header)}
     <section className="rw-hero" aria-label="Cashback balance">
-      <small>Cashback balance</small>
+      <small>Available to transfer</small>
       <strong className="rw-hero-value">{money(data.balance)}</strong>
-      <span className="rw-hero-sub">Earned so far {money(data.lifetime)}</span>
+      <dl className="cb-stats">
+        <div><dt>Pending</dt><dd>{money(pending)}</dd></div>
+        <div><dt>Earned so far</dt><dd>{money(data.lifetime)}</dd></div>
+      </dl>
       <Button disabled={data.balance<=0} onClick={()=>setPage('transfer')}>Transfer to current account</Button>
     </section>
-    <section className="rw-section"><h2>Ways to earn</h2>
-      <div className="rw-offers">{offers.map(([name,rate,limit,icon])=><div className="rw-offer" key={name}><span className="tile-icon"><Icon name={icon} size={20}/></span><strong>{rate}</strong><span>{name}</span><small>{limit}</small></div>)}</div>
+    <section className="rw-section"><h2>This month</h2>
+      <div className="rw-list">{offers.map(([name,rate,limit,icon])=>{
+        const earned = Math.min(month[name]||0,limit)
+        return <div className="cb-way" key={name}><span className="module-icon" style={{'--size':'44px'}}><img src={'/cashback-icons/'+icon+'.png'} alt=""/></span><div>
+          <strong>{name} · {rate}</strong><small>{money(earned)} of {money(limit)}</small>
+          <progress aria-label={name+' cashback used this month'} value={earned} max={limit}/>
+        </div></div>
+      })}</div>
     </section>
-    <div className="segments" role="group" aria-label="Cashback sections">{['Activity','How it works'].map(name=><button key={name} aria-pressed={tab===name} onClick={()=>setTab(name)}>{name}</button>)}</div>
-    {tab==='Activity'
-      ? <div className="rw-list">{data.activity.map(item=><div className="rw-item" key={item.id}>
-          <span><strong>{item.title}</strong><small>{item.detail}</small></span>
-          <span className="rw-amount"><b className={item.amount<0?'rw-neg':'rw-pos'}>{item.amount<0?'-':'+'}{money(Math.abs(item.amount))}</b><small>{item.status}</small></span>
-        </div>)}</div>
-      : <div className="rw-list">{howItWorks.map(([title,text],index)=><div className="rw-item" key={title}><span className="rw-step">{index+1}</span><span><strong>{title}</strong><small>{text}</small></span></div>)}
-          <p className="rw-note">Rates, limits and merchants shown here are samples for this demo.</p></div>}
-    <Button kind="secondary" onClick={()=>go('/home')}>Back to home</Button>
+    <section className="rw-section"><div className="row"><h2>Recent</h2>{data.activity.length>3&&<button type="button" className="text-button" aria-expanded={all} onClick={()=>setAll(!all)}>{all?'Show less':'See all'}</button>}</div>
+      <div className="rw-list">{data.activity.slice(0,all?undefined:3).map(item=><div className="rw-item" key={item.id}>
+        <span><strong>{item.title}</strong><small>{item.detail}</small></span>
+        <span className="rw-amount"><b className={item.amount<0?'rw-neg':'rw-pos'}>{item.amount<0?'-':'+'}{money(Math.abs(item.amount))}</b>{item.status!=='Credited'&&<small>{item.status}</small>}</span>
+      </div>)}</div>
+    </section>
   </div>
 }
 
@@ -95,7 +113,7 @@ const catalogue = [
   {id:'v8',art:'fuel',kind:'voucher',title:'RM 20 fuel voucher',brand:'Petro Jaya',note:'At participating stations',level:'Platinum',category:'Voucher',icon:'bolt',terms:'Valid at participating stations. Cannot be exchanged for cash.'},
   {id:'r6',art:'powerbank',title:'Power bank',brand:'SKEB Rewards',note:'10,000 mAh, fast charging',level:'Platinum',category:'Gadgets',icon:'bolt',terms:'Comes with a charging cable. One-year warranty from the supplier.'},
 ]
-const picture = (name, size) => <img className="rw-pic" src={'/rewards/'+name+'.png'} width={size} height={size} alt=""/>
+const picture = (name, size) => <img className="rw-pic" src={'/rewards/'+name+(name==='lock'?'.png':'.webp')} width={size} height={size} alt=""/>
 const categories = ['All','Voucher','Drinkware','Everyday','Gadgets']
 const isVoucher = item => item.kind==='voucher'
 const states = ['Johor','Kedah','Kelantan','Melaka','Negeri Sembilan','Pahang','Penang','Perak','Perlis','Sabah','Sarawak','Selangor','Terengganu','W.P. Kuala Lumpur','W.P. Labuan','W.P. Putrajaya']
@@ -199,7 +217,7 @@ export function Rewards({go,records=[]}) {
             <b className={isLocked(item)||isClaimed(item)?'rw-low':''}>{itemTag(item)}</b></button>)}</div>}
       </section>
       {!query&&category==='All'&&<section className="rw-card rw-draw" aria-label="Lucky draw">
-        <div className="rw-draw-top"><img src="/rewards/draw-gift.png" width="72" height="72" alt=""/>
+        <div className="rw-draw-top"><img src="/rewards/draw-gift.webp" width="72" height="72" alt=""/>
           <div className="rw-draw-head"><strong>Win RM 1,000 this month</strong><small>Draw on {draw.date}</small>
             <small role="status">{entryNumbers.length>0?'You are in · '+entryNumbers.join(', '):entries>0?'You qualify. Enter now.':'Spend '+money(spendLeft)+' more, or make '+transactionsLeft+' more payments or transfers.'}</small></div></div>
         {remainingEntries>0&&<Button onClick={participate}>{entryNumbers.length===0?'Enter the draw':'Add your extra entry'}</Button>}
@@ -226,8 +244,8 @@ export function Rewards({go,records=[]}) {
       {(()=>{
         const items = data.mine.filter(item=>voucherStatus(item)===mineTab)
         if (items.length===0) return data.mine.length===0
-          ? <div className="module-panel rw-empty"><img src="/rewards/empty-box.png" width="160" height="88" alt=""/><h3>No rewards yet</h3><p>Rewards you claim will appear here with their codes.</p><Button onClick={()=>setTab('Discover')}>Browse rewards</Button></div>
-          : <div className="module-panel rw-empty"><img src="/rewards/empty-box.png" width="160" height="88" alt=""/><h3>No {mineTab.toLowerCase()} rewards</h3><p>{mineTab==='Active'?'Rewards you can still collect will appear here.':mineTab==='Used'?'Rewards a cashier has scanned will appear here.':'Rewards past their valid date will appear here.'}</p></div>
+          ? <div className="module-panel rw-empty"><img src="/rewards/empty-box.webp" width="160" height="88" alt=""/><h3>No rewards yet</h3><p>Rewards you claim will appear here with their codes.</p><Button onClick={()=>setTab('Discover')}>Browse rewards</Button></div>
+          : <div className="module-panel rw-empty"><img src="/rewards/empty-box.webp" width="160" height="88" alt=""/><h3>No {mineTab.toLowerCase()} rewards</h3><p>{mineTab==='Active'?'Rewards you can still collect will appear here.':mineTab==='Used'?'Rewards a cashier has scanned will appear here.':'Rewards past their valid date will appear here.'}</p></div>
         return <div className="rw-list">{items.map(item=>{
           const status = voucherStatus(item)
           return <button className="rw-item rw-item-button" key={item.id} onClick={()=>openVoucher(item.id)}>
@@ -257,7 +275,7 @@ function RewardSheet({reward,voucher,status,fresh,level,locked,lockNote,lockLabe
   const where = merchant?'at '+reward.brand:'at the SKEB rewards counter'
   return <div className="rw-backdrop" onClick={onClose}>
     <div className="rw-sheet" role="dialog" aria-modal="true" aria-label={reward.title} onClick={event=>event.stopPropagation()}>
-      <button className="rw-sheet-close" onClick={onClose} aria-label="Close">×</button>
+      <CloseButton className="rw-sheet-close" onClick={onClose}/>
       <div className="rw-banner rw-banner-blue">
         <span className="rw-banner-icon">{picture(reward.art,76)}</span>
         <h2>{reward.title}</h2>
@@ -309,7 +327,7 @@ function TierSheet({index,levelIndex,spend,items,onClose}) {
   const state = index<levelIndex?'Reached':index===levelIndex?'Your level':'Locked'
   return <div className="rw-backdrop" onClick={onClose}>
     <div className="rw-sheet rw-tier-sheet" role="dialog" aria-modal="true" aria-label={name+' level'} onClick={event=>event.stopPropagation()}>
-      <button className="rw-sheet-close" onClick={onClose} aria-label="Close">×</button>
+      <CloseButton className="rw-sheet-close" onClick={onClose}/>
       <div className="rw-banner" style={{background:`linear-gradient(135deg,${from},${to})`}}>
         <small>{minimum===0?'Starting level':rm(minimum)+'+ in total transactions'}</small>
         <strong>{name}</strong>

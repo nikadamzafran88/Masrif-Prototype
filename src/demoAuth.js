@@ -2,6 +2,15 @@ export const demoCode = '123456'
 export const savedPinKey = 'masrif-session-demo-pin'
 export const lockKey = 'masrif-session-demo-lock'
 export const demoContactKey = 'masrif-demo-personal-contact'
+
+/* The demo has one person. A different name typed earlier on this device is replaced, so every screen agrees. */
+export const demoName = 'Adam Zafran'
+try {
+  const contact = JSON.parse(localStorage.getItem(demoContactKey))
+  if (contact?.name && contact.name !== demoName) localStorage.setItem(demoContactKey, JSON.stringify({...contact, name: demoName}))
+  const id = JSON.parse(localStorage.getItem('masrif-demo-id'))
+  if (id?.credential && id.credential.name !== demoName) localStorage.setItem('masrif-demo-id', JSON.stringify({...id, credential: {...id.credential, name: demoName}}))
+} catch { /* no saved data to correct */ }
 export const consentKey = 'masrif-demo-consent'
 export const signupDraftKey = 'masrif-session-registration'
 export const attemptsKey = 'masrif-session-pin-attempts'

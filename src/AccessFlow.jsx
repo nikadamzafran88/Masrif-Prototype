@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
-import { Button, Icon } from './ui'
+import { Button, CloseButton, Icon } from './ui'
 import { Dropdown } from './Dropdown'
 import { isEmbed } from './embed'
 import { attemptsKey, consentKey, demoCode, demoContactKey, formatMobileDigits, lockKey, normalizeMalaysianMobile, recoveryNoticeKey, savedPinKey, signedInKey, signedOutKey, signupDraftKey, storedDemoPin } from './demoAuth'
@@ -31,7 +31,7 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
  const [accepted,setAccepted] = useState(false)
  const [dataConsent,setDataConsent] = useState(false)
  const [marketing,setMarketing] = useState(false)
- const [values,setValues] = useState(()=>({...fixedValues,...readDemo(demoContactKey,{}),...draft?.values}))
+ const [values,setValues] = useState(()=>({...fixedValues,...readDemo(demoContactKey,{}),...draft?.values,name:fixedValues.name}))
  const [link,setLink] = useState({account:'',mykad:''})
  const [mykad,setMykad] = useState('')
  const [shareFeedback,setShareFeedback] = useState('')
@@ -262,7 +262,7 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
      }}>
      <section className="module-panel registration-form-card">
        <h2>Personal details</h2>
-       <label>Full name as shown on MyKad<input name="full-name" required autoComplete="off" maxLength={100} value={values.name} onChange={event=>{event.target.setCustomValidity('');edit('name',event.target.value)}}/></label>
+       <label>Full name as shown on MyKad<input name="full-name" required readOnly autoComplete="off" maxLength={100} value={values.name} onChange={event=>{event.target.setCustomValidity('');edit('name',event.target.value)}}/></label>
        <label>MyKad number<input name="mykad" inputMode="numeric" autoComplete="off" placeholder={values.maskedMykad||'YYMMDD-XX-XXXX'}
          value={[mykad.slice(0,6),mykad.slice(6,8),mykad.slice(8)].filter(Boolean).join('-')} onChange={event=>{
            event.target.setCustomValidity('')
@@ -427,7 +427,7 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
      <div className="sheet-body stack">
        <div className="row">
          <h2 id="access-support-title">Help &amp; support</h2>
-         <button type="button" className="icon-button" aria-label="Close help and support" autoFocus onClick={()=>supportDialog.current.close()}><Icon name="close"/></button>
+         <CloseButton label="Close help and support" autoFocus onClick={()=>supportDialog.current.close()}/>
        </div>
        <AtlasSupport/>
      </div>

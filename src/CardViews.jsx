@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Button, Icon } from './ui'
+import { PinSheet } from './PinSheet'
+import { Button, CloseButton } from './ui'
 import { Dropdown } from './Dropdown'
 import { demoContactKey } from './demoAuth'
 import { readDemo } from './demoStorage'
@@ -10,7 +11,6 @@ const initialCards = [
   {id:'physical', label:'Physical debit card', last:'4521', expiry:'09/29', freezeKey:'masrif-card-frozen'},
   {id:'virtual', label:'Virtual debit card', last:'8064', expiry:'11/30', freezeKey:'masrif-virtual-card-frozen'},
 ]
-const demoPin = '123456'
 const displayTime = 30000
 
 function readCards() {
@@ -34,8 +34,6 @@ export function CardViews({details, openDetails, done, addCard}) {
   const [initialIndex] = useState(()=>Math.max(0,cards.findIndex(card=>card.id===sessionStorage.getItem(selectedCardKey))))
   const [selectedIndex, setSelectedIndex] = useState(initialIndex)
   const [frozenCards, setFrozenCards] = useState(()=>Object.fromEntries(cards.map(card=>[card.id,localStorage.getItem(card.freezeKey)==='true'])))
-  const [pin, setPin] = useState('')
-  const [error, setError] = useState('')
   const [verified, setVerified] = useState(false)
   const [showCvv, setShowCvv] = useState(false)
   const dialog = useRef(null)
@@ -85,17 +83,6 @@ export function CardViews({details, openDetails, done, addCard}) {
     }
   },[details, verified])
 
-  function verify(event) {
-    event.preventDefault()
-    if (pin !== demoPin) {
-      setError('That PIN does not match. Use the demo PIN shown below.')
-      return
-    }
-    setPin('')
-    setError('')
-    setVerified(true)
-  }
-
   function changeFreeze() {
     localStorage.setItem(card.freezeKey,String(!frozen))
     setFrozenCards(previous=>({...previous,[card.id]:!frozen}))
@@ -115,14 +102,7 @@ export function CardViews({details, openDetails, done, addCard}) {
         <dt>Name</dt><dd>{card.holder ?? cardholder}</dd>
       </dl>
       <small className="card-privacy-note">Demo details hide automatically after 30 seconds.</small>
-    </> : <form className="stack" onSubmit={verify}>
-      <div className="module-panel"><h2>Verify to view card details</h2><p>{card.label} · {card.last}</p><p>Use the fictional PIN 123456.</p></div>
-      <label>Demo PIN<input type="password" inputMode="numeric" autoComplete="off" maxLength={6} value={pin}
-        aria-invalid={Boolean(error)} aria-describedby={error ? 'card-pin-error' : undefined}
-        onChange={event=>{setPin(event.target.value.replace(/\D/g,''));setError('')}}/></label>
-      {error&&<p className="notice" id="card-pin-error" role="alert">{error}</p>}
-      <Button type="submit" disabled={pin.length!==6}>Verify demo PIN</Button>
-    </form>}
+    </> : <PinSheet heading="View card details" description={'Enter your PIN to see '+card.label.toLowerCase()+' ending '+card.last+'.'} onSuccess={()=>setVerified(true)} onClose={done}/>}
     <Button kind={verified ? 'primary' : 'secondary'} onClick={done}>{verified ? 'Done' : 'Back to Card'}</Button>
   </div>
 
@@ -159,7 +139,7 @@ export function CardViews({details, openDetails, done, addCard}) {
       <div className="sheet-body stack">
         <div className="handle"/>
         <div className="row"><h2 id="card-freeze-title">{frozen ? 'Unfreeze card?' : 'Freeze card?'}</h2>
-          <button className="icon-button" type="button" aria-label="Close confirmation" onClick={()=>dialog.current.close()}><Icon name="close"/></button>
+          <CloseButton label="Close confirmation" onClick={()=>dialog.current.close()}/>
         </div>
         <p>This changes the status of your demo Atlas debit card.</p>
         <Button onClick={changeFreeze}>{frozen ? 'Unfreeze demo card' : 'Freeze demo card'}</Button>
@@ -179,19 +159,15 @@ const demoAddress = '12 Jalan Contoh, 50480 Kuala Lumpur'
 export function AddCard({onDone, onCancel}) {
   const [type,setType] = useState('')
   const [review,setReview] = useState(false)
-  const [pin,setPin] = useState('')
+  const [asking,setAsking] = useState(false)
   const [error,setError] = useState('')
   const submitted = useRef(false)
   const label = cardTypes.find(option=>option.value===type)?.label
   const physical = type === 'physical'
 
-  function confirm(event) {
-    event.preventDefault()
+  function confirm() {
+    setAsking(false)
     if (!label || submitted.current) return
-    if (pin !== demoPin) {
-      setError('Use the demo PIN 123456 to confirm.')
-      return
-    }
     const existing = readCards()
     const used = new Set(existing.map(card=>card.last))
     const serial = Array.from({length:10000},(_,index)=>String((9000+index)%10000).padStart(4,'0')).find(last=>!used.has(last))
@@ -214,7 +190,7 @@ export function AddCard({onDone, onCancel}) {
     onDone()
   }
 
-  return <form className="stack" onSubmit={review ? confirm : event=>{event.preventDefault();if(label)setReview(true)}}>
+  return <form className="stack" onSubmit={event=>{event.preventDefault();if(!label)return;setError('');if(review)setAsking(true);else setReview(true)}}>
     {!review&&<Dropdown label="Card type" options={cardTypes} value={type} onChange={setType} placeholder="Choose a card type"/>}
     <section className="module-panel">
       <h2>{review ? 'Review your demo card' : 'Card setup'}</h2>
@@ -226,15 +202,10 @@ export function AddCard({onDone, onCancel}) {
       </dl>
       <p>Demo setup. No real card will be issued.</p>
     </section>
-    {review&&<>
-      <label>Demo PIN<input type="password" inputMode="numeric" maxLength={6} value={pin}
-        aria-describedby="add-card-pin-help" aria-invalid={Boolean(error)}
-        onChange={event=>{setPin(event.target.value.replace(/\D/g,''));setError('')}}/></label>
-      <small id="add-card-pin-help">Use the fictional PIN 123456.</small>
-      {error&&<p className="notice" role="alert">{error}</p>}
-    </>}
-    <Button type="submit" disabled={review ? pin.length!==6 : !label}>{review ? 'Confirm demo card' : 'Review card'}</Button>
-    <Button type="button" kind="secondary" onClick={review ? ()=>{setReview(false);setPin('');setError('')} : onCancel}>
+    {error&&<p className="notice" role="alert">{error}</p>}
+    {asking&&<PinSheet heading="Confirm new card" description={'Enter your PIN to add a '+label.toLowerCase()+'.'} onSuccess={confirm} onClose={()=>setAsking(false)}/>}
+    <Button type="submit" disabled={!label}>{review ? 'Confirm demo card' : 'Review card'}</Button>
+    <Button type="button" kind="secondary" onClick={review ? ()=>{setReview(false);setError('')} : onCancel}>
       {review ? 'Back to setup' : 'Cancel'}
     </Button>
   </form>

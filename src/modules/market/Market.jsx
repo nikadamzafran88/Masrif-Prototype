@@ -531,16 +531,16 @@ export function Market({go, balance = 0, onSpend, onCredit}) {
     const deals = browseProducts(store, {halalOnly: Boolean(store.halalOnly), student, today, sort: 'Price: low to high'}).filter(({product: entry}) => entry.studentPrice).slice(0, 8)
     const popular = browseProducts(store, {halalOnly: Boolean(store.halalOnly), student, today}).filter(({product: entry}) => !deals.some(deal => deal.product.id === entry.id)).slice(0, 8)
     const slides = [
-      {id: 'student', arts: ['notebooks', 'calculator', 'highlighters'], title: student ? 'Student prices are on' : 'Student prices', text: student ? store.student.school : 'Verify once and save in every shop.', cta: student ? 'Shop deals' : 'Verify now', action: () => { if (student) openProducts(); else { setError(''); setPage('student') } }},
-      {id: 'campus', arts: ['lemak', 'teh', 'mee'], title: 'RM 5 off on campus', text: 'Campus shops, orders of RM 30 or more.', cta: 'Order food', action: () => openProducts('Campus')},
-      {id: 'halal', arts: ['honey', 'dates', 'cookies'], title: '5% off halal shops', text: 'Up to RM 5 off orders of RM 15 or more.', cta: 'Shop halal', action: () => openProducts('Halal')},
-      {id: 'delivery', arts: ['powerbank', 'earbuds', 'tudung'], title: 'Free delivery over RM 80', text: 'A flat RM 5 under that.', cta: 'Browse', action: () => openProducts()},
+      {id: 'student', photo: 'mk-student', title: student ? 'Student prices are on' : 'Student prices', text: student ? store.student.school : 'Verify once and save in every shop.', cta: student ? 'Shop deals' : 'Verify now', action: () => { if (student) openProducts(); else { setError(''); setPage('student') } }},
+      {id: 'campus', photo: 'mk-campus', title: 'RM 5 off on campus', text: 'Campus shops, orders of RM 30 or more.', cta: 'Order food', action: () => openProducts('Campus')},
+      {id: 'halal', photo: 'mk-halal', title: '5% off halal shops', text: 'Up to RM 5 off orders of RM 15 or more.', cta: 'Shop halal', action: () => openProducts('Halal')},
+      {id: 'delivery', photo: 'mk-delivery', title: 'Free delivery over RM 80', text: 'A flat RM 5 under that.', cta: 'Browse', action: () => openProducts()},
     ]
     const shortcuts = [
-      ['Orders', 'bag', () => setPage('orders'), open.length],
-      ['Vouchers', 'ticket', () => setPage('promos')],
-      ['Student', 'cap', () => { setError(''); setPage('student') }],
-      ['Shops', 'store', () => { setFilter('All'); setQuery(''); setPage('directory') }],
+      ['Orders', () => setPage('orders'), open.length],
+      ['Vouchers', () => setPage('promos')],
+      ['Student', () => { setError(''); setPage('student') }],
+      ['Shops', () => { setFilter('All'); setQuery(''); setPage('directory') }],
     ]
     const next = open[0]
     return <div className="module-flow rw mk">
@@ -549,7 +549,7 @@ export function Market({go, balance = 0, onSpend, onCredit}) {
         <label className="rw-search"><Icon name="search" size={18}/><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search products" aria-label="Search products and shops"/></label>
       </form>
 
-      <div className="mk-shortcuts" role="group" aria-label="Quick actions">{shortcuts.map(([label, icon, action, count]) => <button type="button" key={label} onClick={action}><span className="tile-icon"><Icon name={icon} size={20}/>{count > 0 && <span className="mk-badge">{count}</span>}</span>{label}</button>)}</div>
+      <div className="mk-shortcuts" role="group" aria-label="Quick actions">{shortcuts.map(([label, action, count]) => <button type="button" key={label} onClick={action}><span className="mk-icon"><img src={'/market-icons/' + label.toLowerCase() + '.png'} alt=""/>{count > 0 && <span className="mk-badge">{count}</span>}</span>{label}</button>)}</div>
 
       {next && <button type="button" className="mk-track" onClick={() => { setOrderId(next.id); setError(''); setPage('order') }}>
         <span className="mk-pulse" aria-hidden="true"/><span><strong>{stagesFor(next.method)[orderStage(next, now)]}</strong><small>{merchants.find(entry => entry.id === next.merchantId)?.name} · {next.id}</small></span><span>Track</span></button>}

@@ -167,9 +167,9 @@ export function Islamic({go, records = [], balance = 0, onGive}) {
   /* Stories at the top of the page: where money went, what is coming, what is close to its goal, and zakat. */
   const orphan = causeById('sd1'), library = causeById('wq2')
   const highlights = [
-    {id: 'sd1', title: 'Where your money went', text: orphan.name + ': ' + money(ledgerOf(orphan, records).paid) + ' paid out', open: () => { openFund(orphan, 'home'); setPage('record') }},
-    {id: featuredCampaign.id, title: upcoming ? 'Coming up: Ramadan' : 'Ramadan', text: featuredCampaign.name + (upcoming ? ' · from ' + ramadanStarts.label : ''), open: () => openFund(featuredCampaign, 'home')},
-    {id: 'wq2', title: 'Help finish it', text: library.name + ': ' + money(raisedOf(library, store)).replace('.00', '') + ' of ' + money(library.goal).replace('.00', ''), open: () => openFund(library, 'home')},
+    {id: 'sd1', photo: 'isl-orphan', title: 'Where your money went', text: orphan.name + ': ' + money(ledgerOf(orphan, records).paid) + ' paid out', open: () => { openFund(orphan, 'home'); setPage('record') }},
+    {id: featuredCampaign.id, photo: 'isl-ramadan', title: upcoming ? 'Coming up: Ramadan' : 'Ramadan', text: featuredCampaign.name + (upcoming ? ' · from ' + ramadanStarts.label : ''), open: () => openFund(featuredCampaign, 'home')},
+    {id: 'wq2', photo: 'isl-library', title: 'Help finish it', text: library.name + ': ' + money(raisedOf(library, store)).replace('.00', '') + ' of ' + money(library.goal).replace('.00', ''), open: () => openFund(library, 'home')},
   ]
   return <div className="module-flow rw isl">
     <ModuleBanner slug="islamic" title="SKEB Islamic" go={go} picture={<Highlights slides={highlights}/>}/>
@@ -180,7 +180,7 @@ export function Islamic({go, records = [], balance = 0, onGive}) {
           <p className="isl-zakat-status">{summary.zakat > 0 ? money(summary.zakat) + ' paid' : 'Not paid yet'}</p>
           <p>{summary.zakat > 0 ? 'May it be accepted.' : 'Work out what is due.'}</p>
         </div>
-        <img src="/masrif/zakat-hand.svg" width="112" height="112" alt=""/>
+        <span className="isl-icon isl-icon-zakat" aria-hidden="true"><img src="/islamic-icons/zakat.png" alt=""/></span>
       </div>
       {zakatPaid && summary.zakat > 0
         ? <><button type="button" className="isl-zakat-main" onClick={() => go('/receipts/' + zakatPaid.id)}>View receipt</button><button type="button" className="isl-zakat-more" onClick={() => go('/modules/zakat')}>Pay more zakat</button></>

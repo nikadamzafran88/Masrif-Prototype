@@ -1,3 +1,4 @@
+import { CloseButton } from './ui'
 import { useRef, useState } from 'react'
 import App from './App.jsx'
 import { Overview } from './Overview.jsx'
@@ -45,7 +46,7 @@ export default function Root() {
       <div className="view-modal-body">
         <div className="view-modal-head">
           <h2 id="view-modal-title">View settings</h2>
-          <button className="view-modal-close" aria-label="Close" onClick={()=>dialog.current.close()}>×</button>
+          <CloseButton className="view-modal-close" onClick={()=>dialog.current.close()}/>
         </div>
         <p>Choose how the prototype is shown.</p>
         <div className="view-options" role="radiogroup" aria-label="View">

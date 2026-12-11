@@ -5,6 +5,8 @@ export const rewardsKey = 'masrif-demo-rewards-v2'
 export const savingKey = 'masrif-demo-saving'
 export const cashbackStart = {
   balance: 1280, lifetime: 8640, earnedThisMonth: 1280,
+  // Sample cashback earned this month in each category, in sen, shown against the monthly limits.
+  month: {'Food & drink': 600, Groceries: 420, Transport: 120, Shopping: 100},
   activity: [
     {id:'c1',title:'Campus Bookshop',detail:'19 Nov 2026 · 2% on shopping',amount:100,status:'Credited'},
     {id:'c2',title:'Kedai Kopi Seri',detail:'17 Nov 2026 · 5% on food & drink',amount:80,status:'Credited'},

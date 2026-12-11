@@ -1,6 +1,7 @@
 import { ExternalLink } from './ExternalLink'
 import { useState } from 'react'
 import { Button } from './ui'
+import { PinSheet } from './PinSheet'
 import { Dropdown } from './Dropdown'
 import { consentKey, demoCode, demoContactKey, demoMobile, savedPinKey, storedDemoPin } from './demoAuth'
 import { FlowDetails, FlowRow, FlowStep } from './FeatureFlow'
@@ -62,33 +63,21 @@ export function PersonalDetails() {
 }
 
 export function ChangeDemoPin({onDone}) {
-  const [values,setValues] = useState({current:'',next:'',confirm:''})
+  const [step,setStep] = useState('current')
   const [notice,setNotice] = useState('')
-  const [done,setDone] = useState(false)
-  const edit = (key,value)=>{setValues({...values,[key]:value.replace(/\D/g,'').slice(0,6)});setNotice('')}
-  function save(event) {
-    event.preventDefault()
-    if (values.current!==storedDemoPin()) return setNotice('The current demo PIN is incorrect.')
-    if (values.next!==values.confirm) return setNotice('The new PINs don’t match.')
-    if (values.next===values.current) return setNotice('Choose a different demo PIN.')
-    if (values.next.length!==6) return
-    sessionStorage.setItem(savedPinKey,values.next)
+  const [round,setRound] = useState(0)
+  function save(value) {
+    if (value===storedDemoPin()) { setNotice('Choose a PIN that is different from your current one.'); setRound(round+1); return }
+    sessionStorage.setItem(savedPinKey,value)
     addDemoAlert('Security','PIN changed','Your demo sign-in PIN was changed.')
-    setDone(true)
+    setStep('done')
   }
-  if (done) return <div className="stack">
+  if (step==='done') return <div className="stack">
     <div className="result-card" role="status"><h2>Demo PIN changed</h2><p>Use your new PIN the next time you sign in during this browser session.</p></div>
     <Button onClick={onDone}>Back to security</Button>
   </div>
-  return <form className="stack" onSubmit={save}>
-    <p>Use a fictional PIN for this browser session.</p>
-    {[['current','Current demo PIN'],['next','New demo PIN'],['confirm','Confirm new demo PIN']].map(([id,label])=><label key={id}>{label}
-      <input type="password" autoComplete="off" inputMode="numeric" value={values[id]} maxLength={6} onChange={event=>edit(id,event.target.value)}/>
-    </label>)}
-    {notice&&<p className="notice" role="alert">{notice}</p>}
-    <Button type="submit" disabled={Object.values(values).some(value=>value.length!==6)}>Change demo PIN</Button>
-    <Button type="button" kind="secondary" onClick={onDone}>Cancel</Button>
-  </form>
+  if (step==='current') return <PinSheet key="current" heading="Enter current PIN" description="Confirm it is you before choosing a new PIN." onSuccess={()=>setStep('new')} onClose={onDone}/>
+  return <PinSheet key={'new'+round} create action="Continue" heading="Choose a new PIN" description="Enter six digits you have not used here." notice={notice||undefined} onSuccess={save} onClose={onDone}/>
 }
 
 const ticketStages = ['Open','In review','Resolved']

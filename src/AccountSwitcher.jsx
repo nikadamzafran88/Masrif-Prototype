@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { Button, Icon } from './ui'
+import { Button, CloseButton, Icon } from './ui'
 
 export function AccountSwitcher({accounts, selected, onSelect, openNew}) {
   const sheet = useRef(null)
@@ -9,7 +9,7 @@ export function AccountSwitcher({accounts, selected, onSelect, openNew}) {
     <dialog ref={sheet} className="sheet" aria-labelledby="account-switch-title" onClick={event => { if (event.target === sheet.current) sheet.current.close() }}>
       <div className="sheet-body stack">
         <div className="row"><h2 id="account-switch-title">Your accounts</h2>
-          <button type="button" className="icon-button" aria-label="Close accounts" onClick={() => sheet.current.close()}><Icon name="close"/></button></div>
+          <CloseButton label="Close accounts" onClick={() => sheet.current.close()}/></div>
         {accounts.map(item => <button type="button" key={item.id} className="module-row account-option" aria-pressed={selected === item.id} onClick={() => choose(item.id)}>
           <span><strong>{item.name}</strong><small>•••• {item.number.slice(-4)}{item.student ? ' · Linked to your student card' : ''}</small></span>
           {selected === item.id && <Icon name="check" size={20}/>}

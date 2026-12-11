@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { balanceOf, money, confirmedTransferRecipient, matchingPendingTransfer, moveMoney, ownTransfer, resolvePending, seed, settle, today, walletOf } from './demo'
-import { Button, Icon, ModuleIcon, Tile } from './ui'
+import { Button, CloseButton, Icon, ModuleIcon, Tile } from './ui'
 import { Transfer } from './Transfer'
 import { Extras } from './Extras'
 import { Receipt } from './Receipt'
@@ -318,12 +318,12 @@ export default function App({preview=false}) {
 
       <section className="home-balances" aria-label="Cashback and Saving balances">{(()=>{const b=homeBalances();return [['Cashback',money(b.cashback),'/cashback',false],['Saving',goHidden?'RM ••••••':money(b.saving),'/saving',true]].map(([label,value,target,canHide])=><div className="hb-item" key={label} onClick={()=>go(target)}><button className="hb-label" onClick={event=>{event.stopPropagation();go(target)}}>{label}</button><span className="hb-value"><strong>{value}</strong>{canHide&&<button className="hb-eye" aria-label={goHidden?'Show Saving balance':'Hide Saving balance'} aria-pressed={goHidden} onClick={event=>{event.stopPropagation();setGoHidden(!goHidden)}}><Icon name={goHidden?'eye':'eyeOff'} size={18}/></button>}</span></div>)})()}</section>
       <section className="home-quick" aria-labelledby="home-quick-title"><h2 id="home-quick-title">Quick actions</h2><div className="tiles quick-actions">{[['coinBack','Cashback','/cashback'],['gift','Rewards','/rewards'],['savingJar','Saving','/saving'],['qr','Scan QR','/pay/scan']].map(([icon,label,target])=><Tile key={label} icon={icon} label={label} onClick={()=>go(target)}/>)}</div></section>
-      {highlight&&<aside className="highlight moment"><ModuleIcon slug="companion" size={72}/><div><h3>A moment for your day</h3><p>Prayer times and your daily companion</p><button className="moment-action" onClick={()=>go('/modules/companion')}>Open Muslim Companion <Icon name="arrow" size={16}/></button></div><button className="icon-button dismiss" aria-label="Dismiss highlight" onClick={()=>{sessionStorage.setItem('masrif-highlight','hidden');setHighlight(false)}}><Icon name="close" size={17}/></button></aside>}
+      {highlight&&<aside className="highlight moment"><div><h3>A moment for your day</h3><p>Prayer times and your daily companion</p><button className="moment-action" onClick={()=>go('/modules/companion')}>Open Muslim Companion <Icon name="arrow" size={16}/></button></div><CloseButton className="dismiss" label="Dismiss highlight" onClick={()=>{sessionStorage.setItem('masrif-highlight','hidden');setHighlight(false)}}/></aside>}
       <section><h2>Highlights</h2><div className="explore" aria-label="Highlights" tabIndex={0}>{[
-        {kind:'Promotion',title:'Win RM 1,000',text:'Lucky draw on '+drawProgress(records).date,action:'Join the draw',art:'/rewards/draw-gift.png',to:'/rewards',jump:['rw-open','draw']},
-        {kind:'Reward',title:'RM 5 coffee voucher',text:'A Bronze level reward',action:'View reward',art:'/rewards/coffee.png',to:'/rewards',jump:['rw-open','v1']},
-        {kind:'Article',title:'Why budget?',text:'A 3 minute read in Smart Money',action:'Read now',module:'smart-money',to:'/modules/smart-money',jump:['sm-lesson','b1']},
-      ].map(item=><button className="explore-card highlight-slide hl-banner" key={item.kind} onClick={()=>{sessionStorage.setItem(...item.jump);go(item.to)}}>{item.module?<ModuleIcon slug={item.module} size={72}/>:<img src={item.art} alt="" width="112" height="112"/>}<span className="hl-kind">{item.kind}</span><strong>{item.title}</strong><small>{item.text}</small><span className="hl-action">{item.action} <Icon name="arrow" size={14}/></span></button>)}</div></section>
+        {kind:'Promotion',title:'Win RM 1,000',text:'Lucky draw on '+drawProgress(records).date,action:'Join the draw',photo:'hl-lucky-draw',to:'/rewards',jump:['rw-open','draw']},
+        {kind:'Reward',title:'RM 5 coffee voucher',text:'A Bronze level reward',action:'View reward',photo:'hl-coffee',to:'/rewards',jump:['rw-open','v1']},
+        {kind:'Article',title:'Why budget?',text:'A 3 minute read in Smart Money',action:'Read now',photo:'hl-budget',to:'/modules/smart-money',jump:['sm-lesson','b1']},
+      ].map(item=><button className="explore-card highlight-slide hl-banner" key={item.kind} style={{backgroundImage:'url(/banners/'+item.photo+'.webp)'}} onClick={()=>{sessionStorage.setItem(...item.jump);go(item.to)}}><span className="hl-kind">{item.kind}</span><strong>{item.title}</strong><small>{item.text}</small><span className="hl-action">{item.action} <Icon name="arrow" size={14}/></span></button>)}</div></section>
       <section className="home-quick home-apply" aria-labelledby="home-apply-title"><h2 id="home-apply-title">Apply</h2><div className="tiles quick-actions">{[['userPlus','Account','/apply/account'],['card','Card','/apply/card'],['briefcase','Business card','/apply/business-card']].map(([icon,label,target])=><Tile key={label} icon={icon} label={label} onClick={()=>go(target)}/>)}</div></section>
       <section><div className="row"><h2>Explore SKEB</h2><button className="text-button" onClick={()=>go('/modules')}>View all <Icon name="arrow" size={16}/></button></div><div className="explore explore-modules">{visibleCards([['SKEB Islamic','Zakat, giving and more','heart','/modules/islamic'],['SKEB Takaful','Protection and claims','shield','/modules/takaful'],['SKEB Smart Money','Learn and earn badges','book','/modules/smart-money'],['SKEB Market','Student and halal shops','bag','/modules/market'],['SKEB Business','Your business and shop','cart','/modules/business'],['SKEB Family','Allowance and limits','user','/modules/family'],['SKEB Education Fund','Scholarships and fees','book','/modules/education-fund'],['SKEB ID','Student ID and access','user','/modules/id'],['SKEB Campus','Food, bills and campus','bag','/modules/campus'],['Muslim Companion','Prayer and reading tools','compass','/modules/companion']],role).map(([label,description,,target])=><button className="explore-card" key={label} onClick={()=>go(target)}><span className="ex-art"><ModuleIcon slug={target.split('/').pop()} size={72}/></span><strong>{label}</strong><small>{description}</small></button>)}</div></section>
       <HomeUpdates go={go}/>
@@ -349,7 +349,7 @@ export default function App({preview=false}) {
         <div className="account-more-body">
           <header className="account-more-header">
             <h2 id="services-title">More</h2>
-            <button type="button" className="icon-button" aria-label="Close More" autoFocus onClick={()=>sheet.current.close()}><Icon name="close"/></button>
+            <CloseButton label="Close More" autoFocus onClick={()=>sheet.current.close()}/>
           </header>
           <div className="account-more-scroll">
             {accountServices.map(({label,actions})=><ul key={label} className="account-more-group" aria-label={label}>
@@ -455,18 +455,17 @@ export default function App({preview=false}) {
 }
 
 const homeUpdates = [
-  ['Student account','Your student card comes with its own account.','id','/modules/id'],
-  ['Pay at cashier','Show your code and pay at the counter.','market','/pay/code'],
-  ['Zakat','Calculate and pay your zakat.','islamic','/modules/zakat'],
+  ['Student account','Your student card comes with its own account.','new-student-account','/modules/id'],
+  ['Pay at cashier','Show your code and pay at the counter.','new-cashier','/pay/code'],
+  ['Zakat','Calculate and pay your zakat.','new-zakat','/modules/zakat'],
 ]
 function HomeUpdates({go}) {
  const [current,setCurrent] = useState(0)
  return <section className="home-updates" aria-labelledby="home-updates-title">
    <h2 id="home-updates-title">What’s New?</h2>
    <div className="home-update-track" onScroll={event=>setCurrent(Math.round(event.currentTarget.scrollLeft/(event.currentTarget.clientWidth+10)))}>
-     {homeUpdates.map(([title,text,art,target])=><button type="button" className="home-update-card" key={target} onClick={()=>go(target)}>
+     {homeUpdates.map(([title,text,art,target])=><button type="button" className="home-update-card" key={target} style={{backgroundImage:'linear-gradient(90deg,#07153ab3 40%,#07153a00 78%),url(/banners/'+art+'.webp)'}} onClick={()=>go(target)}>
        <span className="home-update-copy"><strong>{title}</strong><small>{text}</small></span>
-       <ModuleIcon slug={art}/>
      </button>)}
    </div>
    <div className="home-update-dots" aria-hidden="true">{homeUpdates.map(([title],index)=><i key={title} data-on={index===current||undefined}/>)}</div>

@@ -8,7 +8,7 @@ import { money, parseAmount } from '../../demo'
 import { ProductArt } from '../market/Art'
 import { Row, Rows } from '../native'
 import { shrinkPhoto } from '../market/photo'
-import { demoCode, storedDemoPin } from '../../demoAuth'
+import { PinSheet } from '../../PinSheet'
 import { escrowOf, fmt, isFood, isoDay, menuSections, sellerCategories, sellerId, sellerKinds, shopOf } from '../market/data'
 import { OrderScreen } from './OrderScreen'
 import { ShopMenu, ShopSetting } from './ShopSettings'
@@ -92,17 +92,17 @@ export function Business({go, onCredit}) {
     setTab('products')
   }
 
+  const [askPin, setAskPin] = useState(false)
   function signIn(event) {
     event.preventDefault()
     const email = login.email.trim().toLowerCase()
     if (login.tries >= 5) return
     if (email !== sampleEmail && !accounts.some(entry => entry.email === email)) { setError('No business account uses that email. Create one first.'); return }
-    if (login.pin !== storedDemoPin()) {
-      const tries = login.tries + 1
-      setLogin({...login, pin: '', tries})
-      setError(tries >= 5 ? 'Too many wrong tries. Leave this page and try again.' : 'That PIN is not right. You have ' + (5 - tries) + (5 - tries === 1 ? ' try' : ' tries') + ' left.')
-      return
-    }
+    setError(''); setAskPin(true)
+  }
+  function signedIn() {
+    const email = login.email.trim().toLowerCase()
+    setAskPin(false)
     save({...switchShop(email), session: email})
     setLogin({email: '', pin: '', tries: 0}); open('dashboard')
   }
@@ -200,11 +200,10 @@ export function Business({go, onCredit}) {
   if (page === 'signin') return <Page slug="business" title="Sign in" back={home} go={go}>
     <form id="biz-signin" className="module-panel registration-form-card" onSubmit={signIn} noValidate>
       <label>Business email<input type="email" inputMode="email" autoComplete="email" maxLength={60} value={login.email} onChange={event => { setLogin({...login, email: event.target.value}); setError('') }}/></label>
-      <label>6-digit app PIN<input type="password" inputMode="numeric" autoComplete="off" maxLength={6} disabled={login.tries >= 5} value={login.pin} onChange={event => { setLogin({...login, pin: event.target.value.replace(/\D/g, '')}); setError('') }}/></label>
-      <small>{storedDemoPin() === demoCode ? 'Demo: the fictional PIN is ' + demoCode + '.' : 'Use the PIN you set for this session.'}</small>
     </form>
     {error && <p className="notice passcode-error" role="alert">{error}</p>}
-    <Button type="submit" form="biz-signin" disabled={!login.email.trim() || login.pin.length !== 6 || login.tries >= 5}>Sign in</Button>
+    <Button type="submit" form="biz-signin" disabled={!login.email.trim() || login.tries >= 5}>Continue</Button>
+    {askPin && <PinSheet heading="Business sign in" description={'Enter your app PIN for ' + login.email.trim() + '.'} tries={login.tries} onIncorrect={() => setLogin(now => ({...now, tries: now.tries + 1}))} onSuccess={signedIn} onClose={() => setAskPin(false)}/>}
     <button type="button" className="text-button" onClick={() => { setLogin({...login, email: sampleEmail}); setError('') }}>Use the sample business account</button>
   </Page>
 

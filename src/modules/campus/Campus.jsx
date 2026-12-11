@@ -308,9 +308,9 @@ export function Campus({go, balance = 0, onSpend, onCredit, role = 'student'}) {
   const sorted = [...campus.stalls].sort((a, b) => Number(isOpen(b, minute)) - Number(isOpen(a, minute)))
   const toStalls = () => document.querySelector('.cp-stalls')?.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'})
   const slides = [
-    {id: 'cp-food', arts: ['lemak', 'teh', 'mee'], title: 'Order ahead, skip the queue', text: 'Pick from campus stalls and collect when it is ready.', cta: 'See stalls', action: toStalls},
-    {id: 'cp-shop', arts: ['notebooks', 'highlighters', 'calculator'], title: 'Books and stationery', text: 'Notebooks, pens and printing at the Library arcade.', cta: 'Open bookshop', action: () => openStall('s4')},
-    {id: 'cp-bills', arts: ['notebooks'], title: 'Hostel and school bills', text: 'See what is due and pay it in one place.', cta: 'View bills', action: () => go2('bills')},
+    {id: 'cp-food', photo: 'cp-food', title: 'Order ahead, skip the queue', text: 'Pick from campus stalls and collect when it is ready.', cta: 'See stalls', action: toStalls},
+    {id: 'cp-shop', photo: 'cp-books', title: 'Books and stationery', text: 'Notebooks, pens and printing at the Library arcade.', cta: 'Open bookshop', action: () => openStall('s4')},
+    {id: 'cp-bills', photo: 'cp-bills', title: 'Hostel and school bills', text: 'See what is due and pay it in one place.', cta: 'View bills', action: () => go2('bills')},
   ]
   const words = {
     idle: ['Are you on campus?', 'Check your location to see what you can do here.'],

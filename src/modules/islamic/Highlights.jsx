@@ -9,7 +9,7 @@ export function Highlights({slides}) {
   return <section className="isl-hl" aria-roledescription="carousel" aria-label="Highlights">
     <div className="isl-hl-track" ref={track} onScroll={() => setAt(Math.round(track.current.scrollLeft / step()))}>
       {slides.map((slide, index) => <button type="button" className="isl-hl-slide" key={slide.id} onClick={slide.open} onFocus={() => show(index)}>
-        <img src={'/masrif/hero-' + slide.id + '.svg'} alt=""/>
+        <img src={'/banners/' + slide.photo + '.webp'} alt=""/>
         <span><strong>{slide.title}</strong><small>{slide.text}</small></span>
       </button>)}
     </div>

@@ -1,12 +1,11 @@
 .view-gear{position:fixed;top:14px;right:14px;z-index:50;display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:#091b46ee;color:#e3e9f7;box-shadow:0 6px 20px #0005;backdrop-filter:blur(6px);transition:background .15s,transform .15s}
 .view-gear:hover{background:#0e2a6b;transform:rotate(30deg)}
-.view-gear:focus-visible,.view-option:focus-visible,.view-modal-close:focus-visible{outline:3px solid #2b5ed6;outline-offset:2px}
+.view-gear:focus-visible,.view-option:focus-visible{outline:3px solid #2b5ed6;outline-offset:2px}
 .view-modal{width:min(92vw,400px);padding:0;border:0;border-radius:20px;background:#fff;color:#0c1a3a;box-shadow:0 24px 60px #0008}
 .view-modal::backdrop{background:#040c1fb3;backdrop-filter:blur(3px)}
 .view-modal-body{display:grid;gap:14px;padding:22px}
 .view-modal-head{display:flex;align-items:center;justify-content:space-between}
 .view-modal-body p{color:#4a5973;font-size:.9rem}
-.view-modal-close{width:34px;height:34px;border:0;border-radius:50%;background:#edf0f5;color:#0c1a3a;font-size:1.4rem;line-height:1}
 .view-options{display:grid;gap:10px}
 .view-option{display:flex;align-items:center;gap:14px;padding:14px 16px;text-align:left;border:2px solid #dee3ed;border-radius:14px;background:#fff;color:inherit}
 .view-option:hover{background:#f5f9f7}
