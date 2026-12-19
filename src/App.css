@@ -202,7 +202,6 @@ label{display:grid;gap:7px;font-weight:650;font-size:.87rem}input,select{min-hei
 .status-icons svg { display: block; }
 
 /* iPhone hardware: Dynamic Island and side buttons (desktop preview and overview captures). */
-.island { display: none; }
 .phone { display: contents; }
 .phone-button { display: none; }
 @media (min-width: 901px) {
@@ -213,22 +212,8 @@ label{display:grid;gap:7px;font-weight:650;font-size:.87rem}input,select{min-hei
   .phone-button.vol-down { left: -17px; top: 236px; height: 52px; }
   .phone-button.power { right: -17px; top: 200px; height: 82px; background: linear-gradient(270deg, #262f40, #070f23); }
 }
-html.embed .island { display: block; }
-@media (min-width: 901px) { .island { display: block; } }
-.island {
-  position: absolute;
-  z-index: 30;
-  top: 10px;
-  left: 50%;
-  width: 112px;
-  height: 32px;
-  border-radius: 20px;
-  background: #000;
-  transform: translateX(-50%);
-  pointer-events: none;
-}
 /* Native app: hide the mock iPhone status bar and island; the bar's space stays for the real one. */
-html.native .island, html.native .view-gear { display: none !important; }
+html.native .view-gear { display: none !important; }
 html.native .status-time, html.native .status-icons { visibility: hidden; }
 .app[data-screen="home"] .screen-status {
   position: absolute;

@@ -288,7 +288,6 @@ export default function App({preview=false}) {
     <div className="phone">
     <div className={'app '+(dark?'dark':'')} data-screen={path==='/'?'launch':path.slice(1)} data-access={access||undefined} data-scrolled={scrolled||undefined} data-compact={compactHeader||undefined}
       onScrollCapture={event=>{const target=event.target;if(target===viewport.current||target===accountViewport.current) setScrolled(target.scrollTop>2)}}>
-    <div className="island" aria-hidden="true"/>
     <StatusBar fixed/>
     <div className={accountView ? 'app-scroll account-shell' : 'app-scroll'} data-motion={path==='/pay' && navigationMotion==='pay-up' ? 'pay-up' : undefined} ref={viewport} tabIndex={accountView ? undefined : 0} role="region" aria-label="App content" onScroll={home||companionHome?event=>setCompactHeader(event.currentTarget.scrollTop>=52):undefined}><StatusBar spacer/>
     {home ? <>

@@ -1,3 +1,4 @@
+import { useLanguage, setLanguage } from './i18n'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { Button, CloseButton, Icon } from './ui'
 import { Dropdown } from './Dropdown'
@@ -44,13 +45,10 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
  const [newCredentials,setNewCredentials] = useState(null)
  const [passwordFlow,setPasswordFlow] = useState(null)
  const [newBiometric,setNewBiometric] = useState(false)
- const [language,setLanguage] = useState(()=>localStorage.getItem('masrif-language')==='ms'?'ms':'en')
+ const language = useLanguage()
  const malay = language==='ms'
  const copy = (english,bm) => malay?bm:english
- function changeLanguage(value) {
-   localStorage.setItem('masrif-language',value)
-   setLanguage(value)
- }
+ const changeLanguage = setLanguage
  const supportDialog = useRef(null)
  const next = target => ()=>target.startsWith('/profile/help')?supportDialog.current.showModal():go(target)
  const edit = (key,value) => setValues(previous=>({...previous,[key]:value}))

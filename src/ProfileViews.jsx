@@ -1,3 +1,4 @@
+import { useLanguage, setLanguage } from './i18n'
 import { useState } from 'react'
 import { Button, Icon } from './ui'
 import { ChangeDemoPin, DemoLegal, PersonalDetails, SupportDesk } from './ProfileWorkflows'
@@ -61,6 +62,7 @@ export function ProfileMenu({go,dark,applyAppearance}) {
 }
 
 export function ProfilePage({section,go,appearance,applyAppearance,records,reset}) {
+ const language=useLanguage()
  const [feedback,setFeedback]=useState('')
  const [query,setQuery]=useState('')
  const [choice,setChoice]=useState(appearance)
@@ -70,7 +72,7 @@ export function ProfilePage({section,go,appearance,applyAppearance,records,reset
  if(section==='settings/delete-account') return <DeleteDemoAccount inApp/>
  if(section==='settings') return <section className="stack"><h2>Preferences</h2>
   <ProfileRow title={'Appearance · '+(appearanceLabels[choice]||appearanceLabels.System)} onClick={open('settings/appearance')}/>
-  <ProfileRow title="Language · English" onClick={open('settings/language')}/>
+  <ProfileRow title={'Language · '+(language==='ms'?'Bahasa Melayu':'English')} onClick={open('settings/language')}/>
   <ProfileRow title="Delete account" detail="Remove saved SKEB demo data" danger onClick={open('settings/delete-account')}/>
   <details className="profile-disclosure"><summary>Demo controls</summary><Button kind="secondary" onClick={()=>setConfirmReset(true)}>Reset demo account</Button></details>
   {confirmReset&&<ConfirmDialog title="Reset the demo account?" action="Reset demo account" onConfirm={reset} onCancel={()=>setConfirmReset(false)}><p>This clears demo transactions, applications, support tickets and preferences on this device.</p></ConfirmDialog>}
@@ -82,7 +84,8 @@ export function ProfilePage({section,go,appearance,applyAppearance,records,reset
   <Button kind="secondary" onClick={()=>go('/profile/settings',true)}>Cancel</Button>
   
  </section>
- if(section==='settings/language') return <section className="stack"><ProfileRow title="English" trailing={<small>Current</small>}/><small>English is available in this demo.</small></section>
+ if(section==='settings/language') return <section className="stack"><p>Choose the language used across SKEB.</p>
+  {[['en','English'],['ms','Bahasa Melayu']].map(([value,label])=><label className="module-row profile-choice" key={value}><input type="radio" name="language" checked={language===value} onChange={()=>setLanguage(value)}/><span translate="no">{label}</span></label>)}</section>
  if(section==='security') return <section className="stack">
   <ProfileRow title="Change PIN" onClick={open('security/pin')}/>
   <Preference name="Biometric sign-in and approval" storageKey={biometricKey} onChange={enabled=>addDemoAlert('Security','Biometric settings updated',enabled?'Demo biometrics enabled.':'Demo biometrics disabled.')}/>

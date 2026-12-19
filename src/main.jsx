@@ -7,6 +7,7 @@ import { isEmbed, embedScreen } from './embed.js'
 import { PublicPrivacyPage } from './PrivacyPages.jsx'
 import { signedInKey } from './demoAuth.js'
 import { Capacitor } from '@capacitor/core'
+import { startTranslator } from './i18n'
 
 // Inside the Android app the real system status bar is used, so the mock iPhone one is hidden.
 if (Capacitor.isNativePlatform()) {
@@ -40,3 +41,6 @@ createRoot(document.getElementById('root')).render(
     {hasPublicPage?<PublicPrivacyPage path={publicPath}/>:<Root/>}
   </StrictMode>,
 )
+
+// Follows the BM / EN setting on every screen.
+startTranslator()

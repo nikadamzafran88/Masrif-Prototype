@@ -1,6 +1,7 @@
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib'
 import { receiptBrand, receiptDetails, receiptLogo, receiptNotice } from './receiptData'
 import { saveFile } from './saveFile'
+import { t } from './i18n'
 
 const teal=rgb(.043,.141,.431)
 const ink=rgb(.059,.09,.165)
@@ -38,8 +39,9 @@ export async function makeReceiptPdf(item,logoBytes) {
  const info=receiptDetails(item)
  const glyphs=new Set(bold.getCharacterSet())
  const toMeasuredText=value=>[...String(value??'')].map(char=>glyphs.has(char.codePointAt(0))?char:'?').join('')
- const rows=info.rows.map(([label,value])=>{
-   const text=String(value??'')
+ const rows=info.rows.map(([rawLabel,value])=>{
+   const label=t(rawLabel)
+   const text=t(String(value??''))
    const measured=toMeasuredText(text)
    const canvas=measured!==text&&typeof document!=='undefined'?document.createElement('canvas'):null
    const context=canvas?.getContext('2d')
@@ -57,9 +59,9 @@ export async function makeReceiptPdf(item,logoBytes) {
  pdf.setTitle('SKEB Receipt '+item.id)
  drawLogo(page,logo,height-34)
  center(receiptBrand,height-92,11,regular,teal)
- center('Transaction receipt',height-126,20,bold)
+ center(t('Transaction receipt'),height-126,20,bold)
  page.drawRectangle({x:margin,y:height-227,width:width-margin*2,height:82,color:surface})
- center('TOTAL AMOUNT',height-169,9,bold,teal)
+ center(t('TOTAL AMOUNT'),height-169,9,bold,teal)
  center(info.amount,height-202,25,bold)
  let position=height-253
  for(const [index,{label,canvas,lines}] of rows.entries()){
@@ -73,7 +75,7 @@ export async function makeReceiptPdf(item,logoBytes) {
    page.drawLine({start:{x:margin,y:bottom},end:{x:width-margin,y:bottom},thickness:.6,color:line})
    position=bottom
  }
- center(receiptNotice,29,9,regular,muted)
+ center(t(receiptNotice),29,9,regular,muted)
  return pdf.save()
 }
 

@@ -74,7 +74,7 @@ function Quran({only}) {
   <div className="module-panel"><h2>Start reading</h2><p>Malay and English translations</p><Button disabled={!resume} onClick={()=>open(resume)}>{resume&&localStorage.getItem(quranKey)?'Continue reading':'Start reading'}</Button></div>
   <input type="search" aria-label="Search surahs" placeholder="Search surahs" value={query} onChange={event=>setQuery(event.target.value)}/>
   <h2>Surah list</h2><RequestNotice request={list}/>
-  {matches.map(item=><button className="module-row quran-row" key={item.number} onClick={()=>open(item)}><span className="tile-icon">{item.number}</span><span><strong>{item.name_translit}</strong><small>{item.english_name} · {item.total_verses} verses</small></span><span lang="ar" dir="rtl">{item.name_ar}</span></button>)}
+  {matches.map(item=><button className="module-row quran-row" key={item.number} onClick={()=>open(item)}><span className="tile-icon">{item.number}</span><span><strong>{item.name_translit}</strong><small><span translate="no">{item.english_name}</span> · {item.total_verses} verses</small></span><span lang="ar" dir="rtl">{item.name_ar}</span></button>)}
   {list.data&&!matches.length&&<p role="status">No surahs match your search.</p>}
  </div>
 }
