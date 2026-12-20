@@ -1,0 +1,114 @@
+/* Features: modules in grouped trays, three across */
+.module-trays { display: grid; }
+.tray { display: grid; gap: 12px; padding: 18px 0; }
+.tray:first-child { padding-top: 0; }
+.tray + .tray { border-top: 1px solid var(--line); }
+.tray h2 { margin: 0; padding: 0 6px; font-size: .9rem; }
+.tray-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.tray-tile, .tray-row { border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; border-radius: 14px; }
+.tray-tile { display: grid; justify-items: center; align-content: start; gap: 6px; min-width: 0; padding: 6px 2px; text-align: center; font-size: .8rem; font-weight: 700; line-height: 1.25; }
+.tray-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; padding: 18px 6px 6px; border-top: 1px solid var(--line); border-radius: 0; text-align: start; }
+.tray-row .module-tile-art { width: 52px; height: 52px; }
+.tray-row span { display: grid; gap: 2px; }
+.tray-row small { color: var(--muted); font-size: .76rem; line-height: 1.35; }
+.tray-tile:focus-visible, .tray-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tray-tile:active, .tray-row:active { background: var(--tint); }
+@media (min-width: 901px) {
+  .demo-stage .app {
+    border: 0;
+    border-radius: 46px;
+    /* Titanium-style bezel drawn outside the screen so content width stays 390px. */
+    box-shadow: 0 0 0 1px #000, 0 0 0 11px #050b1a, 0 0 0 12px #39475f, 0 0 0 13px #050b1a, 0 30px 70px #000b;
+  }
+  .demo-stage .sheet { width: var(--phone-width); bottom: max(var(--preview-pad), (100dvh - 844px) / 2); }
+}
+
+/* Module layouts measured from the corresponding Figma exports. */
+.app[data-screen="modules/zakat"],
+.app[data-screen="modules/pintar"] { --module-gutter: 21px; }
+.app[data-screen="modules/e-procurement"] { --module-gutter: 24px; }
+.app:is([data-screen="modules/zakat"],[data-screen="modules/pintar"],[data-screen="modules/e-procurement"]) :is(main,.page-header) {
+  padding-inline: var(--module-gutter);
+}
+.app:is([data-screen="modules/zakat"],[data-screen="modules/pintar"],[data-screen="modules/e-procurement"]) .page-header .icon-button,
+.app[data-screen="modules/companion"] .page-header .icon-button { border-radius: 50%; }
+.app:is([data-screen="modules/zakat"],[data-screen="modules/pintar"]) .screen-status { height: 46px; }
+.app:is([data-screen="modules/zakat"],[data-screen="modules/pintar"]) .page-header { padding-top: 0; padding-bottom: 14px; }
+.module-flow { display: grid; gap: 16px; }
+.module-flow section { gap: 14px; }
+.module-panel { display: grid; align-content: start; gap: 8px; padding: 16px; border-radius: 16px; background: var(--soft); }
+.module-panel p { color: var(--muted); font-size: .875rem; line-height: 1.4; }
+.module-panel .button { min-height: 48px; margin-top: 3px; }
+.pintar-intro { min-height: 150px; background: #f8fafc; }
+.procurement-intro { min-height: 106px; background: #e5ebf8; }
+.module-outline { min-height: 102px; border: 1px solid #dbe3ee; background: var(--bg); }
+.module-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: start;
+  gap: 12px;
+  min-height: 62px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #dbe3ee;
+  border-radius: 14px;
+  background: var(--bg);
+}
+.procurement .module-row, .procurement-tiles .explore-card { background: #f2f4f8; }
+.procurement .module-row.primary { background: var(--teal); color: white; border-color: transparent; }
+.procurement-tiles { gap: 12px; }
+.procurement-tiles .explore-card { min-height: 104px; border-radius: 16px; }
+.dark:is([data-screen="modules/zakat"],[data-screen="modules/pintar"],[data-screen="modules/e-procurement"]) { --bg: #0a192f; }
+.dark .pintar-intro { background: #0f141d; }
+.dark .procurement-intro { background: #0b1d46; }
+.dark .procurement .module-row:not(.primary), .dark .procurement-tiles .explore-card { background: #1f293a; }
+.dark :is(.module-row,.module-outline) { border-color: var(--line); }
+.app[data-screen="modules/companion"] :is(.screen-status,.page-header,.prayer-header) { color: white; }
+.app[data-screen="modules/companion"] .page-header .icon-button { background: #ffffff22; color: white; }
+.app[data-screen="modules/companion"] .page-header { padding-bottom: 12px; }
+.prayer-header { display: grid; min-height: 205px; align-content: start; gap: 8px; }
+.prayer-header label { display: flex; align-items: center; flex-wrap: wrap; }
+.prayer-header small { color: white; }
+.prayer-times { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 4px; text-align: center; font-size: .7rem; }
+.prayer-times div { display: grid; gap: 5px; }
+.prayer-times dd { font-weight: 700; }
+.companion-tiles { gap: 16px 12px; }
+.companion-tiles .tile {
+  min-height: 94px;
+  align-content: center;
+  padding: 8px;
+  background: #eef2fa;
+  border-radius: 16px;
+}
+.dark .companion-tiles .tile { background: #1e283a; }
+.quran-row { min-height: 76px; background: var(--pay-surface); border: 0; }
+.quran-row strong { margin-inline-end: auto; }
+.quran-row .tile-icon { width: 36px; height: 36px; border-radius: 10px; }
+.mock-map { min-height: 350px; }
+
+/* Detail and settings screens use the measured export gutters and control heights. */
+.app:is([data-screen="account/transactions"],[data-screen="profile"]) :is(.page-header,main) { padding-inline: 21px; }
+.app:is([data-screen^="transfer/"],[data-screen^="pay/"],[data-screen^="receipts/"],[data-screen^="account/transactions"]) .page-header .icon-button { border-radius: 50%; }
+.transaction-history > input { min-height: 44px; border: 0; background: #eef2f7; }
+.dark .transaction-history > input { background: var(--soft); }
+.transaction-filters { background: transparent; border: 0; padding: 0; justify-content: start; gap: 7px; }
+.transaction-filters button { flex: none; min-height: 32px; padding-inline: 11px; border-radius: 14px; background: var(--soft); }
+.transaction-filters button[aria-pressed="true"] { background: var(--teal); color: white; }
+.transaction-history .records { border: 0; padding-inline: 0; }
+.transaction-history .record { min-height: 62px; }
+.transaction-detail .result-card { min-height: 132px; align-content: center; }
+.transfer-layout { gap: 16px; }
+.transfer-layout .button { min-height: 52px; border-radius: 14px; }
+.transfer-bank, .selected-bank { min-height: 52px; background: #e4eaf7; border: 0; border-radius: 14px; padding: 12px 14px; }
+.transfer-details, .transfer-layout input { background: #eff2f7; }
+.dark :is(.transfer-bank,.selected-bank,.transfer-details,.transfer-layout input) { background: var(--soft); }
+.payment-code-layout .demo-code { min-height: 354px; padding: 20px; align-content: center; background: var(--bg); border-radius: 20px; }
+.app[data-screen="pay/code"] .demo-code { min-height: 386px; }
+.payment-code-layout .code-preview:not(.barcode) { width: min(230px,100%); min-height: 230px; }
+.payment-code-layout .button { min-height: 52px; border-radius: 14px; }
+.profile-menu { gap: 14px; }
+.profile-menu .profile-card { background: transparent; border: 0; padding: 0; }
+.profile-menu .profile-card .avatar { width: 64px; height: 64px; }
+.profile-menu .module-row { min-height: 47px; }
+.app.dark[data-screen="profile"] { --bg: #0a192f; }

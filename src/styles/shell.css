@@ -1,0 +1,228 @@
+/* Main screen styles from the 390 × 844 Figma exports. */
+.app {
+  --ink: #0f172a;
+  --muted: #475569;
+  --line: #e2e8f0;
+  --tint: #e6f1ff;
+  --soft: #f1f5f9;
+  --teal: #0b246e;
+  --accent: #0b246e;
+  --green-bg: #e6f4ec;
+  --red-bg: #fbecee;
+  --footer-bg: #fff;
+  color-scheme: light;
+  --pay-surface: #eef4ff;
+  --module-surface: #eef3fb;
+  --module-icon: #dce8fa;
+}
+.dark {
+  --bg: #0a192f;
+  --ink: #e6f1ff;
+  --muted: #9aa5c4;
+  --line: #233554;
+  --soft: #112240;
+  --tint: #172a4d;
+  --teal: #1d5fc4;
+  --accent: #5ab8f5;
+  --green-bg: #294e3e;
+  --red-bg: #51383d;
+  --footer-bg: #0b1b33;
+  color-scheme: dark;
+  --pay-surface: #112240;
+  --module-surface: #112240;
+  --module-icon: #172e55;
+}
+.screen-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 52px;
+  padding: env(safe-area-inset-top) 24px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.status-spacer { visibility: hidden; }
+.app > .screen-status.status-fixed {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 25;
+  pointer-events: none; background: transparent;
+}
+/* Once content scrolls underneath, the bar gets a background so it stays readable. */
+.app[data-scrolled] > .screen-status.status-fixed { background: var(--bg); }
+.app[data-screen="home"][data-scrolled] > .screen-status.status-fixed { background: transparent; }
+.app[data-screen="home"][data-compact] > .screen-status.status-fixed { background: linear-gradient(90deg,#0a2e81,#0f3181); }
+.app[data-screen="modules/companion"] > .screen-status.status-fixed { background: var(--companion-gradient); }
+.app:is([data-screen="launch"],[data-screen="login/welcome"]) > .screen-status.status-fixed { background: transparent; }
+.status-time { font-size: 15px; font-weight: 700; letter-spacing: -.01em; padding-left: 6px; }
+.status-icons { display: flex; align-items: center; gap: 6px; padding-right: 4px; }
+.status-icons svg { display: block; }
+
+/* iPhone hardware: Dynamic Island and side buttons (desktop preview and overview captures). */
+.phone { display: contents; }
+.phone-button { display: none; }
+@media (min-width: 901px) {
+  .phone { display: block; position: relative; }
+  .phone-button { display: block; position: absolute; width: 4px; border-radius: 2px; background: linear-gradient(90deg, #262f40, #070f23); }
+  .phone-button.action { left: -17px; top: 118px; height: 28px; }
+  .phone-button.vol-up { left: -17px; top: 170px; height: 52px; }
+  .phone-button.vol-down { left: -17px; top: 236px; height: 52px; }
+  .phone-button.power { right: -17px; top: 200px; height: 82px; background: linear-gradient(270deg, #262f40, #070f23); }
+}
+/* Native app: hide the mock iPhone status bar and island; the bar's space stays for the real one. */
+html.native .view-gear { display: none !important; }
+html.native .status-time, html.native .status-icons { visibility: hidden; }
+.app[data-screen="home"] .screen-status {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 8;
+  color: #fff;
+}
+.app[data-screen="home"] .hero {
+  min-height: calc(300px + env(safe-area-inset-top));
+  padding: calc(54px + env(safe-area-inset-top)) 22px 20px;
+  background: url("/masrif/home-header.svg") center bottom / cover no-repeat;
+}
+.hero .glass { background: transparent; }
+.home-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 110px;
+  min-height: 48px;
+  padding: 4px;
+  border: 0;
+  border-radius: 24px;
+  background: #ffffff14;
+  color: white;
+  font-size: 14px;
+  font-weight: 650;
+}
+.home-profile .avatar { width: 40px; height: 40px; background: #ffffff29; color: white; }
+.hero-content { gap: 14px; margin-top: 11px; }
+.hero-content h1 { font-size: 16px; }
+.hero-content .home-balance {
+  display: grid;
+  justify-content: center;
+  justify-items: center;
+  gap: 4px;
+  margin-top: 0;
+  position: relative;
+  isolation: isolate;
+  padding: 17px 22px 15px;
+  border-radius: 28px;
+  background: linear-gradient(145deg, #ffffff2a, #ffffff14);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid #ffffff4d;
+  box-shadow: inset 0 1px 0 #ffffff59, 0 10px 26px -10px #010720a6;
+}
+.home-balance .balance-number { font-size: 18px; }
+.app[data-screen="home"] main { padding: 18px 22px 24px; gap: 16px; }
+.app[data-screen="home"] .highlight { min-height: 127px; background: #e9edf8; }
+.dark[data-screen="home"] .highlight { background: #0e1f46; }
+.app[data-screen="home"] .explore:has(.highlight-slide) { grid-auto-columns: min(270px, 88%); gap: 14px; }
+.highlight-slide {
+  min-height: 170px;
+  color: white;
+  background: linear-gradient(148deg, #0c3596, #0f3181);
+}
+.highlight-slide small { color: white; }
+.app .footer {
+  min-height: calc(80px + env(safe-area-inset-bottom));
+  background: var(--footer-bg);
+  padding-top: 6px;
+  padding-bottom: calc(9px + env(safe-area-inset-bottom));
+  box-shadow: none;
+}
+.app .footer button { align-content: start; position: relative; }
+.app .footer button:not(.pay-tab) { padding-top: 7px; }
+.app .footer button.selected:not(.pay-tab)::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: min(44px, 75%);
+  height: 3px;
+  transform: translateX(-50%);
+  border-radius: 3px;
+  background: var(--accent);
+}
+.app .footer .pay-tab {
+  padding-top: 43px;
+  font-weight: 750;
+}
+.app .footer .pay-tab span {
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 60px;
+  overflow: hidden;
+  border: 3px solid var(--footer-bg);
+  border-radius: 17px;
+  background: #0a2e80;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 28%, var(--footer-bg)), 0 5px 12px #07173d40;
+}
+.app .footer .pay-tab img { width: 100%; height: 100%; }
+.app .footer .pay-tab.selected span, .app .footer .pay-tab:focus-visible span {
+  box-shadow: 0 0 0 3px var(--accent), 0 5px 12px #07173d40;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app-scroll[data-motion="pay-up"] { animation: pay-page-rise .32s cubic-bezier(.22,.75,.32,1); }
+  .app-scroll[data-motion="pay-up"] .pay-actions > .mode {
+    animation: pay-action-rise .34s cubic-bezier(.2,.72,.24,1) backwards;
+    animation-delay: calc(120ms + var(--pay-action-order) * 55ms);
+  }
+  .app-scroll[data-motion="pay-up"] .pay-actions > .mode:focus-visible { animation: none; }
+  @keyframes pay-page-rise {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  @keyframes pay-action-rise {
+    from { opacity: 0; transform: translateY(28px) scale(.97); }
+    75% { opacity: 1; transform: translateY(-3px) scale(1); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+}
+.app .page-header { padding-top: 12px; }
+.app .page-header.hub { min-height: 53px; padding-bottom: 12px; }
+.app[data-screen="account"] .balance-card {
+  min-height: 194px;
+  border-radius: 18px;
+  background: linear-gradient(90deg, #092973, #0f3181);
+  padding: 18px;
+  align-content: start;
+  gap: 6px;
+}
+.app[data-screen="account"] .balance-card small { margin-top: 0; }
+.app[data-screen="account"] .balance-card .balance-number { font-size: 30px; }
+.balance-card .account-number { font-weight: 600; }
+.account-balance-row {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+}
+.account-balance-amount { display: grid; gap: 6px; min-width: 0; }
+.account-balance-row .balance-toggle {
+  justify-self: end;
+}
+.app[data-screen="account"] .account-actions { margin-top: 0; }
+.app[data-screen="account"] .metric {
+  background: var(--soft);
+  padding: 12px 14px;
+  min-height: 116px;
+  border-radius: 14px;
+  border: 0;
+}
+.app[data-screen="account"] .metric strong { font-size: 20px; }
+.app[data-screen="pay"] main > .stack { gap: 12px; }
+.app[data-screen="pay"] .mode {
+  display: flex;
+  min-height: 76px;
+  padding: 0 18px;
+  gap: 14px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--pay-surface);
+}

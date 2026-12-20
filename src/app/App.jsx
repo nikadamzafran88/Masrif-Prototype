@@ -27,7 +27,14 @@ import { bus } from './events'
 import { useRole } from './useRole'
 import { runDueAllowances } from '../modules/family/scheduler'
 import { visibleCards } from './roles'
-import '../styles/App.css'
+import '../styles/base.css'
+import '../styles/shell.css'
+import '../styles/lists.css'
+import '../styles/screens.css'
+import '../styles/cards-pay.css'
+import '../styles/flows.css'
+import '../styles/insights.css'
+import '../styles/refinements.css'
 
 const tabs = [['Home','home'],['Account','account'],['Pay','scan'],['Features','grid','modules'],['Rewards','gift']]
 const accountServices = [
