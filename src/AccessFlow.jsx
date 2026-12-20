@@ -1,10 +1,11 @@
 import { useLanguage, setLanguage } from './i18n'
 import { Fragment, useEffect, useRef, useState } from 'react'
-import { Button, CloseButton, Icon } from './ui'
+import { Banner, Button, CloseButton, Icon } from './ui'
 import { Dropdown } from './Dropdown'
 import { isEmbed } from './embed'
 import { attemptsKey, consentKey, demoCode, demoContactKey, formatMobileDigits, lockKey, normalizeMalaysianMobile, recoveryNoticeKey, savedPinKey, signedInKey, signedOutKey, signupDraftKey, storedDemoPin } from './demoAuth'
 import { ConfirmDialog } from './ConfirmDialog'
+import { checkPassword, evaluatePassword, maxLength } from './passwordRules'
 import { AtlasSupport, PrivacyNoticeButton } from './PrivacyPages'
 
 import { readDemo } from './demoStorage'
@@ -326,7 +327,7 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
      <label className="check"><input type="checkbox" checked={dataConsent} onChange={event=>setDataConsent(event.target.checked)}/> I consent to processing my details (required)</label>
      <label className="check"><input type="checkbox" checked={marketing} onChange={event=>setMarketing(event.target.checked)}/> Send me offers (optional)</label>
    </AccessStep>
-   case '/register/credentials': return <PasswordStep mode="create" username={newCredentials?.username} onSuccess={record=>{setNewCredentials(record);go('/register/pin')}}/>
+   case '/register/credentials': return <PasswordStep mode="create" username={newCredentials?.username} person={{name:values.name,mobile:values.mobile}} onSuccess={record=>{setNewCredentials(record);go('/register/pin')}}/>
    case '/register/pin': return <CodeScreen key={path} create logo={logo} onHelp={next('/profile/help')} heading="Create your PIN" description="Choose a six-digit PIN for this browser session." action="Continue" onSuccess={value=>{setNewPin(value);go('/register/biometrics')}}/>
    case '/register/biometrics': return <AccessStep heading="Enable biometrics" footer={<Button onClick={()=>{setNewBiometric(true);go('/register/funding')}}>Simulate biometrics</Button>}>
      <StatusPanel icon="user" text="Preview using biometrics for returning sign-in and transfer approval."/>
@@ -388,7 +389,7 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
      <StatusPanel icon="user" text="Complete the demo identity check before continuing."/>
    </AccessStep>
      return <AccessStep heading="Start password verification" footer={<Button onClick={next('/login/password')}>Back to sign in</Button>}/>
-   case '/login/password/reset': if(passwordFlow?.stage==='finish'&&passwordFlow.purpose==='reset') return <PasswordStep mode="reset" username={username} onSuccess={finishPasswordReset}/>
+   case '/login/password/reset': if(passwordFlow?.stage==='finish'&&passwordFlow.purpose==='reset') return <PasswordStep mode="reset" username={username} previous={credentials} person={{name:values.name,mobile:values.mobile}} onSuccess={finishPasswordReset}/>
      return <AccessStep heading="Verify your identity first" footer={<Button onClick={next('/login/password')}>Back to sign in</Button>}/>
    case '/login/device-pin': if(passwordFlow?.stage==='finish'&&passwordFlow.purpose==='device') return <CodeScreen create logo={logo} onHelp={next('/profile/help')} heading="Set up your app PIN" description="Choose a fictional six-digit PIN for this browser tab." action="Continue" onSuccess={value=>{
      storePin(value)
@@ -581,7 +582,23 @@ function RegisterPrompt({onRegister}) {
  </div>
 }
 
-function PasswordStep({mode,username:initialUsername='',stored,locked,logo,onBack,onHelp,onRegister,onForgot,onIncorrect,onSuccess}) {
+/* The password checklist: grey until met, green when met, red for unmet rules once the person tries to save. */
+function PasswordChecklist({password,person,attempted}) {
+ const rules=evaluatePassword(password,person).filter(rule=>!rule.hidden)
+ return <div className="password-rules-box"><strong id="password-rules-title">Password must have</strong>
+  <ul className="password-rules" aria-labelledby="password-rules-title">
+   {rules.map(rule=>{
+     const state=rule.met?'met':attempted?'failed':'idle'
+     return <li key={rule.id} className={state}>
+       <span className="password-rule-mark" aria-hidden="true">{state==='met'?'✓':state==='failed'?'✕':''}</span>
+       <span>{rule.label}</span>
+       <span className="sr-only">{state==='met'?' — done':state==='failed'?' — not met':''}</span>
+     </li>
+   })}
+  </ul></div>
+}
+
+function PasswordStep({mode,username:initialUsername='',person,previous,stored,locked,logo,onBack,onHelp,onRegister,onForgot,onIncorrect,onSuccess}) {
  const signin=mode==='signin'
  const resetting=mode==='reset'
  const name=signin?stored?.username||'':initialUsername
@@ -591,6 +608,7 @@ function PasswordStep({mode,username:initialUsername='',stored,locked,logo,onBac
  const [visible,setVisible]=useState(false)
  const [error,setError]=useState('')
  const [busy,setBusy]=useState(false)
+ const [attempted,setAttempted]=useState(false)
  const pending=useRef(false)
  const submitLabel=signin?'Sign in':resetting?'Save new password':'Continue'
  async function submit(event) {
@@ -598,10 +616,16 @@ function PasswordStep({mode,username:initialUsername='',stored,locked,logo,onBac
    if(pending.current||locked) return
    const form=event.currentTarget
    setError('')
+   if(signin&&(!username.trim()||!password)) {setError('Enter your username and password.');return}
    if(!signin) {
      if(!/^[a-z0-9._-]{4,40}$/i.test(username.trim())) {setError('Use 4–40 letters, numbers, dots, hyphens or underscores for your username.');return}
-     if(password.length<15) {setError('Use at least 15 characters for your password.');return}
-     if(password!==confirmation) {setError('The passwords don’t match.');return}
+     setAttempted(true)
+     const checks=evaluatePassword(password,{username,...person})
+     if(checks.some(rule=>!rule.hidden&&!rule.met)) return
+     const hiddenProblem=checks.find(rule=>!rule.met)
+     if(hiddenProblem) {setError(hiddenProblem.problem);return}
+     if(password!==confirmation) {setError('Passwords don’t match.');return}
+     if(resetting&&previous&&await checkDemoCredentials(username,password,previous)) {setError('You can’t reuse a recent password.');return}
    }
    pending.current=true
    setBusy(true)
@@ -629,14 +653,14 @@ function PasswordStep({mode,username:initialUsername='',stored,locked,logo,onBac
        <h1>Sign in to your <span>SKEB account</span></h1><p>Enter your demo username and password.</p>
      </div>
    </>:null}
-   <form id="masrif-password-form" className="module-panel registration-form-card" onSubmit={submit}>
+   <form id="masrif-password-form" className="module-panel registration-form-card" onSubmit={submit} noValidate>
      <label>Username<input autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={40} required readOnly={resetting}
        value={username} onChange={event=>{setUsername(event.target.value);setError('')}}/></label>
      <div className="password-field">
        <label htmlFor="masrif-password">{resetting?'New password':'Password'}</label>
        <div className="password-field-control">
          <input id="masrif-password" type={visible?'text':'password'} autoComplete={signin?'current-password':'new-password'}
-           maxLength={128} required value={password} onChange={event=>{setPassword(event.target.value);setError('')}}/>
+           maxLength={maxLength} required value={password} onChange={event=>{setPassword(event.target.value);setError('')}}/>
          <button type="button" className="icon-button" aria-label={visible?'Hide password':'Show password'} aria-controls="masrif-password" onClick={()=>setVisible(value=>!value)}><Icon name={visible?'eyeOff':'eye'} size={20}/></button>
        </div>
      </div>
@@ -644,11 +668,11 @@ function PasswordStep({mode,username:initialUsername='',stored,locked,logo,onBac
        {signin&&!stored?<button type="button" className="text-button password-sample" onClick={()=>{setUsername(sampleCredentials.username);setPassword(sampleCredentials.password);setError('')}}>Use sample credentials</button>:<span/>}
        {onForgot&&<button type="button" className="text-button password-forgot" onClick={onForgot}>Forgot password?</button>}
      </div>}
-     {!signin&&<><small>Use at least 15 characters.</small>
+     {!signin&&<><PasswordChecklist password={password} person={{username,...person}} attempted={attempted}/>
        <label>Confirm password<input type="password" autoComplete="new-password" maxLength={128} required
          value={confirmation} onChange={event=>{setConfirmation(event.target.value);setError('')}}/></label></>}
-     {locked&&<p className="notice passcode-error" role="alert">Your demo account is locked. Reset your password to continue.</p>}
-     {error&&<p className="notice passcode-error" role="alert">{error}</p>}
+     {locked&&<Banner kind="error">Your demo account is locked. Reset your password to continue.</Banner>}
+     {error&&<Banner kind="error">{error}</Banner>}
      {signin&&<Button type="submit" disabled={busy||locked}>{busy?'Please wait…':submitLabel}</Button>}
      {onRegister&&<RegisterPrompt onRegister={onRegister}/>}
    </form>
@@ -673,7 +697,7 @@ function RegistrationAddress({address,onChange,onContinue}) {
        <label>City or town<input autoComplete="off" maxLength={60} value={address.city} onChange={event=>edit('city',event.target.value)}/></label>
      </div>
      <Dropdown label="State or federal territory" value={address.state} options={states} onChange={value=>edit('state',value)}/>
-     {error&&<p className="notice passcode-error" role="alert">Enter an address, five-digit postcode, city or town, and state.</p>}
+     {error&&<Banner kind="error">Enter an address, five-digit postcode, city or town, and state.</Banner>}
      <button type="button" className="text-button registration-phone-sample" onClick={()=>onChange(sampleAddress)}>Use sample address</button>
    </form>
  </AccessStep>
@@ -707,7 +731,7 @@ function RegistrationMobile({value,onChange,onContinue}) {
            if(pasted){event.preventDefault();onChange(pasted)}
          }}/>
      </div>
-     {invalid&&<p id="registration-phone-error" role="alert" className="notice passcode-error">Enter a valid Malaysian mobile number.</p>}
+     {invalid&&<Banner kind="error" id="registration-phone-error">Enter a valid Malaysian mobile number.</Banner>}
      <button type="button" className="text-button registration-phone-sample" onClick={()=>onChange(normalizeMalaysianMobile(fixedValues.mobile))}>Use sample number</button>
    </form>
  </AccessStep>
@@ -767,7 +791,7 @@ function OtpScreen({mobile,onSuccess,onChangeNumber,onHelp}) {
        <span className="otp-boxes" aria-hidden="true">{Array.from({length:6},(_,index)=><span key={index} data-current={digits.length===index}>{digits[index]||''}</span>)}</span>
      </label>
      <div className="row"><button className="text-button" type="button" disabled={expired} onClick={()=>{setDigits(demoCode);setError('');setStatus('')}}>Use code</button><button type="button" className="text-button" disabled={remaining>0} onClick={resend}>{remaining>0?'Resend in '+remaining+'s':'Resend demo code'}</button></div>
-     {(expired||error)&&<p id="otp-error" role="alert" className="notice passcode-error">{expired?'This code has expired. Resend the code to continue.':error}</p>}
+     {(expired||error)&&<Banner kind="error" id="otp-error">{expired?'This code has expired. Resend the code to continue.':error}</Banner>}
      {!expired&&status&&<p role="status" className="notice">{status}</p>}
      <button type="button" className="text-button registration-phone-sample" onClick={onHelp}>Need help with verification?</button>
    </div>
@@ -821,7 +845,7 @@ export function CodeScreen({heading,description,action,onSuccess,onIncorrect,exp
      <div className="access-code-dots" role="group" aria-label={digits.length+' of 6 digits entered'}>{Array.from({length:6},(_,i)=><span key={i} aria-hidden="true" data-filled={i<digits.length}/>)}</div>
      {notice&&<p className="notice" role="status">{notice}</p>}
      {biometricNotice&&<p className="notice" role="status">Face ID is off. Sign in with your PIN, then enable biometrics in Profile → Security.</p>}
-     {error&&<p className="notice passcode-error" role="alert">{error}{!create&&attemptsLeft>0?' '+attemptsLeft+' '+(attemptsLeft===1?'attempt':'attempts')+' remaining.':''}</p>}
+     {error&&<Banner kind="error">{error}{!create&&attemptsLeft>0?' '+attemptsLeft+' '+(attemptsLeft===1?'attempt':'attempts')+' remaining.':''}</Banner>}
      {onRecovery&&<button type="button" className="text-button" onClick={onRecovery}>Forgot passcode?</button>}
      {!create&&<small>Demo PIN: {expected}</small>}
      {footer}

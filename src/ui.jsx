@@ -54,10 +54,21 @@ paths.image = 'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 
 paths.torch = 'M7 3h10v4l-2 3v10a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V10L7 7zM7 7h10M12 12v3'
 paths.moon = 'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z'
 paths.myQr = 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.5v2.5H14zM17.5 17.5H20V20h-2.5zM20 14h.01M14 20h.01'
+paths.info = 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM12 11v6m0-10h.01'
 paths.barcode = 'M3 6v12M6.5 6v12M10 6v9M13 6v9M16.5 6v12M21 6v12M10 18h.01M13 18h.01'
 export function Icon({name, size=22}) {
  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]}/></svg>
 }
+/* Inline banner: a tinted fill with an outline of the same colour, an icon and one message.
+   kind: error | warning | info | success. Errors are announced at once; the rest politely. */
+const bannerIcon = {error: 'alert', warning: 'alert', info: 'info', success: 'check'}
+export function Banner({kind = 'info', className = '', children, ...props}) {
+  return <div className={('banner banner-' + kind + ' ' + className).trim()} role={kind === 'error' ? 'alert' : 'status'} {...props}>
+    <span className="banner-icon"><Icon name={bannerIcon[kind]} size={18}/></span>
+    <p>{children}</p>
+  </div>
+}
+
 /* The one close button used across SKEB. */
 export function CloseButton({label='Close', className='', ...props}) {
   return <button type="button" className={('icon-button close-button ' + className).trim()} aria-label={label} {...props}><Icon name="close" size={20}/></button>

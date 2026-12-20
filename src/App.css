@@ -2497,3 +2497,27 @@ button.close-button:focus-visible { outline: 2px solid var(--accent, #0b246e); o
 .pin-screen .passcode-keyboard { margin-inline: -21px; padding-inline: 21px; }
 .pin-screen .passcode-prompt p { text-align: center; }
 .pin-screen .access-actions { align-self: stretch; }
+
+/* Password checklist: a small box; grey, green when met, red when missed after Save */
+.password-rules-box { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); }
+.password-rules-box strong { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.password-rules { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+.password-rules li { display: flex; align-items: center; gap: 7px; font-size: 12.5px; line-height: 1.3; color: var(--muted); }
+.password-rule-mark { flex: none; width: 14px; height: 14px; border-radius: 50%; display: grid; place-items: center; font-size: 9px; font-weight: 700; line-height: 1; border: 1.5px solid var(--muted); color: var(--bg); }
+.password-rules li.met { color: var(--green); }
+.password-rules li.met .password-rule-mark { background: var(--green); border-color: var(--green); }
+.password-rules li.failed { color: var(--red); }
+.password-rules li.failed .password-rule-mark { background: var(--red); border-color: var(--red); }
+@media (max-width: 320px) { .password-rules { grid-template-columns: 1fr; } }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Inline banner: tinted fill, outline in the same colour, icon and one message */
+.app { --warn: #8a5a00; --warn-bg: #fdf3dc; }
+.dark { --warn: #ffd98a; --warn-bg: #4a3a12; }
+.banner { --banner-ink: var(--accent); --banner-fill: var(--tint); display: flex; align-items: flex-start; gap: 10px; padding: 11px 13px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--banner-ink) 38%, transparent); background: var(--banner-fill); color: var(--banner-ink); font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+.banner p { margin: 0; flex: 1; min-width: 0; }
+.banner-icon { flex: none; display: grid; place-items: center; height: 1.4em; }
+.banner-error { --banner-ink: var(--red); --banner-fill: var(--red-bg); }
+.banner-warning { --banner-ink: var(--warn); --banner-fill: var(--warn-bg); }
+.banner-success { --banner-ink: var(--green); --banner-fill: var(--green-bg); }
+.banner-info { --banner-ink: var(--accent); --banner-fill: var(--tint); }
