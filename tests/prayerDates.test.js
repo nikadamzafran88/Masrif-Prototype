@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { englishDate, hijriText } from '../src/prayerDates.js'
+import { englishDate, hijriText } from '../src/modules/companion/prayerDates.js'
 
 test('Malay month names from e-Solat match the English ones', () => {
   assert.equal(englishDate('11-Dis-2026'), '11-Dec-2026')

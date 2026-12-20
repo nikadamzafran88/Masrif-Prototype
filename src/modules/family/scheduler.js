@@ -1,6 +1,6 @@
-import { money } from '../../demo'
-import { addDemoAlert } from '../../profileDemo'
-import { readDemo } from '../../demoStorage'
+import { money } from '../../lib/demo'
+import { addDemoAlert } from '../../features/profile/profileDemo'
+import { readDemo } from '../../lib/demoStorage'
 import { familyKey, familyStart } from './data'
 import { fmt, isoDay, planAllowance } from './service'
 

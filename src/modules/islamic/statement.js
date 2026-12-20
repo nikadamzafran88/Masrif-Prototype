@@ -1,6 +1,6 @@
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib'
-import { drawLogo, loadBrandLogo, savePdf, wrap } from '../../receiptPdf'
-import { money } from '../../demo'
+import { drawLogo, loadBrandLogo, savePdf, wrap } from '../../lib/receiptPdf'
+import { money } from '../../lib/demo'
 
 const navy = rgb(.043, .141, .431)
 const ink = rgb(.059, .09, .165)

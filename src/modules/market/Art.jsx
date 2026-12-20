@@ -1,4 +1,4 @@
-import { Icon } from '../../ui'
+import { Icon } from '../../components/ui'
 import { toneOf } from './data'
 
 /* Product picture: the seller's photo, then the sample photo for that product (supplied by the project owner, named by product id), then our own

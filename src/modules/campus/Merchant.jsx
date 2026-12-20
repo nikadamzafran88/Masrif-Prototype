@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Button } from '../../ui'
-import { money, parseAmount } from '../../demo'
+import { Button } from '../../components/ui'
+import { money, parseAmount } from '../../lib/demo'
 import { menuOf, salesFor, stageOf, ordersFor, queueNumber, slotWords } from './service'
 import { myStall, stalls } from './data'
 import { ModuleHero, Row, Rows } from '../native'

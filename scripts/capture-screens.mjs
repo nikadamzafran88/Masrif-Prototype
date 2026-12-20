@@ -1,4 +1,4 @@
-// Renders every screen listed in src/screens.js to public/screens/*.webp.
+// Renders every screen listed in src/app/screens.js to public/screens/*.webp.
 // Usage: npm run screens   (builds first, serves dist, drives local Chrome/Edge)
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
@@ -6,7 +6,7 @@ import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const { screenGroups, screenImage } = await import(pathToFileURL(path.join(root, 'src/screens.js')))
+const { screenGroups, screenImage } = await import(pathToFileURL(path.join(root, 'src/app/screens.js')))
 const outDir = path.join(root, 'public/screens')
 const PORT = 5197, DEBUG = 9337
 

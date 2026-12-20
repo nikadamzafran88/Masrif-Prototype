@@ -17,7 +17,23 @@ npm run screens   # rebuild and regenerate the "All screens" thumbnails
 ```
 
 Run `npm run screens` after changing how any screen looks, then commit `public/screens`.
-The list of screens is in `src/screens.js`.
+The list of screens is in `src/app/screens.js`.
+
+## Project layout
+
+```
+src/
+  main.jsx      entry point
+  app/          app shell, routes, roles and the screen list
+  components/   shared UI: buttons, icons, dropdowns, dialogs, QR scanner
+  lib/          shared helpers: demo data, payments, receipts and statements (PDF), password rules
+  features/     main app areas: auth, account, pay, rewards, profile, apply
+  modules/      the SKEB modules: islamic, takaful, smart-money, market, business,
+                family, education-fund, id, campus, zakat, companion, pintar, procurement
+  styles/       global CSS
+  i18n/         Malay translation: engine in index.js, phrases in ms/
+tests/          unit tests (npm test)
+```
 
 ## Deploy
 

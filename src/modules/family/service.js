@@ -1,7 +1,7 @@
 /* SKEB Family rules: dates, allowance schedule, payment policy check and spending totals.
    Pure functions, so they can be tested without the screens. Money is in sen; spending is stored as a negative amount. */
 
-import { parseAmount } from '../../demo.js'
+import { parseAmount } from '../../lib/demo.js'
 
 export const isoDay = (date = new Date()) => {
   const d = new Date(date)

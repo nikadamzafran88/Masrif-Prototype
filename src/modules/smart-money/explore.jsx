@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Icon } from '../../ui'
+import { Icon } from '../../components/ui'
 import { lessonIcons } from './lessonIcons'
 
 /* "Try it" panels: one small picture you can play with for each lesson, showing that lesson's own idea.

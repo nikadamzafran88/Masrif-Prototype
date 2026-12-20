@@ -1,4 +1,4 @@
-import { Icon } from '../ui'
+import { Icon } from '../components/ui'
 import './native.css'
 
 /* Shared pieces that give module screens the same look as Account and Pay: a balance card with a row of round icon actions,

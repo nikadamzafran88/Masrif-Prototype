@@ -95,7 +95,7 @@ test('a student account opens once the card is confirmed, only with consent, and
 })
 
 test('Each account keeps its own balance and moving money is not income or spending', async () => {
-  const {balanceOf, moveMoney, opening, ownTransfer, settle} = await import('../src/demo.js')
+  const {balanceOf, moveMoney, opening, ownTransfer, settle} = await import('../src/lib/demo.js')
   const moved = moveMoney([], {id: 'a', amount: 5000, from: 'savings', to: 'student', date: '11 Dec 2026'})
   assert.equal(balanceOf(moved), opening - 5000)
   assert.equal(balanceOf(moved, 'student'), 5000)

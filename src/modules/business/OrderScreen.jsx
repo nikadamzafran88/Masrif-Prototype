@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Button } from '../../ui'
-import { money } from '../../demo'
+import { Button } from '../../components/ui'
+import { money } from '../../lib/demo'
 import { Chat, Page, Sheet } from '../market/parts'
 import { fmt } from '../market/data'
 import { declineReasons, nextAction, quickReplies, statusLabel, stepOf, stepsFor } from './orders'

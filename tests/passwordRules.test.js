@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { checkPassword, evaluatePassword, minLength } from '../src/passwordRules.js'
+import { checkPassword, evaluatePassword, minLength } from '../src/lib/passwordRules.js'
 
 const person = {username: 'adam.demo', name: 'Adam Zafran', mobile: '0123456789'}
 

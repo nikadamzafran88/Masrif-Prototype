@@ -1,4 +1,4 @@
-import { Icon } from '../ui'
+import { Icon } from '../components/ui'
 import './banner.css'
 
 /* The picture header on the home page of each new module: a coloured band behind the status bar, a round back button that

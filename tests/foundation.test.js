@@ -1,9 +1,9 @@
 import * as market from '../src/modules/market/data.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { canSee, visibleModules, visibleCards, isRole, roleName, defaultRole } from '../src/roles.js'
-import { canPay, balanceReason, rm } from '../src/payments.js'
-import { createBus } from '../src/events.js'
+import { canSee, visibleModules, visibleCards, isRole, roleName, defaultRole } from '../src/app/roles.js'
+import { canPay, balanceReason, rm } from '../src/lib/payments.js'
+import { createBus } from '../src/app/events.js'
 import { checkPayment, endLink, parseLimit, planAllowance, resumeAllowance, spendable, invitePayload, readInvite, acceptInvite, myChild } from '../src/modules/family/service.js'
 
 const registry = [['Islamic', '', 'heart', 'islamic'], ['Family', '', 'user', 'family'], ['Market', '', 'bag', 'market'], ['New', '', 'x', 'unlisted']]

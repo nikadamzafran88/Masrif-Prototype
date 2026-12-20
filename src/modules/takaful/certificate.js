@@ -1,7 +1,7 @@
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib'
-import { drawLogo, loadBrandLogo, savePdf, wrap } from '../../receiptPdf'
-import { dataUrlBytes } from '../../saveFile'
-import { money } from '../../demo'
+import { drawLogo, loadBrandLogo, savePdf, wrap } from '../../lib/receiptPdf'
+import { dataUrlBytes } from '../../lib/saveFile'
+import { money } from '../../lib/demo'
 import { fmt, operator, planById } from './data'
 
 const navy = rgb(.043, .141, .431)
