@@ -85,7 +85,7 @@
   padding: 6px 22px;
 }
 .home-toolbar.compact {
-  background: url("/masrif/companion-skyline.svg") center 57% / cover no-repeat,linear-gradient(90deg,#0a2e81,#0f3181);
+  background: url("/masrif/companion-skyline.svg") center 57% / cover no-repeat,linear-gradient(90deg,var(--skeb-blue-deep),var(--skeb-blue));
   box-shadow: 0 2px 8px #0a225b45;
 }
 .app[data-screen="home"] .hero {

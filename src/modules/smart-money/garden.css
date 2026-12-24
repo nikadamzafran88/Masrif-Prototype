@@ -23,7 +23,7 @@
 .sg-say strong { font-size: .88rem; }
 .sg-say small { font-size: .78rem; }
 .sg-say button { flex: none; min-width: 72px; min-height: 44px; border: 0; border-radius: 99px; background: var(--accent); color: #fff; font: inherit; font-weight: 800; }
-.dark .sg-say button { color: #0a192f; }
+.dark .sg-say button { color: var(--skeb-night); }
 @media (prefers-reduced-motion: no-preference) {
   .sg-plant { transform-origin: 30px 62px; animation: sg-grow .7s cubic-bezier(.3, 1.4, .5, 1) both, sg-sway 4s ease-in-out .7s infinite alternate; }
   .sg-row button:nth-child(2) .sg-plant { animation-delay: .08s, .9s; }

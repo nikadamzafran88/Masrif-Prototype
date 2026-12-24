@@ -1,3 +1,6 @@
+import { sampleName } from '../../lib/sampleUser.js'
+import { isoDay } from '../../lib/date.js'
+export { isoDay, addDays, fmt } from '../../lib/date.js'
 /* SKEB Takaful: plans, quote, eligibility and sample policies.
    The operator name, plans, prices and rules are sample content. A real launch uses a licensed takaful
    operator's products, prices and wording through its own service. Money is in sen. */
@@ -51,11 +54,6 @@ export function ineligible(plan, {age, student, forChild}) {
 }
 
 /* ----- dates: stored as YYYY-MM-DD, shown as 25 Jan 2027 ----- */
-export const isoDay = (date = new Date()) => {
-  const d = new Date(date)
-  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
-}
-export const addDays = (iso, days) => { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + days); return isoDay(d) }
 export function addYear(iso) {
   const d = new Date(iso + 'T00:00:00'); const day = d.getDate()
   d.setDate(1); d.setFullYear(d.getFullYear() + 1)
@@ -63,7 +61,6 @@ export function addYear(iso) {
   d.setDate(d.getDate() - 1)
   return isoDay(d)
 }
-export const fmt = iso => new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'}).replace('Sept', 'Sep')
 export const daysUntil = (iso, from = new Date()) => Math.round((new Date(iso + 'T00:00:00') - new Date(isoDay(from) + 'T00:00:00')) / 864e5)
 
 export function policyStatus(policy, now = new Date()) {
@@ -76,7 +73,7 @@ export function policyStatus(policy, now = new Date()) {
 /* Sample data so the screens are not empty on first open. */
 export const takafulStart = {
   policies: [
-    {id:'TKF-2026-0001', planId:'student', holder:'Adam Zafran', forWhom:'Myself', age:21, validFrom:'2026-01-26', validUntil:'2027-01-25', frequency:'Yearly',
+    {id:'TKF-2026-0001', planId:'student', holder:sampleName, forWhom:'Myself', age:21, validFrom:'2026-01-26', validUntil:'2027-01-25', frequency:'Yearly',
      contribution:14400, nominee:{name:'Siti Zafran', relationship:'Parent'}, cancelled:false, bought:'2026-01-25'},
   ],
   claims: [

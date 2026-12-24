@@ -1,3 +1,5 @@
+import { sampleName } from '../../lib/sampleUser.js'
+import { alertsOn } from '../../features/profile/alerts'
 import { useEffect, useRef, useState } from 'react'
 import { Button, Icon } from '../../components/ui'
 import { FlowDetails } from '../../components/FeatureFlow'
@@ -27,7 +29,6 @@ import './garden.css'
 /* SKEB Smart Money: short lessons, quizzes, a halal or haram game and challenges, rewarded with badges.
    Content is sample text for the prototype. List and card styles (rw-*) come from Rewards.css, which loads with the app. */
 
-const alertsOn = () => localStorage.getItem('masrif-demo-programmes') !== 'false'
 const badgeById = id => badges.find(badge => badge.id === id)
 const tone = state => state === 'complete' || state === 'collected' ? 'ok' : state === 'failed' || state === 'expired' ? 'bad' : state === 'open' ? 'open' : 'idle'
 
@@ -198,7 +199,7 @@ export function SmartMoney({go, records = []}) {
       <div className="sm-badges">{badges.map(badge => <BadgeTile key={badge.id} badge={badge} earned={store.badges[badge.id]}/>)}</div>
       <section className="rw-card"><Art src={certificateArt} className="sm-art-cert"/><strong>Certificate</strong>
         {graduated
-          ? <><small>You finished all four learning paths on {fmt(graduated)}.</small><Button onClick={() => import('./certificate').then(pdf => pdf.downloadCertificate({name: 'Adam Zafran', date: fmt(graduated), earned: badgeCount(store.badges)})).catch(() => setError('The certificate could not be saved. Try again.'))}>Save certificate as PDF</Button></>
+          ? <><small>You finished all four learning paths on {fmt(graduated)}.</small><Button onClick={() => import('./certificate').then(pdf => pdf.downloadCertificate({name: sampleName, date: fmt(graduated), earned: badgeCount(store.badges)})).catch(() => setError('The certificate could not be saved. Try again.'))}>Save certificate as PDF</Button></>
           : <small>Finish all four learning paths to earn your certificate. {paths.filter(item => pathComplete(store, item.id)).length} of {paths.length} done.</small>}
         {error && <p className="notice passcode-error" role="alert">{error}</p>}
       </section>

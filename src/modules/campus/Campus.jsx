@@ -1,9 +1,9 @@
+import { alertMe } from '../../features/profile/alerts'
 import { useEffect, useRef, useState } from 'react'
 import { canPay } from '../../lib/payments'
 import { Button, Icon } from '../../components/ui'
 import { FlowDetails } from '../../components/FeatureFlow'
 import { readDemo } from '../../lib/demoStorage'
-import { addDemoAlert } from '../../features/profile/profileDemo'
 import { money } from '../../lib/demo'
 import { bus } from '../../app/events'
 import { familyKey, familyStart } from '../family/data'
@@ -26,8 +26,6 @@ import './Campus.css'
    and bills are sample data.
    List and card styles (rw-*) come from Rewards.css, which loads with the app. */
 
-const alertsOn = () => localStorage.getItem('masrif-demo-programmes') !== 'false'
-const alertMe = (title, text) => { if (alertsOn()) addDemoAlert('Updates', title, text) }
 const loadStore = () => ({...campusStart, ...readDemo(campusKey, campusStart)})
 const loadFamily = () => ({...familyStart, ...readDemo(familyKey, familyStart)})
 const loadFund = () => ({...fundStart, ...readDemo(fundKey, fundStart)})

@@ -1,3 +1,5 @@
+import { isoDay } from '../../lib/date.js'
+export { isoDay, fmt } from '../../lib/date.js'
 /* SKEB ID rules: the rotating token, library loans, results, class check-in, exam eligibility and tickets.
    Pure functions that take the time as a number of milliseconds, so they can be tested without the screens.
    A real launch checks tokens on a server and the readers decide; here the check runs on the same device. */
@@ -5,11 +7,6 @@
 export const tokenSeconds = 30
 export const verifyMinutes = 1
 
-export const isoDay = (date = new Date()) => {
-  const d = new Date(date)
-  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
-}
-export const fmt = iso => new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'}).replace('Sept', 'Sep')
 export const minutesOf = clock => Number(clock.slice(0, 2)) * 60 + Number(clock.slice(3, 5))
 export const clockNow = now => { const d = new Date(now); return d.getHours() * 60 + d.getMinutes() }
 export const clockText = now => { const d = new Date(now); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') }

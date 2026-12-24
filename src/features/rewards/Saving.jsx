@@ -1,3 +1,4 @@
+import { alertsOn } from '../profile/alerts'
 import { useState } from 'react'
 import { Button, Icon } from '../../components/ui'
 import { FlowDetails, FlowStep } from '../../components/FeatureFlow'
@@ -7,7 +8,6 @@ import { money, parseAmount, today } from '../../lib/demo'
 import { savingKey, savingStart } from './rewardsData'
 import './Rewards.css'
 
-const alertsOn = () => localStorage.getItem('masrif-demo-programmes')!=='false'
 
 const withdraw = {title:'Withdraw', to:'Linked bank account •••• 3345', label:'Withdrawal to bank account', detail:'Linked bank account •••• 3345', note:'Withdrawals to your linked bank account arrive within one working day.'}
 

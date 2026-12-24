@@ -1,3 +1,5 @@
+import { accountEnding } from '../../lib/sampleUser.js'
+import { alertsOn } from '../profile/alerts'
 import { useCallback, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Dropdown } from '../../components/Dropdown'
@@ -14,7 +16,6 @@ const today = () => new Date().toLocaleDateString('en-MY',{day:'numeric',month:'
 /* A voucher is Used once a cashier has scanned it, Expired after its last valid day, otherwise Active. */
 const voucherStatus = voucher => voucher.used?'Used':Date.parse(voucher.expires)+864e5<=Date.now()?'Expired':'Active'
 const mineTabs = ['Active','Used','Expired']
-const alertsOn = () => localStorage.getItem('masrif-demo-programmes')!=='false'
 
 /* ---------- Cashback ---------- */
 
@@ -50,7 +51,7 @@ export function Cashback({onTransfer}) {
   }
 
   if (page==='transfer') return <FlowStep title="Transfer cashback" back={()=>setPage('home')} backLabel="Cancel">
-    <FlowDetails rows={[['Amount',money(data.balance)],['To','Current account •••• 4812'],['Fee','No fee']]}/>
+    <FlowDetails rows={[['Amount',money(data.balance)],['To','Current account •••• ' + accountEnding],['Fee','No fee']]}/>
     <p className="rw-note">Your cashback is added to your current account balance straight away.</p>
     <Button onClick={transfer}>Confirm transfer</Button>
   </FlowStep>

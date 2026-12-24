@@ -1,3 +1,5 @@
+import { alertsOn } from '../../features/profile/alerts'
+import { processPayment } from '../../lib/processPayment'
 import { useEffect, useState } from 'react'
 import { canPay } from '../../lib/payments'
 import { Button, Icon } from '../../components/ui'
@@ -24,7 +26,6 @@ import { Highlights } from './Highlights'
 /* SKEB Islamic: every kind of giving in one place. Zakat keeps its own screens; this module links to them.
    List, progress and card styles (rw-*) come from Rewards.css, which loads with the app. */
 
-const alertsOn = () => localStorage.getItem('masrif-demo-programmes') !== 'false'
 /* a receipt can ask this screen to open on one gift's trail */
 const trackKey = 'skeb-track-gift'
 const percent = (raised, goal) => Math.min(100, Math.round(raised / goal * 100))
@@ -79,14 +80,16 @@ export function Islamic({go, records = [], balance = 0, onGive}) {
     { const check = canPay({amount, balance}); if (!check.ok) { setError(check.reason); return } }
     const id = crypto.randomUUID()
     const entry = {id, name: cause.org, category: 'Giving', giftType: type.label, cause: cause.name, amount}
-    onGive(entry)
-    const plan = recurring && type.recurring
-      ? [{id: 'p' + crypto.randomUUID().slice(0, 8), type: type.label, cause: cause.name, org: cause.org, amount, cadence, next: nextRun(cadence), status: 'Active'}]
-      : []
-    save({...store, raised: {...store.raised, [cause.id]: (store.raised[cause.id] || 0) + amount}, recurring: [...plan, ...store.recurring]})
-    if (alertsOn()) addDemoAlert('Updates', type.label + ' received', money(amount) + ' · ' + cause.name)
-    setGift({...entry, recurring: plan.length > 0, cadence})
-    setPage('done')
+    processPayment({amount, name: cause.org}, () => {
+      onGive(entry)
+      const plan = recurring && type.recurring
+        ? [{id: 'p' + crypto.randomUUID().slice(0, 8), type: type.label, cause: cause.name, org: cause.org, amount, cadence, next: nextRun(cadence), status: 'Active'}]
+        : []
+      save({...store, raised: {...store.raised, [cause.id]: (store.raised[cause.id] || 0) + amount}, recurring: [...plan, ...store.recurring]})
+      if (alertsOn()) addDemoAlert('Updates', type.label + ' received', money(amount) + ' · ' + cause.name)
+      setGift({...entry, recurring: plan.length > 0, cadence})
+      setPage('done')
+    })
   }
   const togglePlan = id => save({...store, recurring: store.recurring.map(plan => plan.id === id ? {...plan, status: plan.status === 'Active' ? 'Paused' : 'Active'} : plan)})
   const removePlan = id => save({...store, recurring: store.recurring.filter(plan => plan.id !== id)})

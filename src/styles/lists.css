@@ -59,7 +59,7 @@
 .procurement .module-row.primary { background: var(--teal); color: white; border-color: transparent; }
 .procurement-tiles { gap: 12px; }
 .procurement-tiles .explore-card { min-height: 104px; border-radius: 16px; }
-.dark:is([data-screen="modules/zakat"],[data-screen="modules/pintar"],[data-screen="modules/e-procurement"]) { --bg: #0a192f; }
+.dark:is([data-screen="modules/zakat"],[data-screen="modules/pintar"],[data-screen="modules/e-procurement"]) { --bg: var(--skeb-night); }
 .dark .pintar-intro { background: #0f141d; }
 .dark .procurement-intro { background: #0b1d46; }
 .dark .procurement .module-row:not(.primary), .dark .procurement-tiles .explore-card { background: #1f293a; }
@@ -111,4 +111,4 @@
 .profile-menu .profile-card { background: transparent; border: 0; padding: 0; }
 .profile-menu .profile-card .avatar { width: 64px; height: 64px; }
 .profile-menu .module-row { min-height: 47px; }
-.app.dark[data-screen="profile"] { --bg: #0a192f; }
+.app.dark[data-screen="profile"] { --bg: var(--skeb-night); }

@@ -1,3 +1,5 @@
+import { alertMe } from '../../features/profile/alerts'
+import { processPayment } from '../../lib/processPayment'
 import { useEffect, useState } from 'react'
 import { canPay } from '../../lib/payments'
 import { Button, Icon } from '../../components/ui'
@@ -6,7 +8,6 @@ import { FlowDetails } from '../../components/FeatureFlow'
 import { Choices } from '../../features/apply/Applications'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { readDemo } from '../../lib/demoStorage'
-import { addDemoAlert } from '../../features/profile/profileDemo'
 import { money, parseAmount } from '../../lib/demo'
 import { categories, familyKey, familyStart, notShared, relations, sharedWithParent, shops } from './data'
 import { acceptInvite, categoryTotals, endLink, fmt, isoDay, monthStart, invitePayload, myChild, newInvite, parseLimit, payFromChild, readInvite, resumeAllowance, spendable, spentSince, weekStart } from './service'
@@ -24,8 +25,6 @@ import './Family.css'
    the role in Profile picks the side, and an invite code picks which child this device belongs to.
    List and card styles (rw-*) come from Rewards.css, which loads with the app. */
 
-const alertsOn = () => localStorage.getItem('masrif-demo-programmes') !== 'false'
-const alertMe = (title, text) => { if (alertsOn()) addDemoAlert('Updates', title, text) }
 const loadStore = () => ({...familyStart, ...readDemo(familyKey, familyStart)})
 const adultAge = 18
 const allowanceText = child => child.allowance?.active ? money(child.allowance.amount) + ' ' + child.allowance.freq.toLowerCase() + ' · next ' + fmt(child.allowance.next) : child.allowance ? 'Allowance paused' : 'No allowance yet'
@@ -199,7 +198,7 @@ export function Family({go, balance = 0, onSpend, role = 'parent'}) {
     const check = canPay({amount: value, balance})
     if (!check.ok) { setError(check.reason); return }
     setConfirm({title: 'Send ' + money(value) + ' to ' + child.name + '?', text: 'It leaves your current account now.', action: 'Send ' + money(value),
-      run: () => { setSent({id: transfer(child, value), value}); setAmount(''); setError(''); setPage('sent') }})
+      run: () => processPayment({amount: value, name: child.name, kind: 'transfer'}, () => { setSent({id: transfer(child, value), value}); setAmount(''); setError(''); setPage('sent') })})
   }
   function saveLimits() {
     const values = ['perPayment', 'perDay', 'perWeek'].map(key => parseLimit(limits[key]))
@@ -231,7 +230,7 @@ export function Family({go, balance = 0, onSpend, role = 'parent'}) {
       const check = canPay({amount: req.amount, balance})
       if (!check.ok) { setError(check.reason); return }
       setConfirm({title: 'Send ' + money(req.amount) + ' to ' + owner.name + '?', text: 'It leaves your current account now.', action: 'Send ' + money(req.amount),
-        run: () => { transfer(owner, req.amount, done('Approved')); setError('') }})
+        run: () => processPayment({amount: req.amount, name: owner.name, kind: 'transfer'}, () => { transfer(owner, req.amount, done('Approved')); setError('') })})
     } else if (req.kind === 'End') {
       setConfirm({title: 'End the link with ' + owner.name + '?', text: 'Your allowance and rules stop. ' + owner.name + ' keeps the money in their wallet.', action: 'End the link', destructive: true, run: () => removeLink(owner)})
     } else {
@@ -247,14 +246,17 @@ export function Family({go, balance = 0, onSpend, role = 'parent'}) {
     if (!shop) { setError('Choose where you are paying.'); return }
     const {check, child: updated} = payFromChild(me, {id: crypto.randomUUID(), name: shop.name, category: shop.category, amount: value}, today)
     if (check.code === 'amount') { setError(check.reason); return }
-    setChild(me.id, () => updated)
     if (!check.ok) {
+      setChild(me.id, () => updated)
       alertMe(check.code === 'blocked' ? 'Blocked payment' : 'Payment declined', me.name + ' tried ' + money(value) + ' at ' + shop.name + '. ' + check.reason)
       setResult({ok: false, text: check.reason, code: check.code, category: shop.category}); setError(''); setPage('paid'); return
     }
-    const dayLimit = me.policy.perDay
-    if (dayLimit && spentSince(me.records, today) + value >= dayLimit) alertMe('Daily limit reached', me.name + ' has used the daily limit of ' + money(dayLimit))
-    setResult({ok: true, text: money(value) + ' paid to ' + shop.name + '.', code: 'ok', category: shop.category}); setError(''); setPage('paid')
+    processPayment({amount: value, name: shop.name, ownMoney: true}, () => {
+      setChild(me.id, () => updated)
+      const dayLimit = me.policy.perDay
+      if (dayLimit && spentSince(me.records, today) + value >= dayLimit) alertMe('Daily limit reached', me.name + ' has used the daily limit of ' + money(dayLimit))
+      setResult({ok: true, text: money(value) + ' paid to ' + shop.name + '.', code: 'ok', category: shop.category}); setError(''); setPage('paid')
+    })
   }
   function addRequest(req) {
     setChild(me.id, entry => ({requests: [{id: 'q' + crypto.randomUUID().slice(0, 6), amount: 0, category: '', text: '', date: today, status: 'Pending', ...req}, ...entry.requests]}))

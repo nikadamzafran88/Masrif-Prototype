@@ -1,5 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import './styles/palette.css'
 import './styles/index.css'
 import Root from './app/Root.jsx'
 import './styles/shapes.css'
@@ -8,6 +9,7 @@ import { PublicPrivacyPage } from './features/profile/PrivacyPages.jsx'
 import { signedInKey } from './features/auth/demoAuth.js'
 import { Capacitor } from '@capacitor/core'
 import { startTranslator } from './i18n'
+import { ErrorBoundary } from './components/ErrorBoundary.jsx'
 
 // Inside the Android app the real system status bar is used, so the mock iPhone one is hidden.
 if (Capacitor.isNativePlatform()) {
@@ -38,7 +40,7 @@ if (isEmbed) {
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    {hasPublicPage?<PublicPrivacyPage path={publicPath}/>:<Root/>}
+    <ErrorBoundary>{hasPublicPage?<PublicPrivacyPage path={publicPath}/>:<Root/>}</ErrorBoundary>
   </StrictMode>,
 )
 

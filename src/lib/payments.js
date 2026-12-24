@@ -1,7 +1,8 @@
+import { money } from './demo.js'
 /* One place for the rules that decide whether a payment may go ahead. Pure, so it can be tested.
    Every module asks canPay() before it spends, instead of writing its own balance message. Money is in sen. */
 
-export const rm = sen => 'RM ' + (sen / 100).toLocaleString('en-MY', {minimumFractionDigits: 2, maximumFractionDigits: 2})
+export const rm = money
 
 export const balanceReason = balance => 'That is more than your current account balance of ' + rm(balance) + '.'
 

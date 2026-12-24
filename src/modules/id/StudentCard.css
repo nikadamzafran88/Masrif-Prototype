@@ -1,6 +1,6 @@
 /* Bank-card proportions. Every size follows the card's width (cqw), so the layout is the same on any phone. */
 .sc-wrap { container-type: inline-size; }
-.sc { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; aspect-ratio: 1.586; border-radius: 4.5cqw; overflow: hidden; color: #fff; background: #0b246e url("/banners/student-card.webp") center / cover no-repeat; box-shadow: 0 10px 24px #07173d40; }
+.sc { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; aspect-ratio: 1.586; border-radius: 4.5cqw; overflow: hidden; color: #fff; background: var(--skeb-navy) url("/banners/student-card.webp") center / cover no-repeat; box-shadow: 0 10px 24px #07173d40; }
 .sc, .sc * { box-sizing: border-box; margin: 0; padding: 0; line-height: 1.2; }
 
 

@@ -1,4 +1,5 @@
 ﻿import { useRef, useState } from 'react'
+import { processPayment } from '../../lib/processPayment'
 import { searchBanks } from '../pay/bankCatalogue'
 import { money, parseAmount } from '../../lib/demo'
 import { PaymentAmount } from '../pay/PayViews'
@@ -31,9 +32,10 @@ export function AddMoney({go,onAdd,account}) {
  function approve() {
    if(submitted.current||!amount||!bank) return
    submitted.current=true
-   const receipt=onAdd(amount,bank)
-   setCompleted(receipt)
-   setStage('done')
+   processPayment({amount,name:bank,kind:'topup',ownMoney:true},()=>{
+     setCompleted(onAdd(amount,bank))
+     setStage('done')
+   })
  }
 
  if(stage==='options') return <section className="stack add-money">

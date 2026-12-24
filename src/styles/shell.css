@@ -3,10 +3,10 @@
   --ink: #0f172a;
   --muted: #475569;
   --line: #e2e8f0;
-  --tint: #e6f1ff;
+  --tint: var(--skeb-ice);
   --soft: #f1f5f9;
-  --teal: #0b246e;
-  --accent: #0b246e;
+  --teal: var(--skeb-navy);
+  --accent: var(--skeb-navy);
   --green-bg: #e6f4ec;
   --red-bg: #fbecee;
   --footer-bg: #fff;
@@ -16,8 +16,8 @@
   --module-icon: #dce8fa;
 }
 .dark {
-  --bg: #0a192f;
-  --ink: #e6f1ff;
+  --bg: var(--skeb-night);
+  --ink: var(--skeb-ice);
   --muted: #9aa5c4;
   --line: #233554;
   --soft: #112240;
@@ -49,7 +49,7 @@
 /* Once content scrolls underneath, the bar gets a background so it stays readable. */
 .app[data-scrolled] > .screen-status.status-fixed { background: var(--bg); }
 .app[data-screen="home"][data-scrolled] > .screen-status.status-fixed { background: transparent; }
-.app[data-screen="home"][data-compact] > .screen-status.status-fixed { background: linear-gradient(90deg,#0a2e81,#0f3181); }
+.app[data-screen="home"][data-compact] > .screen-status.status-fixed { background: linear-gradient(90deg,var(--skeb-blue-deep),var(--skeb-blue)); }
 .app[data-screen="modules/companion"] > .screen-status.status-fixed { background: var(--companion-gradient); }
 .app:is([data-screen="launch"],[data-screen="login/welcome"]) > .screen-status.status-fixed { background: transparent; }
 .status-time { font-size: 15px; font-weight: 700; letter-spacing: -.01em; padding-left: 6px; }
@@ -124,7 +124,7 @@ html.native .status-time, html.native .status-icons { visibility: hidden; }
 .highlight-slide {
   min-height: 170px;
   color: white;
-  background: linear-gradient(148deg, #0c3596, #0f3181);
+  background: linear-gradient(148deg, #0c3596, var(--skeb-blue));
 }
 .highlight-slide small { color: white; }
 .app .footer {
@@ -190,7 +190,7 @@ html.native .status-time, html.native .status-icons { visibility: hidden; }
 .app[data-screen="account"] .balance-card {
   min-height: 194px;
   border-radius: 18px;
-  background: linear-gradient(90deg, #092973, #0f3181);
+  background: linear-gradient(90deg, #092973, var(--skeb-blue));
   padding: 18px;
   align-content: start;
   gap: 6px;

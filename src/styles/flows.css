@@ -5,7 +5,7 @@
 .feature-flow-step progress { width: 100%; accent-color: var(--teal); }
 .feature-flow-step textarea, .stack label textarea { display: block; width: 100%; margin-top: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; color: inherit; background: transparent; font: inherit; resize: vertical; }
 .demo-legal section p { line-height: 1.55; }
-.app[data-screen="modules/companion/prayer-times"] .prayer-header { --companion-gradient: linear-gradient(90deg,#0a2e81,#0f3181); padding: 14px; color: white; }
+.app[data-screen="modules/companion/prayer-times"] .prayer-header { --companion-gradient: linear-gradient(90deg,var(--skeb-blue-deep),var(--skeb-blue)); padding: 14px; color: white; }
 .app[data-screen="modules/companion/prayer-times"] .prayer-header::before { inset: 0; border-radius: 18px; }
 .generated-code { display: grid; place-items: center; gap: 6px; }
 .generated-qr, .generated-barcode { display: block; width: min(200px,100%); height: auto; }
@@ -118,8 +118,6 @@
 .prayer-loading .skeleton { width: 68%; justify-self: center; }
 .code-loading { width: min(200px, 100%); }
 .qr-skeleton { width: 100%; aspect-ratio: 1; background: #d8e0f4; }
-.payment-result-skeleton { width: 42px; height: 42px; border-radius: 50%; }
-.payment-processing .skeleton-title { width: 95px; }
 @media (prefers-reduced-motion: no-preference) {
   .skeleton { animation: skeleton-pulse 1.3s ease-in-out infinite alternate; }
 }

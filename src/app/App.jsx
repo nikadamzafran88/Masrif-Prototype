@@ -1,8 +1,11 @@
+import { accountEnding, sampleName } from '../lib/sampleUser.js'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { balanceOf, money, confirmedTransferRecipient, matchingPendingTransfer, moveMoney, ownTransfer, resolvePending, seed, settle, today, walletOf } from '../lib/demo'
 import { Button, CloseButton, Icon, ModuleIcon, Tile } from '../components/ui'
 import { Transfer } from '../features/pay/Transfer'
 import { Extras } from './Extras'
+import { HomeUpdates, BalanceToggle } from './HomeParts'
+import { RecordRows } from '../features/account/RecordRows'
 import { Receipt } from '../features/pay/Receipt'
 import { StatementView } from '../features/account/StatementView'
 import { AddMoney } from '../features/account/AddMoney'
@@ -27,6 +30,9 @@ import { bus } from './events'
 import { useRole } from './useRole'
 import { runDueAllowances } from '../modules/family/scheduler'
 import { visibleCards } from './roles'
+import { PaymentProcessingHost } from '../components/PaymentProcessing'
+import { ErrorBoundary } from '../components/ErrorBoundary'
+import { setFunds } from '../lib/processPayment'
 import '../styles/base.css'
 import '../styles/shell.css'
 import '../styles/lists.css'
@@ -86,13 +92,6 @@ function insightsScope(search) {
 function readRecords() {
   try { return JSON.parse(localStorage.getItem(bankKey)) || seed } catch { return seed }
 }
-function RecordRows({items, open}) {
-  return items.length ? <div className="records">{items.map(item=><button className="record" key={item.id} onClick={()=>open(item)}>
-    <span className={'tile-icon '+(item.amount>0?'incoming':'outgoing')}><Icon name={item.amount>0?'in':'out'}/></span>
-    <span><strong>{item.name}</strong><small>{item.date} · {item.status || item.category}</small></span>
-    <strong className="record-amount">{item.amount>0?'+':'−'}{money(Math.abs(item.amount))}</strong>
-  </button>)}</div> : <p className="notice">No matching transactions.</p>
-}
 
 export default function App({preview=false}) {
   const isPreview=preview||isEmbed
@@ -150,7 +149,14 @@ export default function App({preview=false}) {
   const savingsRecords = records.filter(row=>walletOf(row)==='savings')
   // Moving money between your own accounts is not income or spending.
   const everyday = savingsRecords.filter(row=>row.category!==ownTransfer)
-  const spend = ({id,name,category,amount,...extra})=>{bus.emit('spend',{id,name,category,amount});setRecords(previous=>settle(previous,{id,name,category,amount:-amount,date:today(),status:'Successful',...extra}))}
+  // Returns false when there is not enough money. The attempt is still recorded, as failed.
+  const spend = ({id,name,category,amount,...extra})=>{
+    const paid = amount<=balanceOf(records)
+    if(paid) bus.emit('spend',{id,name,category,amount})
+    setRecords(previous=>settle(previous,{id,name,category,amount:-amount,date:today(),status:'Successful',...extra}))
+    return paid
+  }
+  useEffect(()=>setFunds(()=>balanceOf(records)),[records])
   useEffect(()=>{ if (!isPreview&&role==='parent'&&canUseApp()) runDueAllowances({balance,onSpend:spend}) },[path,role]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(()=>{
     const pop = ()=>{
@@ -263,7 +269,7 @@ export default function App({preview=false}) {
   const step = path.split('/')[2]
   const access = Object.hasOwn(accessTitles,path)
   const [exitRequested,setExitRequested] = useState(false)
-  const profileName = readDemo(demoContactKey,{})?.name || 'Adam Zafran'
+  const profileName = readDemo(demoContactKey,{})?.name || sampleName
   const firstName = profileName.trim().split(/\s+/)[0]
   const home = path==='/home'
   const accountView = tabIndex >= 0
@@ -307,7 +313,7 @@ export default function App({preview=false}) {
         <button className="icon-button home-notifications" aria-label="Notifications" onClick={()=>go('/inbox')}><Icon name="bell" size={21}/></button>
       </header>
       <div className="hero">
-      <div className="hero-content"><div className="home-balance"><small>Available balance</small><span className="balance-number">{hidden?'RM ••••••':money(balance)}</span><div className="home-account-visibility"><small>Account 0000 0000 4812</small><BalanceToggle hidden={hidden} toggle={()=>setHidden(!hidden)}/></div></div></div>
+      <div className="hero-content"><div className="home-balance"><small>Available balance</small><span className="balance-number">{hidden?'RM ••••••':money(balance)}</span><div className="home-account-visibility"><small>{'Account 0000 0000 ' + accountEnding}</small><BalanceToggle hidden={hidden} toggle={()=>setHidden(!hidden)}/></div></div></div>
       </div>
     </> : (path==='/'||path==='/welcome'||path==='/login'||path==='/login/password'||path==='/login/welcome')?null:<header className={'page-header '+(top?'hub':'')+(companionHome && compactHeader?' compact':'')}>{!top&&<button className="icon-button" aria-label="Back" onClick={back}><Icon name="back"/></button>}{companionHome&&compactHeader&&companionSummary?<div className="companion-compact-prayer" aria-label="Muslim Companion, next prayer">
       <span><b>{companionSummary.name}</b> <strong>{companionSummary.time}</strong></span>
@@ -445,13 +451,15 @@ export default function App({preview=false}) {
       <p className="planning-note">Select a completed transaction to view or download its PDF receipt.</p>
       <RecordRows items={posted} open={row=>go('/receipts/'+row.id)}/>
     </section>}
-    {zakat&&<Zakat records={records} balance={balance} go={go} onPay={({id,institution,type,amount})=>{
+    {zakat&&<ErrorBoundary><Zakat records={records} balance={balance} go={go} onPay={({id,institution,type,amount})=>{
       const date = today()
       setRecords(previous=>settle(previous,{id,name:institution,category:'Zakat',zakatType:type,amount:-amount,date,status:'Successful'}))
-    }}/>}
-    {!zakat&&!access&&!home&&!transfer&&!result&&!receipt&&!detail&&path!=='/account'&&path!=='/account/transactions'&&path!=='/profile'&&!profileSection&&!path.startsWith('/inbox')&&!path.startsWith('/account/')&&path!=='/profile/cards'&&!path.startsWith('/profile/cards/')&&<Extras key={path} path={path} dark={dark} account={shownAccount} records={everyday} onSpend={spend} onGive={({id,name,giftType,cause,amount})=>{bus.emit('give',{id,name,cause,amount});setRecords(previous=>settle(previous,{id,name,category:'Giving',giftType,cause,amount:-amount,date:today(),status:'Successful'}))}} onCredit={(amount,name='Cashback',category='Income')=>{bus.emit('credit',{name,category,amount});setRecords(previous=>settle(previous,{id:crypto.randomUUID(),name,category,amount,date:today(),status:'Successful'}))}} onCompanionSummary={setCompanionSummary} go={go} balance={balance} newTransfer={newTransfer} onPayment={(id,amount,status,name='Campus Bookshop')=>{setRecords(previous=>settle(previous,{id,name,amount:-amount,category:name==='Campus Bookshop'?'Education':'Payments',date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),status}));go('/pay/result/'+id,true)}}/>}
+    }}/></ErrorBoundary>}
+    {!zakat&&!access&&!home&&!transfer&&!result&&!receipt&&!detail&&path!=='/account'&&path!=='/account/transactions'&&path!=='/profile'&&!profileSection&&!path.startsWith('/inbox')&&!path.startsWith('/account/')&&path!=='/profile/cards'&&!path.startsWith('/profile/cards/')&&<ErrorBoundary key={path}><Extras path={path} dark={dark} account={shownAccount} records={everyday} onSpend={spend} onGive={({id,name,giftType,cause,amount})=>{bus.emit('give',{id,name,cause,amount});setRecords(previous=>settle(previous,{id,name,category:'Giving',giftType,cause,amount:-amount,date:today(),status:'Successful'}))}} onCredit={(amount,name='Cashback',category='Income')=>{bus.emit('credit',{name,category,amount});setRecords(previous=>settle(previous,{id:crypto.randomUUID(),name,category,amount,date:today(),status:'Successful'}))}} onCompanionSummary={setCompanionSummary} go={go} balance={balance} newTransfer={newTransfer} onPayment={(id,amount,status,name='Campus Bookshop')=>{setRecords(previous=>settle(previous,{id,name,amount:-amount,category:name==='Campus Bookshop'?'Education':'Payments',date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),status}));go('/pay/result/'+id,true)}}/></ErrorBoundary>}
     </main>
     </div>
+    <PaymentProcessingHost/>
+
     <ScreenSkeleton key={path} path={path} skip={!!access||isEmbed||path==='/'||path.startsWith('/account/insights')}/>
     {!access&&(isPreview||canUseApp())&&(!transfer || step!=='authorise')&&!result&&<nav className="footer" aria-label="Main navigation">{tabs.map(([label,icon,slug=label.toLowerCase()])=>{if(slug==='pay')return <PayTabButton key={label} selected={active===slug} onTap={()=>selectNav(slug)} go={go}/>;return <button key={label} className={(slug==='pay'?'pay-tab ':'')+(active===slug?'selected':'')} aria-current={active===slug?'page':undefined} onClick={()=>selectNav(slug)}><span>{slug==='pay'?<img src="/masrif/pay-tab.svg" width="48" height="48" alt=""/>:<Icon name={icon}/>}</span>{label}</button>})}</nav>}
     </div>
@@ -459,31 +467,3 @@ export default function App({preview=false}) {
     </div>
   </div>
 }
-
-const homeUpdates = [
-  ['Student account','Your student card comes with its own account.','new-student-account','/modules/id'],
-  ['Pay at cashier','Show your code and pay at the counter.','new-cashier','/pay/code'],
-  ['Zakat','Calculate and pay your zakat.','new-zakat','/modules/zakat'],
-]
-function HomeUpdates({go}) {
- const [current,setCurrent] = useState(0)
- return <section className="home-updates" aria-labelledby="home-updates-title">
-   <h2 id="home-updates-title">What’s New?</h2>
-   <div className="home-update-track" onScroll={event=>setCurrent(Math.round(event.currentTarget.scrollLeft/(event.currentTarget.clientWidth+10)))}>
-     {homeUpdates.map(([title,text,art,target])=><button type="button" className="home-update-card" key={target} style={{backgroundImage:'linear-gradient(90deg,#07153ab3 40%,#07153a00 78%),url(/banners/'+art+'.webp)'}} onClick={()=>go(target)}>
-       <span className="home-update-copy"><strong>{title}</strong><small>{text}</small></span>
-     </button>)}
-   </div>
-   <div className="home-update-dots" aria-hidden="true">{homeUpdates.map(([title],index)=><i key={title} data-on={index===current||undefined}/>)}</div>
- </section>
-}
-
-function BalanceToggle({hidden,toggle}) {
- const label=hidden?'Show balance':'Hide balance'
- return <button className="text-button balance-toggle" onClick={toggle}><Icon name={hidden?'eye':'eyeOff'} size={18}/>{label}</button>
-}
-
-
-
-
-

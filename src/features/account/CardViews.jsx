@@ -1,3 +1,4 @@
+import { sampleName, accountEnding } from '../../lib/sampleUser.js'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { PinSheet } from '../../components/PinSheet'
 import { Button, CloseButton } from '../../components/ui'
@@ -29,7 +30,7 @@ function cardScrollLeft(panel, slot) {
 }
 
 export function CardViews({details, openDetails, done, addCard}) {
-  const cardholder = readDemo(demoContactKey,{})?.name || 'Adam Zafran'
+  const cardholder = readDemo(demoContactKey,{})?.name || sampleName
   const [cards] = useState(readCards)
   const [initialIndex] = useState(()=>Math.max(0,cards.findIndex(card=>card.id===sessionStorage.getItem(selectedCardKey))))
   const [selectedIndex, setSelectedIndex] = useState(initialIndex)
@@ -153,7 +154,7 @@ const cardTypes = [
   {value:'virtual', label:'Virtual debit card'},
   {value:'physical', label:'Physical debit card'},
 ]
-const demoHolder = 'Adam Zafran'
+const demoHolder = sampleName
 const demoAddress = '12 Jalan Contoh, 50480 Kuala Lumpur'
 
 export function AddCard({onDone, onCancel}) {
@@ -197,7 +198,7 @@ export function AddCard({onDone, onCancel}) {
       <dl className="details">
         {review&&<><dt>Card type</dt><dd>{label}</dd></>}
         <dt>Cardholder</dt><dd>{demoHolder}</dd>
-        <dt>Linked account</dt><dd>Atlas Savings •••• 4812</dd>
+        <dt>Linked account</dt><dd>{'Atlas Savings •••• ' + accountEnding}</dd>
         {physical&&<><dt>Demo delivery address</dt><dd>{demoAddress}</dd></>}
       </dl>
       <p>Demo setup. No real card will be issued.</p>

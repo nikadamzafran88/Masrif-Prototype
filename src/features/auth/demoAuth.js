@@ -1,10 +1,11 @@
+import { sampleName } from '../../lib/sampleUser.js'
 export const demoCode = '123456'
 export const savedPinKey = 'masrif-session-demo-pin'
 export const lockKey = 'masrif-session-demo-lock'
 export const demoContactKey = 'masrif-demo-personal-contact'
 
 /* The demo has one person. A different name typed earlier on this device is replaced, so every screen agrees. */
-export const demoName = 'Adam Zafran'
+export const demoName = sampleName
 try {
   const contact = JSON.parse(localStorage.getItem(demoContactKey))
   if (contact?.name && contact.name !== demoName) localStorage.setItem(demoContactKey, JSON.stringify({...contact, name: demoName}))

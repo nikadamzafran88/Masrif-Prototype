@@ -1,3 +1,4 @@
+import { accountEnding } from '../../lib/sampleUser.js'
 import { readDemo } from '../../lib/demoStorage'
 
 export const cashbackKey = 'masrif-demo-cashback'
@@ -40,10 +41,10 @@ export const savingStart = {
   balance: 1325000,
   activity: [
     {id:'s1',title:'Monthly profit credited',detail:'30 Nov 2026 · Saving account',amount:2850},
-    {id:'s2',title:'Deposit from current account',detail:'15 Nov 2026 · Current account •••• 4812',amount:200000},
+    {id:'s2',title:'Deposit from current account',detail:'15 Nov 2026 · Current account •••• ' + accountEnding,amount:200000},
     {id:'s3',title:'Withdrawal to bank account',detail:'2 Nov 2026 · Linked bank account •••• 3345',amount:-50000},
     {id:'s4',title:'Monthly profit credited',detail:'31 Oct 2026 · Saving account',amount:2640},
-    {id:'s5',title:'Deposit from current account',detail:'10 Oct 2026 · Current account •••• 4812',amount:300000},
+    {id:'s5',title:'Deposit from current account',detail:'10 Oct 2026 · Current account •••• ' + accountEnding,amount:300000},
   ],
 }
 

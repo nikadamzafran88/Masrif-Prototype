@@ -1,3 +1,5 @@
+import { accountEnding } from '../../lib/sampleUser.js'
+import { processPayment } from '../../lib/processPayment'
 import { useEffect, useRef, useState } from 'react'
 import { money, parseAmount } from '../../lib/demo'
 import { Button, Icon } from '../../components/ui'
@@ -49,9 +51,11 @@ export function Zakat({records, balance, onPay, go}) {
     if (!canPay || submitted.current) return
     submitted.current = true
     const id = crypto.randomUUID()
-    onPay({id, institution, type, amount})
-    setPaymentId(id)
-    setStep('result')
+    processPayment({amount, name: institution}, () => {
+      onPay({id, institution, type, amount})
+      setPaymentId(id)
+      setStep('result')
+    }, () => { submitted.current = false })
   }
 
   if (step === 'calculator') return <ZakatCalculator draft={calculatorDraft} onBack={()=>setStep('home')} onPay={start}/>
@@ -141,7 +145,7 @@ export function Zakat({records, balance, onPay, go}) {
         <dl className="details">
           <dt>Institution</dt><dd>{institution}</dd>
           <dt>Zakat type</dt><dd>{type}</dd>
-          <dt>Pay from</dt><dd>Atlas Savings •••• 4812</dd>
+          <dt>Pay from</dt><dd>{'Atlas Savings •••• ' + accountEnding}</dd>
           <dt>Total</dt><dd>{money(amount)}</dd>
         </dl>
         <p>{canPay ? 'Demo payment. No real money will move.' : 'Insufficient demo balance.'}</p>

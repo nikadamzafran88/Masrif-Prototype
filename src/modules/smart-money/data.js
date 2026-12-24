@@ -1,3 +1,5 @@
+import { isoDay, addDays } from '../../lib/date.js'
+export { isoDay, addDays, fmt } from '../../lib/date.js'
 import { lessons, paths } from './content.js'
 
 /* SKEB Smart Money: saved progress, badges, titles and challenges.
@@ -23,13 +25,7 @@ export const badges = [
 export const learnerTitle = count => count >= 7 ? 'Champion' : count >= 4 ? 'Achiever' : count >= 2 ? 'Learner' : 'Beginner'
 
 /* ----- dates ----- */
-export const isoDay = (date = new Date()) => {
-  const d = new Date(date)
-  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
-}
-export const addDays = (iso, days) => { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + days); return isoDay(d) }
 export const monthEnd = iso => { const d = new Date(iso + 'T00:00:00'); return isoDay(new Date(d.getFullYear(), d.getMonth() + 1, 0)) }
-export const fmt = iso => new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'}).replace('Sept', 'Sep')
 export const daysBetween = (fromIso, toIso) => Math.round((new Date(toIso + 'T00:00:00') - new Date(fromIso + 'T00:00:00')) / 864e5)
 
 /* ----- progress ----- */

@@ -1,3 +1,4 @@
+import { sampleName, accountEnding } from '../../lib/sampleUser.js'
 import { useLanguage, setLanguage } from '../../i18n'
 import { useState } from 'react'
 import { Button, Icon } from '../../components/ui'
@@ -48,9 +49,9 @@ function ProfileRow({title,detail,onClick,trailing,icon,danger}) {
 export function ProfileMenu({go,dark,applyAppearance}) {
  const [confirmLogout,setConfirmLogout] = useState(false)
  const [role,setRole] = useRole()
- const name = readDemo(demoContactKey,{})?.name || 'Adam Zafran'
+ const name = readDemo(demoContactKey,{})?.name || sampleName
  return <section className="stack profile-menu" aria-label="Profile options">
-   <div className="profile-card"><span className="avatar" aria-hidden="true">{nameInitials(name)}</span><div><h2>{name}</h2><p>Atlas ••4812</p></div></div>
+   <div className="profile-card"><span className="avatar" aria-hidden="true">{nameInitials(name)}</span><div><h2>{name}</h2><p>{'Atlas ••' + accountEnding}</p></div></div>
    {menuGroups.map(([group,rows])=><div className="profile-group" role="group" aria-label={group} key={group}><h3>{group}</h3><div className="profile-list">{rows.map(([label,slug,icon])=><ProfileRow title={label} icon={icon} key={slug} onClick={()=>go('/profile/'+slug)}/>)}</div></div>)}
    <div className="profile-list"><div className="module-row profile-row theme-row"><span className="profile-icon" aria-hidden="true"><Icon name="moon" size={20}/></span><span><strong id="theme-label">Dark mode</strong><small>{dark?'On. Easier on the eyes at night.':'Off. Using the light look.'}</small></span>
      <button type="button" role="switch" className="theme-switch" aria-checked={dark} aria-labelledby="theme-label" onClick={()=>applyAppearance(dark?'Light':'Dark')}><span aria-hidden="true"/></button></div></div>

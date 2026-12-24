@@ -1,3 +1,4 @@
+import { sampleName } from '../../lib/sampleUser.js'
 import { useState } from 'react'
 import { Button } from '../../components/ui'
 import { Dropdown } from '../../components/Dropdown'
@@ -70,7 +71,7 @@ export function Pintar({dark}) {
       <p>Use fictional details for this demo.</p>
       <label>Guardian name<input required maxLength={80} value={draft.guardian} onChange={event=>edit('guardian',event.target.value)}/></label>
       <label>Guardian email<input required type="email" maxLength={100} value={draft.email} onChange={event=>edit('email',event.target.value)}/></label>
-      <Button type="button" kind="secondary" onClick={()=>setDraft(previous=>({...previous,guardian:'Adam Zafran',email:'adam@example.test'}))}>Use sample guardian</Button>
+      <Button type="button" kind="secondary" onClick={()=>setDraft(previous=>({...previous,guardian:sampleName,email:'adam@example.test'}))}>Use sample guardian</Button>
       <Button type="submit" disabled={!draft.guardian.trim()||!draft.email.trim()}>Continue</Button>
     </form>
   </FlowStep>

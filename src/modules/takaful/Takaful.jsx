@@ -1,3 +1,6 @@
+import { sampleName } from '../../lib/sampleUser.js'
+import { alertsOn } from '../../features/profile/alerts'
+import { processPayment } from '../../lib/processPayment'
 import { useRef, useState } from 'react'
 import { canPay } from '../../lib/payments'
 import { Button, Icon } from '../../components/ui'
@@ -21,7 +24,6 @@ import './Takaful.css'
 /* SKEB Takaful: plans, buying, certificates and claims.
    Everything about price, wording and decisions would come from a licensed operator; here it is sample content. */
 
-const alertsOn = () => localStorage.getItem('masrif-demo-programmes') !== 'false'
 const blankForm = {forWhom: 'myself', childName: '', age: '', student: false, tripIndex: 0, tripStart: '', destination: '', frequency: 'Yearly', nominee: '', relationship: '', agree: false, truth: false}
 const renewSoon = 60
 const renewUrgent = 14
@@ -70,7 +72,7 @@ export function Takaful({go, balance = 0, onSpend}) {
   const forChild = !education && form.forWhom === 'child'
   const buySteps = plan?.trip ? ['who', 'trip', 'quote', 'nominee', 'pay'] : ['who', 'quote', 'nominee', 'pay']
   const current = buySteps[step]
-  const covered = forChild ? form.childName.trim() + ' (child)' : 'Adam Zafran'
+  const covered = forChild ? form.childName.trim() + ' (child)' : sampleName
   const childRow = education ? [['Education fund for', form.childName.trim()]] : []
   const age = Number(form.age)
   const annual = plan ? quote(plan, age, form.tripIndex) : 0
@@ -113,14 +115,16 @@ export function Takaful({go, balance = 0, onSpend}) {
     const today = isoDay()
     const validFrom = plan.trip ? form.tripStart : today
     const validUntil = plan.trip ? addDays(form.tripStart, tripPrices[form.tripIndex][2] - 1) : addYear(today)
-    const entry = {id, planId: plan.id, holder: 'Adam Zafran', insured: forChild ? form.childName.trim() + ' (child)' : '', forWhom: forChild ? 'My child' : 'Myself', child: education ? form.childName.trim() : '', age,
+    const entry = {id, planId: plan.id, holder: sampleName, insured: forChild ? form.childName.trim() + ' (child)' : '', forWhom: forChild ? 'My child' : 'Myself', child: education ? form.childName.trim() : '', age,
       validFrom, validUntil, frequency: plan.trip ? 'Single trip' : form.frequency, contribution: payNow, annualContribution: annual,
       nominee: {name: form.nominee.trim(), relationship: form.relationship}, destination: plan.trip ? form.destination.trim() : '', cancelled: false, bought: today}
-    onSpend({id: crypto.randomUUID(), name: operator.name, category: 'Takaful', amount: payNow, plan: plan.name, certificate: id})
-    save({...store, policies: [entry, ...store.policies]})
-    if (alertsOn()) addDemoAlert('Updates', 'Takaful cover confirmed', plan.name + ' · ' + id)
-    setBought(entry)
-    setPage('done')
+    processPayment({amount: payNow, name: operator.name}, () => {
+      onSpend({id: crypto.randomUUID(), name: operator.name, category: 'Takaful', amount: payNow, plan: plan.name, certificate: id})
+      save({...store, policies: [entry, ...store.policies]})
+      if (alertsOn()) addDemoAlert('Updates', 'Takaful cover confirmed', plan.name + ' · ' + id)
+      setBought(entry)
+      setPage('done')
+    })
   }
   const goBack = step === 0 ? () => setPage('plan') : () => { setError(''); setProblems({}); setStep(step - 1) }
 
@@ -129,11 +133,13 @@ export function Takaful({go, balance = 0, onSpend}) {
     const from = daysUntil(current.validUntil) < 0 ? isoDay() : addDays(current.validUntil, 1)
     const amount = current.annualContribution || current.contribution
     { const check = canPay({amount, balance}); if (!check.ok) { setError(check.reason); return } }
-    onSpend({id: crypto.randomUUID(), name: operator.name, category: 'Takaful', amount, plan: planById(current.planId).name, certificate: current.id})
-    save({...store, policies: store.policies.map(item => item.id === current.id ? {...item, validFrom: daysUntil(item.validUntil) < 0 ? from : item.validFrom, validUntil: addYear(from), contribution: amount} : item)})
-    if (alertsOn()) addDemoAlert('Updates', 'Takaful cover renewed', current.id)
-    setError('')
-    setPage('policy')
+    processPayment({amount, name: operator.name}, () => {
+      onSpend({id: crypto.randomUUID(), name: operator.name, category: 'Takaful', amount, plan: planById(current.planId).name, certificate: current.id})
+      save({...store, policies: store.policies.map(item => item.id === current.id ? {...item, validFrom: daysUntil(item.validUntil) < 0 ? from : item.validFrom, validUntil: addYear(from), contribution: amount} : item)})
+      if (alertsOn()) addDemoAlert('Updates', 'Takaful cover renewed', current.id)
+      setError('')
+      setPage('policy')
+    })
   }
   function cancel() {
     save({...store, policies: store.policies.map(item => item.id === policy.id ? {...item, cancelled: true, cancelledOn: isoDay()} : item)})

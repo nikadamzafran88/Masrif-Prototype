@@ -36,7 +36,7 @@
 .sm-game h2 { font-size: 1.05rem; }
 .sm-game small { color: var(--muted); line-height: 1.4; }
 .sm-game button { flex: none; min-width: 80px; min-height: 44px; border: 0; border-radius: 99px; background: var(--accent); color: #fff; font: inherit; font-weight: 800; }
-.dark .sm-game button { color: #0a192f; }
+.dark .sm-game button { color: var(--skeb-night); }
 
 .sm-shelf { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px; border-radius: 18px; border: 1px solid var(--line); background: var(--soft); color: var(--ink); text-align: left; font: inherit; }
 .sm-shelf > span:nth-child(2) { display: grid; gap: 2px; flex: 1 1 8rem; min-width: 0; }
@@ -69,7 +69,7 @@
 .sm-trail small { color: var(--muted); }
 .sm-trail li[data-state="next"] button { border-color: var(--accent); background: var(--tint); }
 .sm-trail li[data-state="next"] b { background: var(--accent); border-color: var(--accent); color: #fff; }
-.dark .sm-trail li[data-state="next"] b { color: #0a192f; }
+.dark .sm-trail li[data-state="next"] b { color: var(--skeb-night); }
 .sm-trail li[data-state="done"] b { background: var(--green-bg); border-color: transparent; color: var(--green); }
 
 .sm-heading { display: grid; gap: 4px; }
@@ -112,7 +112,7 @@
 .sm-presets { display: flex; gap: 8px; }
 .sm-presets button { flex: 1 1 0; min-height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--soft); color: var(--ink); font-weight: 700; }
 .sm-presets button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-.dark .sm-presets button[aria-pressed="true"] { color: #0a192f; }
+.dark .sm-presets button[aria-pressed="true"] { color: var(--skeb-night); }
 
 /* Focus moved by the screen is not a control, so it needs no ring. Controls keep a clear one. */
 .sm [tabindex="-1"]:focus { outline: none; }

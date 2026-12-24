@@ -1,12 +1,8 @@
+import { addDays, fmt } from '../../lib/date.js'
+export { isoDay, addDays, fmt } from '../../lib/date.js'
 /* SKEB Education Fund rules: eligibility matching, application decision, progress over time and the disbursement schedule.
    Pure functions so they can be tested without the screens. Money is in sen. */
 
-export const isoDay = (date = new Date()) => {
-  const d = new Date(date)
-  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
-}
-export const fmt = iso => new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'}).replace('Sept', 'Sep')
-export const addDays = (iso, days) => { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + days); return isoDay(d) }
 export const daysLeft = (programme, today) => Math.round((new Date(programme.deadline + 'T00:00:00') - new Date(today + 'T00:00:00')) / 86400000)
 
 /* Compares a student's profile with a programme's rules and says why not when it does not fit. */

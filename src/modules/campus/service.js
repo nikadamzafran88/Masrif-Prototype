@@ -1,12 +1,9 @@
 /* SKEB Campus rules: opening hours, menus with merchant edits, pickup times, the order stages, refunds, sales and the activity record.
    Pure functions that take the time as milliseconds, so they can be tested without the screens. Money is in sen. */
 
+export { isoDay } from '../../lib/date.js'
 import { finals, stageSeconds, stages } from './data.js'
 
-export const isoDay = (date = new Date()) => {
-  const d = new Date(date)
-  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
-}
 export const minutesOf = clock => Number(clock.slice(0, 2)) * 60 + Number(clock.slice(3, 5))
 export const clockOf = minutes => String(Math.floor(minutes / 60) % 24).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0')
 export const minuteNow = now => { const d = new Date(now); return d.getHours() * 60 + d.getMinutes() }

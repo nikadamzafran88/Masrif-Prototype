@@ -3,6 +3,7 @@ import { Button, CloseButton, Icon } from '../../components/ui'
 import { money } from '../../lib/demo'
 import { storedDemoPin } from '../../features/auth/demoAuth'
 import { CodeScreen } from '../../features/auth/AccessFlow'
+import { PaymentProcessing } from '../../components/PaymentProcessing'
 import { ModuleBanner } from '../banner'
 import { ProductArt } from './Art'
 import { applyPromo, halalStatus, percentOff, productRating, promos, unitPrice } from './data'
@@ -64,19 +65,20 @@ export function PaySheet({shop, total, count, method, balance, close, paid, rows
   const done = useRef(false)
   const [tries, setTries] = useState(0)
   const locked = tries >= 5
+  const [busy, setBusy] = useState(false)
   useEffect(() => {
     const element = dialog.current, previous = document.activeElement
     element.showModal()
     return () => { element.close(); if (previous?.isConnected) previous.focus() }
   }, [])
-  const finish = () => { if (done.current) return; done.current = true; paid() }
+  const finish = () => { if (done.current) return; done.current = true; setBusy(true) }
   const list = rows || [['Items', count], ['You get it by', method === 'Delivery' ? 'Delivery' : 'Pickup'], ['From', 'Current account, ' + money(balance)]]
-  return <dialog ref={dialog} className="sheet mk mk-pinfull" aria-label="Confirm payment" onCancel={event => { event.preventDefault(); close() }}>
-    <CodeScreen heading="Confirm payment" description={'Enter your PIN to pay ' + money(total) + ' to ' + shop + '.'} expected={storedDemoPin()}
+  return <dialog ref={dialog} className="sheet mk mk-pinfull" aria-label="Confirm payment" onCancel={event => { event.preventDefault(); if (!busy) close() }}>
+    {busy ? <PaymentProcessing amount={total} name={shop} onDone={({run}) => run ? paid() : close()}/> : <CodeScreen heading="Confirm payment" description={'Enter your PIN to pay ' + money(total) + ' to ' + shop + '.'} expected={storedDemoPin()}
       locked={locked} attemptsLeft={5 - tries} onIncorrect={() => setTries(value => value + 1)} onSuccess={finish} onBiometric={finish} onBack={close}
       notice={locked ? 'Too many wrong tries. Go back and try again.' : undefined}
       biometricTitle="Pay with Face ID" biometricText={'Preview of confirming ' + money(total) + ' to ' + shop + ' with Face ID.'}
-      footer={<dl className="details mk-pinrows">{list.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>}/>
+      footer={<dl className="details mk-pinrows">{list.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>}/>}
   </dialog>
 }
 

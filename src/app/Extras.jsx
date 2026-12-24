@@ -1,23 +1,30 @@
-﻿import { PayViews } from '../features/pay/PayViews'
+import { lazy, Suspense } from 'react'
+import { PayViews } from '../features/pay/PayViews'
 
 
 import { Button, Icon } from '../components/ui'
 import { ModuleLanding } from '../modules/ModuleLanding'
 import { Cashback, RewardDelivery, Rewards } from '../features/rewards/Rewards'
 import { Saving } from '../features/rewards/Saving'
-import { Islamic } from '../modules/islamic/Islamic'
+// Module styles load up front, in this order, so the cascade stays the same while their code loads on demand.
+import '../components/PaymentProcessing.css'
+import '../modules/banner.css'
+import '../modules/native.css'
+import '../modules/market/Market.css'
+import '../modules/islamic/Islamic.css'
 import '../modules/ux.css'
+import '../features/apply/Applications.css'
+import '../modules/takaful/Takaful.css'
+import '../modules/family/Family.css'
+import '../modules/education-fund/EducationFund.css'
+import '../modules/id/Id.css'
+import '../modules/id/StudentCard.css'
+import '../modules/campus/Campus.css'
+import '../modules/smart-money/SmartMoney.css'
+import '../modules/smart-money/explore.css'
+import '../modules/smart-money/garden.css'
+import '../modules/business/Business.css'
 import { ExternalLink } from '../components/ExternalLink'
-import { Takaful } from '../modules/takaful/Takaful'
-import { Family } from '../modules/family/Family'
-import { Fund } from '../modules/education-fund/Fund'
-import { Id } from '../modules/id/Id'
-import { Campus } from '../modules/campus/Campus'
-import { SmartMoney } from '../modules/smart-money/SmartMoney'
-import { Market } from '../modules/market/Market'
-import { Business } from '../modules/business/Business'
-import { ApplyAccount, ApplyBusinessCard, ApplyCard } from '../features/apply/Applications'
-import { CompanionTool } from '../modules/companion/CompanionTools'
 import { CompanionPrayerHeader } from '../modules/companion/CompanionPrayerHeader'
 
 import { modules, tools, companion } from './routes'
@@ -25,7 +32,27 @@ import { visibleModules, canSee } from './roles'
 import { FeatureTrays } from '../components/FeatureTrays'
 import { useRole } from './useRole'
 
-export function Extras({account,path,go,balance,newTransfer,onPayment,dark=false,onCompanionSummary,records=[],onCredit,onGive,onSpend}) {
+const Islamic = lazy(() => import('../modules/islamic/Islamic').then(module => ({default: module.Islamic})))
+const Takaful = lazy(() => import('../modules/takaful/Takaful').then(module => ({default: module.Takaful})))
+const Family = lazy(() => import('../modules/family/Family').then(module => ({default: module.Family})))
+const Fund = lazy(() => import('../modules/education-fund/Fund').then(module => ({default: module.Fund})))
+const Id = lazy(() => import('../modules/id/Id').then(module => ({default: module.Id})))
+const Campus = lazy(() => import('../modules/campus/Campus').then(module => ({default: module.Campus})))
+const SmartMoney = lazy(() => import('../modules/smart-money/SmartMoney').then(module => ({default: module.SmartMoney})))
+const Market = lazy(() => import('../modules/market/Market').then(module => ({default: module.Market})))
+const Business = lazy(() => import('../modules/business/Business').then(module => ({default: module.Business})))
+const ApplyAccount = lazy(() => import('../features/apply/Applications').then(module => ({default: module.ApplyAccount})))
+const ApplyBusinessCard = lazy(() => import('../features/apply/Applications').then(module => ({default: module.ApplyBusinessCard})))
+const ApplyCard = lazy(() => import('../features/apply/Applications').then(module => ({default: module.ApplyCard})))
+const CompanionTool = lazy(() => import('../modules/companion/CompanionTools').then(module => ({default: module.CompanionTool})))
+
+const loading = <div className="stack" role="status"><span className="sr-only">Loading</span></div>
+
+export function Extras(props) {
+ return <Suspense fallback={loading}><Screen {...props}/></Suspense>
+}
+
+function Screen({account,path,go,balance,newTransfer,onPayment,dark=false,onCompanionSummary,records=[],onCredit,onGive,onSpend}) {
  const [role] = useRole()
  if(path.startsWith('/modules/')&&!canSee(role,path.split('/')[2])) return <div className="stack"><p className="notice">This feature is not available for your role. You can change your role in Profile.</p><Button onClick={()=>go('/modules')}>Back to features</Button></div>
  if(path==='/modules') return <FeatureTrays list={visibleModules(modules,role)} go={go} dark={dark}/>

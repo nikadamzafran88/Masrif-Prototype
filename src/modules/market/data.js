@@ -1,3 +1,5 @@
+import { isoDay, addDays } from '../../lib/date.js'
+export { isoDay, addDays, fmt } from '../../lib/date.js'
 /* SKEB Market: shops, products, halal certificate check, prices, promotions and orders.
    Every shop, product, certificate and review below is sample content. A real launch checks certificates
    against the certifying body and vets sellers first. Money is in sen. */
@@ -108,11 +110,6 @@ export const sellerStatuses = ['New', 'Accepted', 'Packed', 'Completed']
 export const nextSellerAction = status => ({New: 'Accept order', Accepted: 'Mark as packed', Packed: 'Mark as completed'})[status] || ''
 
 /* ----- dates ----- */
-export const isoDay = (date = new Date()) => {
-  const d = new Date(date)
-  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
-}
-export const fmt = iso => new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'}).replace('Sept', 'Sep')
 
 /* ----- shops and products ----- */
 export const weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -241,7 +238,6 @@ export function browseProducts(store, {query = '', category = 'All', sort = 'Rec
 
 /* ----- escrow: SKEB holds the payment until the buyer confirms, or until the protection window ends ----- */
 export const escrowDays = 15
-export const addDays = (iso, days) => { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + days); return isoDay(d) }
 export const releaseDate = order => addDays(order.date, escrowDays)
 export function escrowOf(order, today = isoDay()) {
   if (order.escrow === 'refunded' || order.escrow === 'released') return order.escrow

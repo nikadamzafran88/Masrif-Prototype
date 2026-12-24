@@ -23,7 +23,7 @@
 .isl-presets { display: flex; gap: 8px; flex-wrap: wrap; }
 .isl-presets button { flex: 1 1 0; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--soft); color: var(--ink); font-weight: 700; }
 .isl-presets button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-.dark .isl-presets button[aria-pressed="true"] { color: #0a192f; }
+.dark .isl-presets button[aria-pressed="true"] { color: var(--skeb-night); }
 .isl-plan-actions { display: grid; gap: 2px; justify-items: end; }
 .isl-total { justify-items: center; text-align: center; gap: 2px; }
 .isl-total strong { font-size: 1.8rem; font-variant-numeric: tabular-nums; }
@@ -124,9 +124,9 @@
 .isl-hl-track { gap: 0; border-radius: 0; }
 .isl-hl-slide { position: relative; border-radius: 0; background: var(--band); }
 .isl-hl-slide img { height: 290px; object-position: bottom; }
-.isl-hl-slide span { position: absolute; left: 0; top: 6px; max-width: 68%; padding: 0 0 0 24px; color: #0b246e; }
+.isl-hl-slide span { position: absolute; left: 0; top: 6px; max-width: 68%; padding: 0 0 0 24px; color: var(--skeb-navy); }
 .isl-hl-slide strong { font-size: 1.15rem; line-height: 1.25; }
-.isl-hl-slide small { color: #0b246e; min-height: 0; }
+.isl-hl-slide small { color: var(--skeb-navy); min-height: 0; }
 .isl-hl-slide:focus-visible { outline-offset: -4px; }
 .isl-hl-dots { position: absolute; left: 0; right: 0; bottom: 0; }
 .isl-hl-dots button::before { background: #fff; opacity: .7; }
@@ -159,7 +159,7 @@
 .app.dark .module-flow.isl .isl-zakat .isl-zakat-status { color: #fff; }
 .app.dark .isl-zakat-main:focus-visible, .app.dark .isl-zakat-more:focus-visible { outline-color: #fff; }
 /* navy like the other main buttons, so the one action stands out on mint */
-.isl-zakat-main { background: #0B246E; color: #fff; }
+.isl-zakat-main { background: var(--skeb-navy); color: #fff; }
 .isl-zakat-main:active { background: #081B54; }
 .app.dark .isl-zakat-main { background: #3157C9; }
 /* the dots are big enough to tap */

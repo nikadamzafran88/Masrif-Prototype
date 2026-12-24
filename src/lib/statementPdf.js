@@ -1,3 +1,4 @@
+import { accountEnding } from './sampleUser.js'
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib'
 import { money } from './demo'
 import { t } from '../i18n'
@@ -29,7 +30,7 @@ export async function makeStatementPdf(statement,logoBytes) {
    drawLogo(page,logo,height-32,width)
    page.drawText(receiptBrand,{x:(width-regular.widthOfTextAtSize(receiptBrand,11))/2,y:height-90,size:11,font:regular,color:teal})
    page.drawText(t('Account statement'),{x:margin,y:height-133,size:24,font:bold,color:ink})
-   page.drawText(statement.label+'  |  ATLAS Savings Account-i - Account ending 4812',{x:margin,y:height-154,size:10,font:regular,color:muted})
+   page.drawText(statement.label+'  |  ATLAS Savings Account-i - Account ending ' + accountEnding,{x:margin,y:height-154,size:10,font:regular,color:muted})
    y=height-181
    if(first) {
      page.drawRectangle({x:margin,y:y-55,width:width-margin*2,height:55,color:surface})

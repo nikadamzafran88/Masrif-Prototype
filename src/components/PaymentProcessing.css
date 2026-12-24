@@ -1,0 +1,23 @@
+.pay-run { --pay: var(--accent); position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 24px; background: var(--bg); color: var(--ink); text-align: center; outline: none; }
+.pay-run[data-status="Pending"] { --pay: var(--warn); }
+.pay-run[data-status="Failed"] { --pay: var(--red); }
+.mk-pinfull > .pay-run { position: static; flex: 1; }
+.pay-run h2 { margin: 16px 0 8px; font-size: 18px; }
+.pay-run strong { font-size: 26px; }
+.pay-run p { margin: 0; color: var(--muted); }
+.pay-run small { margin-top: 18px; color: var(--muted); font-size: 12px; }
+.pay-ring { display: block; width: 132px; height: 132px; margin: 0 auto; stroke: var(--pay); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.pay-ring-track { opacity: .12; }
+.pay-ring-comet { transform-origin: 60px 60px; animation: pay-spin 1s linear infinite; }
+.pay-ring-pop { transform-origin: 60px 60px; animation: pay-pop .4s ease-out both; }
+.pay-ring-disc { fill: var(--pay); stroke: none; }
+.pay-ring-mark { stroke: var(--bg); stroke-dasharray: 1; animation: pay-draw .35s .2s ease-out both; }
+.pay-ring-burst { transform-origin: 60px 60px; stroke-width: 4; animation: pay-burst .6s .25s ease-out both; }
+@keyframes pay-spin { to { transform: rotate(360deg); } }
+@keyframes pay-pop { from { transform: scale(.7); } 60% { transform: scale(1.1); } to { transform: scale(1); } }
+@keyframes pay-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes pay-burst { from { opacity: 0; transform: scale(.7); } 30% { opacity: 1; } to { opacity: 0; transform: scale(1.18); } }
+@media (prefers-reduced-motion: reduce) {
+  .pay-ring-comet, .pay-ring-pop, .pay-ring-mark { animation: none; }
+  .pay-ring-burst { display: none; }
+}

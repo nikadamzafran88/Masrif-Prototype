@@ -277,7 +277,7 @@
 
 
 .app[data-screen="modules/companion"] {
-  --companion-gradient: linear-gradient(90deg,#0a2e81,#0f3181);
+  --companion-gradient: linear-gradient(90deg,var(--skeb-blue-deep),var(--skeb-blue));
 }
 .app[data-screen="modules/companion"] .screen-status { background: var(--companion-gradient); }
 .app[data-screen="modules/companion"] .page-header {
@@ -379,7 +379,7 @@
   aspect-ratio: 1;
   border: 0;
   border-radius: 50%;
-  background: linear-gradient(135deg,#0a2e81,#0f3181);
+  background: linear-gradient(135deg,var(--skeb-blue-deep),var(--skeb-blue));
   color: white;
   touch-action: manipulation;
 }
@@ -436,7 +436,7 @@
   left: calc(50% - 11px);
   width: 22px;
   height: 34%;
-  background: linear-gradient(var(--accent),#0f3181);
+  background: linear-gradient(var(--accent),var(--skeb-blue));
   clip-path: polygon(50% 0,100% 84%,50% 70%,0 84%);
 }
 .qibla-degree {
@@ -458,8 +458,8 @@
 .qibla-controls output { color: var(--accent); font-weight: 750; font-variant-numeric: tabular-nums; }
 .qibla-controls input[type="range"] { padding: 0; min-height: 34px; accent-color: var(--accent); cursor: pointer; }
 
-.app[data-access] { --access-panel: #e6f1ff; --access-line: #dbe3ee; --access-key: #eef2f7; }
-.app.dark[data-access] { --bg: #0a192f; --access-panel: #0e2049; --access-line: #2f3b4f; --access-key: #1f293a; }
+.app[data-access] { --access-panel: var(--skeb-ice); --access-line: #dbe3ee; --access-key: #eef2f7; }
+.app.dark[data-access] { --bg: var(--skeb-night); --access-panel: #0e2049; --access-line: #2f3b4f; --access-key: #1f293a; }
 .app[data-access] .app-scroll { display: flex; flex-direction: column; }
 .app[data-access] .screen-status { flex: none; min-height: 46px; height: 46px; padding-inline: 21px; }
 .app[data-access] .page-header { flex: none; padding: 0 21px 14px; }
@@ -660,7 +660,7 @@ label.access-option { min-height: 52px; justify-content: flex-start; }
   --bg: #f8fafc;
   --ink: #0f172a;
   --muted: #475569;
-  --accent: #0b246e;
+  --accent: var(--skeb-navy);
   --line: #e2e8f0;
   --red-bg: #fbeaec;
   --red: #9c3b40;
@@ -852,7 +852,6 @@ label.access-option { min-height: 52px; justify-content: flex-start; }
 .payment-code-layout .demo-code img { display: block; width: min(302px,100%); height: auto; border-radius: 8px; }
 .payment-code-layout > p { color: var(--muted); font-size: .9rem; }
 .pay-download { display: grid; place-items: center; text-decoration: none; }
-.payment-processing { min-height: 240px; place-content: center; justify-items: center; }
 
 
 .app[data-screen="pay"] .pay-actions .mode {

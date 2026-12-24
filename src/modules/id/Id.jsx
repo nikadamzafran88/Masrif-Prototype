@@ -1,3 +1,5 @@
+import { sampleName } from '../../lib/sampleUser.js'
+import { alertMe } from '../../features/profile/alerts'
 import { useEffect, useRef, useState } from 'react'
 import { canPay } from '../../lib/payments'
 import { Button, Icon } from '../../components/ui'
@@ -5,7 +7,6 @@ import { FlowDetails } from '../../components/FeatureFlow'
 import { Steps } from '../../features/apply/Applications'
 import { readDemo } from '../../lib/demoStorage'
 import { demoContactKey } from '../../features/auth/demoAuth'
-import { addDemoAlert } from '../../features/profile/profileDemo'
 import { usePaymentCode } from '../../lib/paymentCodes'
 import { money } from '../../lib/demo'
 import { bus } from '../../app/events'
@@ -30,8 +31,6 @@ import { StudentCard } from './StudentCard'
    and register for events. The school, the readers and the token check are simulated on this device.
    List and card styles (rw-*) come from Rewards.css, which loads with the app. */
 
-const alertsOn = () => localStorage.getItem('masrif-demo-programmes') !== 'false'
-const alertMe = (title, text) => { if (alertsOn()) addDemoAlert('Updates', title, text) }
 const loadStore = () => ({...idStart, ...readDemo(idKey, idStart)})
 const stages = ['Your details', 'Photo', 'Account', 'Review']
 const stateText = {pending: 'Being confirmed', active: 'Active', lost: 'Reported lost', expired: 'Expired'}
@@ -71,7 +70,7 @@ export function Id({go, balance = 0, onSpend}) {
   const [paying, setPaying] = useState(false)
   const [scanId, setScanId] = useState('')
   const storeRef = useRef(store)
-  const name = readDemo(demoContactKey, {})?.name || 'Adam Zafran'
+  const name = readDemo(demoContactKey, {})?.name || sampleName
   const credential = store.credential
   const state = statusOf(credential, now)
   const account = studentAccountOf(store, now)

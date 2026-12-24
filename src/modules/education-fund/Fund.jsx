@@ -1,3 +1,5 @@
+import { alertMe } from '../../features/profile/alerts'
+import { processPayment } from '../../lib/processPayment'
 import { useEffect, useRef, useState } from 'react'
 import { canPay } from '../../lib/payments'
 import { Button, Icon } from '../../components/ui'
@@ -5,7 +7,6 @@ import { Dropdown } from '../../components/Dropdown'
 import { FlowDetails } from '../../components/FeatureFlow'
 import { Page } from '../market/parts'
 import { readDemo } from '../../lib/demoStorage'
-import { addDemoAlert } from '../../features/profile/profileDemo'
 import { money, parseAmount } from '../../lib/demo'
 import { islamicKey, islamicStart } from '../islamic/data'
 import { Eligibility } from '../islamic/Eligibility'
@@ -22,8 +23,6 @@ import './EducationFund.css'
    List and card styles (rw-*) come from Rewards.css, which loads with the app. */
 
 const notifyKey = 'masrif-demo-fund-notified'
-const alertsOn = () => localStorage.getItem('masrif-demo-programmes') !== 'false'
-const alertMe = (title, text) => { if (alertsOn()) addDemoAlert('Updates', title, text) }
 const loadStore = () => ({...fundStart, ...readDemo(fundKey, fundStart)})
 const programmeOf = id => programmes.find(entry => entry.id === id)
 const amountPurposes = ['Tuition', 'Books and devices', 'Living costs', 'Other']
@@ -127,10 +126,12 @@ export function Fund({go, balance = 0, onSpend, onCredit, onGive}) {
     if (value < 1000 || value > 5000000) { setError('Enter an amount from RM 10 to RM 50,000.'); return }
     { const check = canPay({amount: value, balance}); if (!check.ok) { setError(check.reason); return } }
     const id = crypto.randomUUID()
-    onGive({id, name: 'Education Fund · ' + pool, giftType: 'Sponsorship', cause: pool, amount: value})
-    save({...store, sponsorships: [{id, pool, amount: value, date: today}, ...store.sponsorships]})
-    alertMe('Thank you for sponsoring', money(value) + ' · ' + pool)
-    setDone({title: money(value) + ' given', text: 'Thank you. Your gift goes to ' + pool + '.', receipt: id}); setGift(''); setError(''); setPage('done')
+    processPayment({amount: value, name: pool}, () => {
+      onGive({id, name: 'Education Fund · ' + pool, giftType: 'Sponsorship', cause: pool, amount: value})
+      save({...store, sponsorships: [{id, pool, amount: value, date: today}, ...store.sponsorships]})
+      alertMe('Thank you for sponsoring', money(value) + ' · ' + pool)
+      setDone({title: money(value) + ' given', text: 'Thank you. Your gift goes to ' + pool + '.', receipt: id}); setGift(''); setError(''); setPage('done')
+    })
   }
   function requestSponsor(event) {
     event.preventDefault()
@@ -147,10 +148,12 @@ export function Fund({go, balance = 0, onSpend, onCredit, onGive}) {
   function payInvoice() {
     { const check = canPay({amount: invoice.amount, balance}); if (!check.ok) { setError(check.reason); return } }
     const id = crypto.randomUUID()
-    onSpend({id, name: invoice.school + ' · ' + invoice.title, category: 'Fees', amount: invoice.amount, invoiceRef: invoice.id})
-    save({...store, invoices: store.invoices.map(entry => entry.id === invoice.id ? {...entry, paid: true, paidOn: today, recordId: id} : entry)})
-    alertMe('Fee paid', invoice.title + ' · ' + money(invoice.amount))
-    setDone({title: money(invoice.amount) + ' paid', text: invoice.school + ' has been told. Keep the receipt for your records.', receipt: id}); setError(''); setPage('done')
+    processPayment({amount: invoice.amount, name: invoice.school}, () => {
+      onSpend({id, name: invoice.school + ' · ' + invoice.title, category: 'Fees', amount: invoice.amount, invoiceRef: invoice.id})
+      save({...store, invoices: store.invoices.map(entry => entry.id === invoice.id ? {...entry, paid: true, paidOn: today, recordId: id} : entry)})
+      alertMe('Fee paid', invoice.title + ' · ' + money(invoice.amount))
+      setDone({title: money(invoice.amount) + ' paid', text: invoice.school + ' has been told. Keep the receipt for your records.', receipt: id}); setError(''); setPage('done')
+    })
   }
   function saveReferral(entry) {
     const zakat = readDemo(islamicKey, islamicStart)

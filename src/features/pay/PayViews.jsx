@@ -1,3 +1,4 @@
+import { sampleName, accountEnding } from '../../lib/sampleUser.js'
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { extraRecipients, money, parseAmount, savedRecipients } from '../../lib/demo'
@@ -10,6 +11,7 @@ import { cashierCode, receiveCode, usePaymentCode } from '../../lib/paymentCodes
 
 import { PinSheet } from '../../components/PinSheet'
 import { biometricKey } from '../profile/profileDemo'
+import { processPayment } from '../../lib/processPayment'
 import { Skeleton } from '../../components/Skeleton'
 
 const payActions = [['Scan to pay','scan','Pay by scanning a QR code'],['My QR code','receive','Receive funds from others'],['Pay at cashier','code','Present your code at the counter'],['Transfer','transfer','Transfer funds to a bank account'],['Saved recipients','recipients','Manage your frequent payees']]
@@ -57,24 +59,12 @@ export function PaymentAmount({value,change,balance}) {
 /* Transfers are confirmed with the app PIN. A scanned QR payment only needs approving in the app. */
 export function PaymentApproval({name,amount,onSubmit,onCancel,onEdit,rows,transfer=false}) {
  const [status,setStatus]=useState('Successful')
- const [processing,setProcessing]=useState(false)
  const submitted=useRef(false)
- useEffect(()=>{
-   if(!processing) return
-   const timer=setTimeout(()=>onSubmit(status),800)
-   return ()=>clearTimeout(timer)
- },[processing,onSubmit,status])
  function approve() {
    if(submitted.current) return
    submitted.current=true
-   setProcessing(true)
+   processPayment({amount,name,status,records:true,kind:transfer?'transfer':'payment'},onSubmit)
  }
- if(processing) return <div className="result-card payment-processing" role="status">
-   <Skeleton className="payment-result-skeleton"/>
-   <Skeleton className="skeleton-line skeleton-title"/>
-   <h2>{transfer?'Processing transfer':'Processing payment'}</h2>
-   <p>Please do not close the app.</p>
- </div>
  const outcome=<Dropdown className="payment-demo-choice" label="Demo outcome" value={status} onChange={setStatus}
    options={[{value:'Successful',label:'Preview success'},{value:'Pending',label:'Preview pending'},{value:'Failed',label:'Preview failure'}]}/>
  if(transfer) return <section className="stack payment-approval">
@@ -114,7 +104,7 @@ function ScanPayment({balance,go,onPayment}) {
   {amount>balance&&<p className="notice">Amount exceeds the available demo balance.</p>}
   <Button disabled={!valid}>Continue</Button><Button type="button" kind="secondary" onClick={()=>setStage('scan')}>Back to scan</Button>
  </form>
- return <PaymentApproval name={payee} amount={amount} rows={[['Fee',money(0)],['From','Atlas ••4812'],['Date','Today · Demo']]} onEdit={()=>setStage('amount')} onCancel={()=>go('/pay')} onSubmit={status=>{
+ return <PaymentApproval name={payee} amount={amount} rows={[['Fee',money(0)],['From','Atlas ••' + accountEnding],['Date','Today · Demo']]} onEdit={()=>setStage('amount')} onCancel={()=>go('/pay')} onSubmit={status=>{
   if(id.current) return
   id.current=crypto.randomUUID()
   onPayment(id.current,amount,status,payee)
@@ -122,14 +112,14 @@ function ScanPayment({balance,go,onPayment}) {
 }
 
 function ReceiveMoney({dark,account,go}) {
- const ending=account?.number.slice(-4)||'4812'
+ const ending=account?.number.slice(-4)||accountEnding
  const [view,setView]=useState('code')
  const [amount,setAmount]=useState(0)
  const [feedback,setFeedback]=useState('')
  const [custom,setCustom]=useState('')
  const generated=usePaymentCode(receiveCode(amount))
  function change(value) {setAmount(value);setView('code')}
- const card='SKEB demo receiving code\nAdam Zafran · ATLAS •••• '+ending+'\n'+(amount?money(amount):'Open amount')+'\nDemo only. No money will move.'
+ const card='SKEB demo receiving code\n' + sampleName + ' · ATLAS •••• '+ending+'\n'+(amount?money(amount):'Open amount')+'\nDemo only. No money will move.'
  async function share() {
    try {
      const bytes=dataUrlBytes(generated.image)
@@ -146,12 +136,12 @@ function ReceiveMoney({dark,account,go}) {
  }
  const code=<div className="result-card demo-code receive-card">
   <div className="receive-brand-box"><img className="receive-brand-logo" src={dark?'/brand/skeb-white.png':'/brand/skeb-navy.png'} width="96" height="41" alt="SKEB"/></div>
-  <div className="receive-account"><strong>Adam Zafran</strong><small>{amount?'Requested amount · '+money(amount):(account?.student?'ATLAS student account •••• ':'ATLAS account •••• ')+ending}</small></div>
+  <div className="receive-account"><strong>{sampleName}</strong><small>{amount?'Requested amount · '+money(amount):(account?.student?'ATLAS student account •••• ':'ATLAS account •••• ')+ending}</small></div>
   <PaymentCodeDisplay result={generated} label="SKEB demo receiving QR code"/>
   <small>DEMO CODE · No money will move</small>
  </div>
  if(view==='amount') return <div className="stack pay-amount-presets"><h2>Set amount</h2>
-  <div className="module-panel"><strong>Adam Zafran</strong><small>ATLAS account •••• 4812</small></div>
+  <div className="module-panel"><strong>{sampleName}</strong><small>{'ATLAS account •••• ' + accountEnding}</small></div>
   <h3>Select amount (MYR)</h3><div className="preset-options">{[1000,2500,5000].map(value=><Button kind="secondary" key={value} onClick={()=>change(value)}>{money(value)}</Button>)}</div>
   <form className="stack" onSubmit={event=>{event.preventDefault();if(parseAmount(custom))change(parseAmount(custom))}}>
     <label>Custom amount (MYR)<input inputMode="decimal" value={custom} onChange={event=>setCustom(event.target.value)} placeholder="0.00"/></label>
@@ -180,8 +170,8 @@ function CashierCode({onPayment,go}) {
    return ()=>clearInterval(timer)
  },[])
  if(!remaining) return <div className="stack"><div className="result-card"><h2>Your code has expired</h2><p>Generate a fresh code when you are ready to pay.</p></div><div className="module-panel"><h3>What happens next</h3><p>Ask the cashier to scan the new code.</p></div><Button onClick={()=>{const time=Date.now();setNow(time);setExpiry(time+60000)}}>Generate new code</Button></div>
- return <div className="stack payment-code-layout"><p>Let the cashier scan your payment code.</p><div className="result-card demo-code cashier-card"><span className="pay-code-label"><Icon name="scan" size={16}/> Cashier code</span><strong>ATLAS •••• 4812</strong><small>Show only when you are ready to pay</small><PaymentCodeDisplay result={generated} label="Demo cashier QR code"/><small>DEMO CODE · No money will move</small><div className="code-expiry"><small>Expires in {remaining}s</small><progress aria-label="Time left before code expiry" value={remaining} max={60}/></div></div>
-  <Button onClick={()=>{if(previewed.current||Date.now()>=expiry)return;previewed.current=true;onPayment(crypto.randomUUID(),2500,'Successful')}}>Preview successful payment</Button>
+ return <div className="stack payment-code-layout"><p>Let the cashier scan your payment code.</p><div className="result-card demo-code cashier-card"><span className="pay-code-label"><Icon name="scan" size={16}/> Cashier code</span><strong>{'ATLAS •••• ' + accountEnding}</strong><small>Show only when you are ready to pay</small><PaymentCodeDisplay result={generated} label="Demo cashier QR code"/><small>DEMO CODE · No money will move</small><div className="code-expiry"><small>Expires in {remaining}s</small><progress aria-label="Time left before code expiry" value={remaining} max={60}/></div></div>
+  <Button onClick={()=>{if(previewed.current||Date.now()>=expiry)return;previewed.current=true;processPayment({amount:2500,name:merchant,records:true},result=>onPayment(crypto.randomUUID(),2500,result))}}>Preview successful payment</Button>
   <Button kind="secondary" onClick={()=>setExpiry(0)}>Preview code expiry</Button>
   <PayModeDock current="/pay/code" go={go}/>
  </div>

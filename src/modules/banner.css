@@ -1,5 +1,5 @@
 /* Picture header for the new modules. Generated colours per module, then the shared layout. */
-.app { --bi: #0b246e; --bc: #ffffff; }
+.app { --bi: var(--skeb-navy); --bc: #ffffff; }
 .app.dark { --bi: #dce6ff; --bc: #1f3066; }
 .app:has(.mod-banner[data-module="islamic"]) { --band: #CDEFE8; --ba: #2FB5A5; --bs: #FBE3A6; }
 .app.dark:has(.mod-banner[data-module="islamic"]) { --band: #0F3A35; --ba: #3CC9B6; --bs: #8a6d1f; }
@@ -31,8 +31,8 @@
 .mod-bar h1 { margin: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.05rem; line-height: 1.2; font-weight: 800; color: var(--bi); }
 .mod-back button { z-index: 1; }
 .mod-back { position: sticky; top: 58px; z-index: 6; height: 0; }
-.mod-back button { position: absolute; left: 0; top: 0; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 0; background: #ffffffcc; color: #0b246e; box-shadow: 0 1px 4px #07173d26; }
-.app.dark .mod-back button { background: #0a192fcc; color: #e6f1ff; }
+.mod-back button { position: absolute; left: 0; top: 0; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 0; background: #ffffffcc; color: var(--skeb-navy); box-shadow: 0 1px 4px #07173d26; }
+.app.dark .mod-back button { background: #0a192fcc; color: var(--skeb-ice); }
 .mod-back .mod-action { left: auto; right: 0; }
 .mod-back button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .mod-banner { margin: -16px -24px 0; padding: 62px 24px 60px; background: var(--band); display: grid; place-items: center; }

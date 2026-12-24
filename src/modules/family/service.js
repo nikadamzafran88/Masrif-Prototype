@@ -1,14 +1,10 @@
 /* SKEB Family rules: dates, allowance schedule, payment policy check and spending totals.
    Pure functions, so they can be tested without the screens. Money is in sen; spending is stored as a negative amount. */
 
+import { isoDay, addDays } from '../../lib/date.js'
+export { isoDay, addDays, fmt } from '../../lib/date.js'
 import { parseAmount } from '../../lib/demo.js'
 
-export const isoDay = (date = new Date()) => {
-  const d = new Date(date)
-  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
-}
-export const fmt = iso => new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'}).replace('Sept', 'Sep')
-export const addDays = (iso, days) => { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + days); return isoDay(d) }
 
 /* Weekly adds 7 days. Monthly keeps the day of the month, using the last day when the month is shorter (31 Jan runs on 28 Feb). */
 export function nextRun(iso, freq, anchorDay = Number(iso.slice(8))) {

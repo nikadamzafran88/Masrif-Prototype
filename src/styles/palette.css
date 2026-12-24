@@ -1,0 +1,8 @@
+/* SKEB brand colours. They are the same in light and dark mode; themes choose between them. */
+:root {
+  --skeb-navy: #0b246e;
+  --skeb-night: #0a192f;
+  --skeb-blue: #0f3181;
+  --skeb-blue-deep: #0a2e81;
+  --skeb-ice: #e6f1ff;
+}

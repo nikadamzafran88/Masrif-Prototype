@@ -1,3 +1,5 @@
+import { sampleName, accountEnding } from '../../lib/sampleUser.js'
+import { alertsOn } from '../profile/alerts'
 import { useState } from 'react'
 import { Button, Icon } from '../../components/ui'
 import { Dropdown } from '../../components/Dropdown'
@@ -12,8 +14,7 @@ import './Applications.css'
    List and card styles (rw-list, rw-item, rw-bar, rw-done...) come from Rewards.css, which is loaded with the Rewards page. */
 
 const storageKey = 'masrif-demo-applications'
-const alertsOn = () => localStorage.getItem('masrif-demo-programmes')!=='false'
-const holder = {name:'Adam Zafran',mykad:'••••••-••-0000',mobile:'+60 10 000 0000'}
+const holder = {name:sampleName,mykad:'••••••-••-0000',mobile:'+60 10 000 0000'}
 const registeredAddress = {line1:'Unit 8, Jalan Contoh',line2:'',postcode:'50450',city:'Kuala Lumpur',state:'W.P. Kuala Lumpur'}
 
 const readApplications = () => readDemo(storageKey,[])
@@ -144,7 +145,7 @@ const cardTypes = [
   ['physical','Physical debit card','A plastic card delivered to you. Works in shops, online and at ATMs. Card fee RM 10.00.'],
   ['virtual','Virtual debit card','Ready in the app straight away. For online and in-app payments. No fee.'],
 ]
-const linkedAccounts = ['Current account •••• 4812','Saving account •••• 7788']
+const linkedAccounts = ['Current account •••• ' + accountEnding,'Saving account •••• 7788']
 const dailyLimits = ['RM 1,000','RM 3,000','RM 5,000']
 
 export function ApplyCard({go}) {

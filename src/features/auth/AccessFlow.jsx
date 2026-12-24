@@ -1,3 +1,4 @@
+import { sampleName, accountEnding } from '../../lib/sampleUser.js'
 import { useLanguage, setLanguage } from '../../i18n'
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { Banner, Button, CloseButton, Icon } from '../../components/ui'
@@ -5,6 +6,7 @@ import { Dropdown } from '../../components/Dropdown'
 import { isEmbed } from '../../app/embed'
 import { attemptsKey, consentKey, demoCode, demoContactKey, formatMobileDigits, lockKey, normalizeMalaysianMobile, recoveryNoticeKey, savedPinKey, signedInKey, signedOutKey, signupDraftKey, storedDemoPin } from './demoAuth'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { PasswordChecklist } from './PasswordChecklist'
 import { evaluatePassword, maxLength } from '../../lib/passwordRules'
 import { AtlasSupport, PrivacyNoticeButton } from '../profile/PrivacyPages'
 
@@ -13,7 +15,7 @@ import { isNativeApp } from '../../lib/saveFile'
 import { addDemoAlert, biometricKey } from '../profile/profileDemo'
 import { checkDemoCredentials, createDemoCredentials, credentialKey, sampleCredentials, savedCredentials, trustedDeviceKey } from './demoCredentials'
 
-const fixedValues = {mobile:'+60 10 000 0000',name:'Adam Zafran',email:'adam@example.test'}
+const fixedValues = {mobile:'+60 10 000 0000',name:sampleName,email:'adam@example.test'}
 const firstSignInKey = 'masrif-demo-first-sign-in-pending'
 const checkpoints = new Set(['register','otp','details','mykad','selfie','verification','identity-review','address','attention','guardian','consent','credentials','pin','biometrics','funding','pending'].map(step=>step==='register'?'/register':'/register/'+step))
 const states = ['Johor','Kedah','Kelantan','Melaka','Negeri Sembilan','Pahang','Penang','Perak','Perlis','Sabah','Sarawak','Selangor','Terengganu','W.P. Kuala Lumpur','W.P. Labuan','W.P. Putrajaya']
@@ -335,12 +337,12 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
    </AccessStep>
    case '/register/funding': return <AccessStep heading="Activate your Atlas account" footer={<Button onClick={()=>setShowDeposit(true)}>Review initial deposit</Button>}>
      <StatusPanel icon="account" text="Your account is open. Preview the initial deposit to activate it."/>
-     <dl className="details"><dt>Atlas account</dt><dd>•••• 4812</dd><dt>Initial deposit</dt><dd>RM 0.01</dd></dl>
+     <dl className="details"><dt>Atlas account</dt><dd>{'•••• ' + accountEnding}</dd><dt>Initial deposit</dt><dd>RM 0.01</dd></dl>
      <p className="notice">No money will move and your balance stays the same.</p>
    </AccessStep>
    case '/register/complete': return <AccessStep heading="Registration successful" footer={<Button onClick={next('/login')}>Continue to sign in</Button>}>
      <StatusPanel icon="user" text="Your SKEB account is ready."/>
-     <dl className="details"><dt>SKEB ID</dt><dd>SKB-000125</dd><dt>Device</dt><dd>This device</dd><dt>Linked account</dt><dd>Atlas •••• 4812</dd></dl>
+     <dl className="details"><dt>SKEB ID</dt><dd>SKB-000125</dd><dt>Device</dt><dd>This device</dd><dt>Linked account</dt><dd>{'Atlas •••• ' + accountEnding}</dd></dl>
      <Button kind="secondary" onClick={next('/register/tour')}>Take a quick tour</Button>
    </AccessStep>
    case '/register/tour': return <AccessStep heading="Explore SKEB" footer={<Button onClick={next('/login')}>Continue to sign in</Button>}>
@@ -433,7 +435,7 @@ export function AccessFlow({path,go,dark,exitRequested,onCancelExit,onSignInBack
    </dialog>
    {exitRequested&&checkpoints.has(path)&&<ConfirmDialog title="Leave registration?" action="Save and exit" onConfirm={saveAndExit} onCancel={onCancelExit}><p>Your place is saved in this browser tab so you can resume later.</p></ConfirmDialog>}
    {showRestart&&<ConfirmDialog title={copy('Start over?','Mula semula?')} action={copy('Discard draft','Padam draf')} cancelLabel={copy('Cancel','Batal')} onConfirm={restart} onCancel={()=>setShowRestart(false)}><p>{copy('This clears your saved registration progress in this tab.','Kemajuan pendaftaran yang disimpan dalam tab ini akan dipadamkan.')}</p></ConfirmDialog>}
-   {showDeposit&&<ConfirmDialog title="Confirm deposit" action="Simulate deposit" onConfirm={finishRegistration} onCancel={()=>setShowDeposit(false)}><dl className="details"><dt>Amount</dt><dd>RM 0.01</dd><dt>Atlas account</dt><dd>•••• 4812</dd></dl><p>Your balance stays the same.</p></ConfirmDialog>}
+   {showDeposit&&<ConfirmDialog title="Confirm deposit" action="Simulate deposit" onConfirm={finishRegistration} onCancel={()=>setShowDeposit(false)}><dl className="details"><dt>Amount</dt><dd>RM 0.01</dd><dt>Atlas account</dt><dd>{'•••• ' + accountEnding}</dd></dl><p>Your balance stays the same.</p></ConfirmDialog>}
  </>
 }
 
@@ -583,21 +585,6 @@ function RegisterPrompt({onRegister}) {
 }
 
 /* The password checklist: grey until met, green when met, red for unmet rules once the person tries to save. */
-function PasswordChecklist({password,person,attempted}) {
- const rules=evaluatePassword(password,person).filter(rule=>!rule.hidden)
- return <div className="password-rules-box"><strong id="password-rules-title">Password must have</strong>
-  <ul className="password-rules" aria-labelledby="password-rules-title">
-   {rules.map(rule=>{
-     const state=rule.met?'met':attempted?'failed':'idle'
-     return <li key={rule.id} className={state}>
-       <span className="password-rule-mark" aria-hidden="true">{state==='met'?'✓':state==='failed'?'✕':''}</span>
-       <span>{rule.label}</span>
-       <span className="sr-only">{state==='met'?' — done':state==='failed'?' — not met':''}</span>
-     </li>
-   })}
-  </ul></div>
-}
-
 function PasswordStep({mode,username:initialUsername='',person,previous,stored,locked,logo,onBack,onHelp,onRegister,onForgot,onIncorrect,onSuccess}) {
  const signin=mode==='signin'
  const resetting=mode==='reset'
