@@ -10,8 +10,14 @@ export function createBus() {
       return () => handlers.get(type).delete(handler)
     },
     emit(type, detail) {
-      ;[...(handlers.get(type) || [])].forEach(handler => { try { handler(detail) } catch { /* one listener failing must not stop the others */ } })
-    },
+      ;[...(handlers.get(type) || [])].forEach(handler => {
+        try {
+          handler(detail)
+        } catch {
+          /* one listener failing must not stop the others */
+        }
+      })
+    }
   }
 }
 

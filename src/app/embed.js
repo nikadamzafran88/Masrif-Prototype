@@ -8,9 +8,13 @@ export const embedScreen = isEmbed ? params.get('screen') : null
 export function seedDraft(path) {
   if (!path.startsWith('/transfer/')) return {}
   return {
-    id: 'preview-transfer', origin: '/account',
-    bank: 'Bank Muamalat', account: '12345673345',
-    confirmedBank: 'Bank Muamalat', confirmedAccount: '12345673345',
-    amount: '50.00', reference: 'Lunch',
+    id: 'preview-transfer',
+    origin: '/account',
+    bank: 'Bank Muamalat',
+    account: '12345673345',
+    confirmedBank: 'Bank Muamalat',
+    confirmedAccount: '12345673345',
+    amount: '50.00',
+    reference: 'Lunch'
   }
 }

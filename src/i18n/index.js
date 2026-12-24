@@ -1,7 +1,7 @@
 // App-wide language. English is the source text; Malay comes from the dictionary in ./ms/*.js.
 // A small translator watches the screen and swaps English text for Malay (and back), so every
 // page follows the BM / EN setting without each screen needing its own copy.
-import { useSyncExternalStore } from 'react'
+import {useSyncExternalStore} from 'react'
 
 const storageKey = 'masrif-language'
 const listeners = new Set()
@@ -13,19 +13,34 @@ let patterns = []
 const cache = new Map()
 
 function readLanguage() {
-  try { return localStorage.getItem(storageKey) === 'ms' ? 'ms' : 'en' } catch { return 'en' }
+  try {
+    return localStorage.getItem(storageKey) === 'ms' ? 'ms' : 'en'
+  } catch {
+    return 'en'
+  }
 }
 
 export const getLanguage = () => language
 export function useLanguage() {
-  return useSyncExternalStore(callback => { listeners.add(callback); return () => listeners.delete(callback) }, getLanguage, () => 'en')
+  return useSyncExternalStore(
+    callback => {
+      listeners.add(callback)
+      return () => listeners.delete(callback)
+    },
+    getLanguage,
+    () => 'en'
+  )
 }
 
 export function setLanguage(value) {
   const next = value === 'ms' ? 'ms' : 'en'
   if (next === language) return
   language = next
-  try { localStorage.setItem(storageKey, next) } catch { /* private mode */ }
+  try {
+    localStorage.setItem(storageKey, next)
+  } catch {
+    /* private mode */
+  }
   listeners.forEach(callback => callback())
   applyLanguage()
 }
@@ -37,7 +52,10 @@ function buildDictionary(source) {
   patterns = []
   for (const [english, malay] of Object.entries(source)) {
     if (english.includes('{}')) {
-      const body = english.split('{}').map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.+?)')
+      const body = english
+        .split('{}')
+        .map(part => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+        .join('(.+?)')
       patterns.push([new RegExp('^' + body + '$'), malay])
     } else exact.set(english, malay)
   }
@@ -46,23 +64,74 @@ function buildDictionary(source) {
 }
 function loadDictionary() {
   if (dictionary) return Promise.resolve(dictionary)
-  loading ||= import('./dictionary.js').then(module => { buildDictionary(module.default); return dictionary })
+  loading ||= import('./dictionary.js').then(module => {
+    buildDictionary(module.default)
+    return dictionary
+  })
   return loading
 }
 // While developing: pick up dictionary edits without reloading the page.
-if (import.meta.hot) import.meta.hot.accept('./dictionary.js', module => {
-  if (!module) return
-  buildDictionary(module.default)
-  if (language === 'ms') run(() => sweep(document.body))
-})
+if (import.meta.hot)
+  import.meta.hot.accept('./dictionary.js', module => {
+    if (!module) return
+    buildDictionary(module.default)
+    if (language === 'ms') run(() => sweep(document.body))
+  })
 
-const months = {Jan: 'Jan', Feb: 'Feb', Mar: 'Mac', Apr: 'Apr', May: 'Mei', Jun: 'Jun', Jul: 'Jul', Aug: 'Ogos', Sep: 'Sep', Oct: 'Okt', Nov: 'Nov', Dec: 'Dis',
-  January: 'Januari', February: 'Februari', March: 'Mac', April: 'April', June: 'Jun', July: 'Julai', August: 'Ogos', September: 'September', October: 'Oktober', November: 'November', December: 'Disember'}
-const monthPattern = Object.keys(months).sort((a, b) => b.length - a.length).join('|')
+const months = {
+  Jan: 'Jan',
+  Feb: 'Feb',
+  Mar: 'Mac',
+  Apr: 'Apr',
+  May: 'Mei',
+  Jun: 'Jun',
+  Jul: 'Jul',
+  Aug: 'Ogos',
+  Sep: 'Sep',
+  Oct: 'Okt',
+  Nov: 'Nov',
+  Dec: 'Dis',
+  January: 'Januari',
+  February: 'Februari',
+  March: 'Mac',
+  April: 'April',
+  June: 'Jun',
+  July: 'Julai',
+  August: 'Ogos',
+  September: 'September',
+  October: 'Oktober',
+  November: 'November',
+  December: 'Disember'
+}
+const monthPattern = Object.keys(months)
+  .sort((a, b) => b.length - a.length)
+  .join('|')
 const dateAfter = new RegExp('(\\b\\d{1,2}(?:st|nd|rd|th)? )(' + monthPattern + ')\\b', 'g')
 const dateBefore = new RegExp('\\b(' + monthPattern + ')( \\d{1,4}\\b)', 'g')
-const weekdays = {Mon: 'Isn', Tue: 'Sel', Wed: 'Rab', Thu: 'Kha', Fri: 'Jum', Sat: 'Sab', Sun: 'Ahd', Monday: 'Isnin', Tuesday: 'Selasa', Wednesday: 'Rabu', Thursday: 'Khamis', Friday: 'Jumaat', Saturday: 'Sabtu', Sunday: 'Ahad'}
-const weekdayDate = new RegExp('\\b(' + Object.keys(weekdays).sort((a, b) => b.length - a.length).join('|') + ')(,? \\d{1,2} )', 'g')
+const weekdays = {
+  Mon: 'Isn',
+  Tue: 'Sel',
+  Wed: 'Rab',
+  Thu: 'Kha',
+  Fri: 'Jum',
+  Sat: 'Sab',
+  Sun: 'Ahd',
+  Monday: 'Isnin',
+  Tuesday: 'Selasa',
+  Wednesday: 'Rabu',
+  Thursday: 'Khamis',
+  Friday: 'Jumaat',
+  Saturday: 'Sabtu',
+  Sunday: 'Ahad'
+}
+const weekdayDate = new RegExp(
+  '\\b(' +
+    Object.keys(weekdays)
+      .sort((a, b) => b.length - a.length)
+      .join('|') +
+    ')(,? \\d{1,2} )',
+  'g'
+)
 
 const units = {month: 'bulan', day: 'hari', week: 'minggu', year: 'tahun', hour: 'jam', minute: 'minit', min: 'min'}
 
@@ -71,7 +140,8 @@ function lookup(text) {
   if (direct !== undefined) return direct
   for (const [pattern, malay] of patterns) {
     const match = pattern.exec(text)
-    if (match && !match.slice(1).some(part => /[.!?]\s/.test(part))) return malay.replace(/\{(\d)\}/g, (_, index) => translate(match[index]) ?? match[index])
+    if (match && !match.slice(1).some(part => /[.!?]\s/.test(part)))
+      return malay.replace(/\{(\d)\}/g, (_, index) => translate(match[index]) ?? match[index])
   }
   // A message made of several sentences: translate each sentence on its own.
   const sentences = text.split(/(?<=[.!?])\s+/)
@@ -128,7 +198,11 @@ function updateText(node) {
   if (record && value === record.shown) return
   if (language === 'ms' && !skipped(node)) {
     const shown = translate(value)
-    if (shown !== value) { textRecord.set(node, {original: value, shown}); node.nodeValue = shown; return }
+    if (shown !== value) {
+      textRecord.set(node, {original: value, shown})
+      node.nodeValue = shown
+      return
+    }
   }
   textRecord.delete(node)
 }
@@ -152,7 +226,10 @@ function updateAttributes(element) {
 }
 
 function sweep(root) {
-  if (root.nodeType === 3) { updateText(root); return }
+  if (root.nodeType === 3) {
+    updateText(root)
+    return
+  }
   if (root.nodeType !== 1 && root.nodeType !== 11) return
   if (root.nodeType === 1) updateAttributes(root)
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT)
@@ -172,7 +249,9 @@ function restore(root) {
       textRecord.delete(node)
     } else if (node.nodeType === 1) {
       const records = attributeRecord.get(node)
-      if (records) for (const [name, record] of Object.entries(records)) if (node.getAttribute(name) === record.shown) node.setAttribute(name, record.original)
+      if (records)
+        for (const [name, record] of Object.entries(records))
+          if (node.getAttribute(name) === record.shown) node.setAttribute(name, record.original)
       attributeRecord.delete(node)
     }
   }
@@ -181,13 +260,20 @@ function restore(root) {
 function applyLanguage() {
   document.documentElement.lang = language === 'ms' ? 'ms' : 'en'
   if (language === 'ms') {
-    loadDictionary().then(() => { if (language === 'ms') run(() => sweep(document.body)) })
+    loadDictionary().then(() => {
+      if (language === 'ms') run(() => sweep(document.body))
+    })
   } else run(() => restore(document.body))
 }
 
 function run(work) {
   busy = true
-  try { work() } finally { observer?.takeRecords(); busy = false }
+  try {
+    work()
+  } finally {
+    observer?.takeRecords()
+    busy = false
+  }
 }
 
 export function startTranslator() {
@@ -202,6 +288,12 @@ export function startTranslator() {
       }
     })
   })
-  observer.observe(document.body, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: attributes})
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: attributes
+  })
   applyLanguage()
 }

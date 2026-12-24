@@ -1,12 +1,16 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readdirSync } from 'node:fs'
-import { lessons, paths, scenarios } from '../src/modules/smart-money/content.js'
-import { lessonIcons } from '../src/modules/smart-money/lessonIcons.js'
+import {readdirSync} from 'node:fs'
+import {lessons, paths, scenarios} from '../src/modules/smart-money/content.js'
+import {lessonIcons} from '../src/modules/smart-money/lessonIcons.js'
 
 test('every path has at least five lessons and every lesson belongs to a path', () => {
   for (const path of paths) assert.ok(lessons.filter(lesson => lesson.path === path.id).length >= 5, path.id)
-  for (const lesson of lessons) assert.ok(paths.some(path => path.id === lesson.path), lesson.id)
+  for (const lesson of lessons)
+    assert.ok(
+      paths.some(path => path.id === lesson.path),
+      lesson.id
+    )
 })
 
 test('lesson ids are unique and each lesson has an icon', () => {
@@ -34,13 +38,25 @@ test('the halal or haram game has enough cases and valid answers', () => {
 test('every lesson, quiz and case has a Malay translation', async () => {
   const folder = new URL('../src/i18n/ms/', import.meta.url)
   const dictionary = {}
-  for (const name of readdirSync(folder).filter(file => file.endsWith('.js'))) Object.assign(dictionary, (await import(new URL(name, folder))).default)
+  for (const name of readdirSync(folder).filter(file => file.endsWith('.js')))
+    Object.assign(dictionary, (await import(new URL(name, folder))).default)
   const missing = []
-  const need = text => { if (text && !(text in dictionary)) missing.push(text) }
-  for (const lesson of lessons) {
-    need(lesson.title); lesson.body.forEach(need); need(lesson.takeaway)
-    for (const question of lesson.quiz) { need(question.q); question.o.forEach(need); need(question.why) }
+  const need = text => {
+    if (text && !(text in dictionary)) missing.push(text)
   }
-  for (const item of scenarios) { need(item.text); need(item.why) }
+  for (const lesson of lessons) {
+    need(lesson.title)
+    lesson.body.forEach(need)
+    need(lesson.takeaway)
+    for (const question of lesson.quiz) {
+      need(question.q)
+      question.o.forEach(need)
+      need(question.why)
+    }
+  }
+  for (const item of scenarios) {
+    need(item.text)
+    need(item.why)
+  }
   assert.deepEqual(missing, [])
 })

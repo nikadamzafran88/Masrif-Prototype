@@ -5,7 +5,9 @@ let funds = () => Infinity
 
 export function onPaymentRequest(next) {
   listener = next
-  return () => { if (listener === next) listener = null }
+  return () => {
+    if (listener === next) listener = null
+  }
 }
 
 /* The app says how much money can be spent right now. */

@@ -1,5 +1,5 @@
-import { isoDay } from '../../lib/date.js'
-export { isoDay, fmt } from '../../lib/date.js'
+import {isoDay} from '../../lib/date.js'
+export {isoDay, fmt} from '../../lib/date.js'
 /* SKEB ID rules: the rotating token, library loans, results, class check-in, exam eligibility and tickets.
    Pure functions that take the time as a number of milliseconds, so they can be tested without the screens.
    A real launch checks tokens on a server and the readers decide; here the check runs on the same device. */
@@ -8,15 +8,28 @@ export const tokenSeconds = 30
 export const verifyMinutes = 1
 
 export const minutesOf = clock => Number(clock.slice(0, 2)) * 60 + Number(clock.slice(3, 5))
-export const clockNow = now => { const d = new Date(now); return d.getHours() * 60 + d.getMinutes() }
-export const clockText = now => { const d = new Date(now); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') }
+export const clockNow = now => {
+  const d = new Date(now)
+  return d.getHours() * 60 + d.getMinutes()
+}
+export const clockText = now => {
+  const d = new Date(now)
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')
+}
 
 /* ----- credential and token ----- */
 
 export const newSeed = () => crypto.randomUUID().replace(/-/g, '').slice(0, 12)
 export const newIdNumber = () => 'SID-' + crypto.randomUUID().slice(0, 8).toUpperCase()
 
-const hash = text => { let h = 2166136261; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619) } return (h >>> 0).toString(16).padStart(8, '0') }
+const hash = text => {
+  let h = 2166136261
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i)
+    h = Math.imul(h, 16777619)
+  }
+  return (h >>> 0).toString(16).padStart(8, '0')
+}
 export const windowOf = now => Math.floor(now / (tokenSeconds * 1000))
 export const tokenFor = (seed, now) => hash(seed + ':' + windowOf(now))
 export const secondsLeft = now => tokenSeconds - Math.floor((now % (tokenSeconds * 1000)) / 1000)
@@ -30,27 +43,41 @@ export function statusOf(credential, now) {
   if (credential.validUntil < isoDay(now)) return 'expired'
   return 'active'
 }
-export const verifySecondsLeft = (credential, now) => Math.max(0, Math.ceil((credential.placedAt + verifyMinutes * 60000 - now) / 1000))
+export const verifySecondsLeft = (credential, now) =>
+  Math.max(0, Math.ceil((credential.placedAt + verifyMinutes * 60000 - now) / 1000))
 
 /* A reader accepts the current token and the one before it, because the clocks never match exactly. */
 export function checkToken(credential, payload, now) {
   const match = /^SKEB-ID:([A-Z0-9-]+):([0-9a-f]{8})$/.exec(payload || '')
-  if (!match || !credential || match[1] !== credential.number) return {ok: false, reason: 'This code is not recognised.'}
+  if (!match || !credential || match[1] !== credential.number)
+    return {ok: false, reason: 'This code is not recognised.'}
   if (statusOf(credential, now) === 'lost') return {ok: false, reason: 'This ID was reported lost.'}
-  if (match[2] === tokenFor(credential.seed, now) || match[2] === tokenFor(credential.seed, now - tokenSeconds * 1000)) return {ok: true, reason: ''}
+  if (match[2] === tokenFor(credential.seed, now) || match[2] === tokenFor(credential.seed, now - tokenSeconds * 1000))
+    return {ok: true, reason: ''}
   return {ok: false, reason: 'The code has expired. Open the ID again for a fresh one.'}
 }
 
 export function issue(placedAt, name, photo, validYears = 1) {
-  const until = new Date(placedAt); until.setFullYear(until.getFullYear() + validYears)
-  return {number: newIdNumber(), seed: newSeed(), name, photo, placedAt, status: 'Issued', issued: isoDay(placedAt), validUntil: isoDay(until)}
+  const until = new Date(placedAt)
+  until.setFullYear(until.getFullYear() + validYears)
+  return {
+    number: newIdNumber(),
+    seed: newSeed(),
+    name,
+    photo,
+    placedAt,
+    status: 'Issued',
+    issued: isoDay(placedAt),
+    validUntil: isoDay(until)
+  }
 }
 
 /* ----- library ----- */
 
 /* A student card comes with a student account. It opens once, when the school confirms the card, and stays
    even if that card is later lost or replaced. Cards issued without consent open nothing. */
-export const studentNumber = credential => '0000 0000 ' + (5000 + (parseInt(credential.number.slice(4), 16) || 0) % 4000)
+export const studentNumber = credential =>
+  '0000 0000 ' + (5000 + ((parseInt(credential.number.slice(4), 16) || 0) % 4000))
 export function studentAccountOf(store, now) {
   if (store.account) return store.account
   const credential = store.credential
@@ -60,7 +87,11 @@ export function studentAccountOf(store, now) {
 
 export const loanDays = 14
 export const loanLimit = 5
-const daysAfter = (iso, days) => { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + days); return isoDay(d) }
+const daysAfter = (iso, days) => {
+  const d = new Date(iso + 'T00:00:00')
+  d.setDate(d.getDate() + days)
+  return isoDay(d)
+}
 
 export function borrow(bookId, loans, today) {
   if (loans.some(loan => loan.due < today)) return {ok: false, reason: 'Return your overdue book first.'}
@@ -79,7 +110,7 @@ export const readBookCode = (payload, books) => books.find(book => bookCode(book
 
 /* ----- results ----- */
 
-export const gradePoints = {'A': 4, 'A-': 3.67, 'B+': 3.33, 'B': 3, 'B-': 2.67, 'C+': 2.33, 'C': 2, 'D': 1, 'F': 0}
+export const gradePoints = {A: 4, 'A-': 3.67, 'B+': 3.33, B: 3, 'B-': 2.67, 'C+': 2.33, C: 2, D: 1, F: 0}
 /* Grade points weighted by credit hours. Rows are [code, name, grade, credits]. */
 export function pointAverage(rows) {
   const credits = rows.reduce((sum, row) => sum + row[3], 0)
@@ -89,18 +120,31 @@ export function pointAverage(rows) {
 /* ----- class check-in ----- */
 
 export function sessionWindow(session, now, window) {
-  const start = minutesOf(session.start) - window.before, end = minutesOf(session.start) + window.after, minute = clockNow(now)
+  const start = minutesOf(session.start) - window.before,
+    end = minutesOf(session.start) + window.after,
+    minute = clockNow(now)
   if (minute < start) return {open: false, reason: 'Check-in opens at ' + clockOf(start) + '.'}
   if (minute > end) return {open: false, reason: 'Check-in closed at ' + clockOf(end) + '.'}
   return {open: true, reason: ''}
 }
-const clockOf = minutes => String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0')
+const clockOf = minutes =>
+  String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0')
 
 export function checkIn(session, credential, attendance, now, window) {
   const state = statusOf(credential, now)
-  if (state !== 'active') return {ok: false, reason: state === 'pending' ? 'Your ID is still being confirmed by the school.' : state === 'lost' ? 'This ID was reported lost.' : 'You need an active SKEB ID to check in.'}
+  if (state !== 'active')
+    return {
+      ok: false,
+      reason:
+        state === 'pending'
+          ? 'Your ID is still being confirmed by the school.'
+          : state === 'lost'
+            ? 'This ID was reported lost.'
+            : 'You need an active SKEB ID to check in.'
+    }
   const today = isoDay(now)
-  if (attendance.some(entry => entry.sessionId === session.id && entry.date === today)) return {ok: false, reason: 'You already checked in to this class today.'}
+  if (attendance.some(entry => entry.sessionId === session.id && entry.date === today))
+    return {ok: false, reason: 'You already checked in to this class today.'}
   const open = sessionWindow(session, now, window)
   if (!open.open) return {ok: false, reason: open.reason}
   return {ok: true, reason: ''}
@@ -115,19 +159,19 @@ export function examEligibility(invoices) {
 }
 export const examPapers = [
   {id: 'x1', paper: 'Programming 2', date: '2026-12-22', time: '09:00', hall: 'Hall A', seat: 'A-37'},
-  {id: 'x2', paper: 'Database Systems', date: '2026-12-24', time: '14:00', hall: 'Hall B', seat: 'B-12'},
+  {id: 'x2', paper: 'Database Systems', date: '2026-12-24', time: '14:00', hall: 'Hall B', seat: 'B-12'}
 ]
 
 /* ----- events ----- */
 
-export const ticketCode = (registration, credential) => 'SKEB-TICKET:' + registration.ticket + ':' + (credential ? credential.number : '')
+export const ticketCode = (registration, credential) =>
+  'SKEB-TICKET:' + registration.ticket + ':' + (credential ? credential.number : '')
 export function register(event, registrations, today) {
   if (event.date < today) return {ok: false, reason: 'This event has already happened.'}
   if (registrations.some(entry => entry.eventId === event.id)) return {ok: false, reason: 'You are already registered.'}
   return {ok: true, reason: ''}
 }
 export const newTicket = () => 'T-' + crypto.randomUUID().slice(0, 6).toUpperCase()
-
 
 /* ----- attendance code ----- */
 

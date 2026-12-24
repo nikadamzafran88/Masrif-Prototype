@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { paymentOutcome, processPayment, setFunds } from '../src/lib/processPayment.js'
+import {paymentOutcome, processPayment, setFunds} from '../src/lib/processPayment.js'
 
 setFunds(() => 1000)
 
@@ -10,8 +10,17 @@ test('a payment within the balance succeeds and is carried out', () => {
 
 test('a payment over the balance fails and is not carried out', () => {
   assert.deepEqual(paymentOutcome({amount: 1001}), {result: 'Failed', run: false})
-  let paid = false, refused = false
-  processPayment({amount: 5000}, () => { paid = true }, () => { refused = true })
+  let paid = false,
+    refused = false
+  processPayment(
+    {amount: 5000},
+    () => {
+      paid = true
+    },
+    () => {
+      refused = true
+    }
+  )
   assert.equal(paid, false)
   assert.equal(refused, true)
 })

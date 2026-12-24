@@ -1,8 +1,8 @@
-import { alertMe } from '../../features/profile/alerts'
-import { money } from '../../lib/demo'
-import { readDemo } from '../../lib/demoStorage'
-import { familyKey, familyStart } from './data'
-import { fmt, isoDay, planAllowance } from './service'
+import {alertMe} from '../../features/profile/alerts'
+import {money} from '../../lib/demo'
+import {readDemo} from '../../lib/demoStorage'
+import {familyKey, familyStart} from './data'
+import {fmt, isoDay, planAllowance} from './service'
 
 /* Sends every allowance that has come due. The app runs it from the parent side, and Family runs it after a new schedule.
    The family record is saved before any money moves, so running twice cannot pay twice. */
@@ -18,8 +18,21 @@ export function runDueAllowances({balance, onSpend}) {
   if (plans.every((plan, index) => plan.child === store.children[index])) return
   localStorage.setItem(familyKey, JSON.stringify({...store, children: plans.map(plan => plan.child)}))
   plans.forEach(({child, transfers, missed}) => {
-    transfers.forEach(item => { onSpend({id: item.id, name: 'Allowance to ' + child.name, category: 'Allowance', amount: item.amount}); alertMe('Allowance sent', money(item.amount) + ' to ' + child.name) })
-    missed.forEach(item => alertMe('Allowance missed', money(item.amount) + ' for ' + child.name + ' on ' + fmt(item.date) + ' could not be sent. Add money to your account.'))
+    transfers.forEach(item => {
+      onSpend({id: item.id, name: 'Allowance to ' + child.name, category: 'Allowance', amount: item.amount})
+      alertMe('Allowance sent', money(item.amount) + ' to ' + child.name)
+    })
+    missed.forEach(item =>
+      alertMe(
+        'Allowance missed',
+        money(item.amount) +
+          ' for ' +
+          child.name +
+          ' on ' +
+          fmt(item.date) +
+          ' could not be sent. Add money to your account.'
+      )
+    )
   })
   window.dispatchEvent(new Event('skeb-family'))
 }

@@ -13,6 +13,7 @@ Built with React and Vite. It has two views, switched from the settings icon at 
 npm install
 npm run dev       # local development
 npm run build     # production build into dist/
+npm run format    # tidy the code with Prettier
 npm run screens   # rebuild and regenerate the "All screens" thumbnails
 ```
 

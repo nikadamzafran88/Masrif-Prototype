@@ -1,12 +1,46 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { isOpen, closedText, menuOf, lineTotal, cartLines, soldOutInCart, pickupSlots, stageOf, canCancel, canCollect, refundDue, settleStage, salesFor, activityRecord, activityText, queueNumber } from '../src/modules/campus/service.js'
-import { stalls, campusSite, campuses } from '../src/modules/campus/data.js'
-import { distanceMeters, whereIs, whereAmI, campusAccess, distanceText, closesText, isBusy } from '../src/modules/campus/service.js'
-import { payFromChild, refundToChild } from '../src/modules/family/service.js'
+import {
+  isOpen,
+  closedText,
+  menuOf,
+  lineTotal,
+  cartLines,
+  soldOutInCart,
+  pickupSlots,
+  stageOf,
+  canCancel,
+  canCollect,
+  refundDue,
+  settleStage,
+  salesFor,
+  activityRecord,
+  activityText,
+  queueNumber
+} from '../src/modules/campus/service.js'
+import {stalls, campusSite, campuses} from '../src/modules/campus/data.js'
+import {
+  distanceMeters,
+  whereIs,
+  whereAmI,
+  campusAccess,
+  distanceText,
+  closesText,
+  isBusy
+} from '../src/modules/campus/service.js'
+import {payFromChild, refundToChild} from '../src/modules/family/service.js'
 
 const [canteen, drinks, satay] = stalls
-const order = (extra = {}) => ({id: 'o1', ref: 'CMP-ABC123', stallId: 's1', stallName: 'Kantin Utama', placedAt: 1_000_000, date: '2026-12-07', total: 950, ...extra})
+const order = (extra = {}) => ({
+  id: 'o1',
+  ref: 'CMP-ABC123',
+  stallId: 's1',
+  stallName: 'Kantin Utama',
+  placedAt: 1_000_000,
+  date: '2026-12-07',
+  total: 950,
+  ...extra
+})
 const after = seconds => 1_000_000 + seconds * 1000
 
 test('opening hours: open inside, closed before and after, with the reason', () => {
@@ -21,7 +55,10 @@ test('menu: merchant edits change price and sold-out; totals and lines follow', 
   const menu = menuOf(canteen, {s1a: {price: 500}, s1b: {sold: true}})
   assert.equal(menu.find(entry => entry.id === 's1a').price, 500)
   assert.equal(lineTotal(menu, {s1a: 2, s1d: 1}), 1200)
-  assert.deepEqual(cartLines(menu, {s1a: 2, s1c: 0}).map(line => [line.id, line.qty]), [['s1a', 2]])
+  assert.deepEqual(
+    cartLines(menu, {s1a: 2, s1c: 0}).map(line => [line.id, line.qty]),
+    [['s1a', 2]]
+  )
   assert.deepEqual(soldOutInCart(menu, {s1b: 1, s1a: 1}), ['Mee goreng'])
 })
 
@@ -68,7 +105,12 @@ test('refund: due once for declined or cancelled orders, never for collected one
 })
 
 test('sales: declined and cancelled orders do not count, payout is collected orders only', () => {
-  const list = [order({id: '1', total: 500, final: 'Collected'}), order({id: '2', total: 700}), order({id: '3', total: 900, final: 'Cancelled'}), order({id: '4', total: 300, final: 'Collected', date: '2026-12-06'})]
+  const list = [
+    order({id: '1', total: 500, final: 'Collected'}),
+    order({id: '2', total: 700}),
+    order({id: '3', total: 900, final: 'Cancelled'}),
+    order({id: '4', total: 300, final: 'Collected', date: '2026-12-06'})
+  ]
   const result = salesFor(list, 's1', '2026-12-07', after(200), canteen)
   assert.deepEqual(result, {orders: 2, sales: 1200, payout: 500, waiting: 700})
 })
@@ -78,9 +120,12 @@ test('activity record: merges classes, tickets and orders, newest first, skips f
     attendance: [{id: 'a', name: 'Programming 2', at: 100}],
     registrations: [{id: 'r', eventId: 'e1', at: 300}],
     events: [{id: 'e1', name: 'Career talk'}],
-    orders: [order({id: 'x', placedAt: 200}), order({id: 'y', placedAt: 250, final: 'Declined'})],
+    orders: [order({id: 'x', placedAt: 200}), order({id: 'y', placedAt: 250, final: 'Declined'})]
   })
-  assert.deepEqual(records.map(entry => entry.kind), ['Event', 'Order', 'Class'])
+  assert.deepEqual(
+    records.map(entry => entry.kind),
+    ['Event', 'Order', 'Class']
+  )
   assert.match(activityText('Adam', records), /Ticket for Career talk/)
   assert.match(activityText('Adam', []), /No activity yet/)
 })
@@ -91,17 +136,38 @@ test('queue number is stable for an order and has two digits', () => {
 })
 
 test('child wallet: the parent rules apply to campus payments and refunds put the money back', () => {
-  const child = {status: 'active', balance: 5000, allowOnce: [], records: [], policy: {perPayment: 2000, perDay: 3000, perWeek: null, blocked: ['Books and stationery']}}
-  const ok = payFromChild(child, {id: 'p1', name: 'Kantin Utama', category: 'Food and drink', amount: 950}, '2026-12-07')
+  const child = {
+    status: 'active',
+    balance: 5000,
+    allowOnce: [],
+    records: [],
+    policy: {perPayment: 2000, perDay: 3000, perWeek: null, blocked: ['Books and stationery']}
+  }
+  const ok = payFromChild(
+    child,
+    {id: 'p1', name: 'Kantin Utama', category: 'Food and drink', amount: 950},
+    '2026-12-07'
+  )
   assert.equal(ok.check.ok, true)
   assert.equal(ok.child.balance, 4050)
   assert.equal(ok.child.records[0].status, 'Successful')
-  const blocked = payFromChild(child, {id: 'p2', name: 'Campus Bookshop', category: 'Books and stationery', amount: 590}, '2026-12-07')
+  const blocked = payFromChild(
+    child,
+    {id: 'p2', name: 'Campus Bookshop', category: 'Books and stationery', amount: 590},
+    '2026-12-07'
+  )
   assert.equal(blocked.check.code, 'blocked')
   assert.equal(blocked.child.balance, 5000)
   assert.equal(blocked.child.records[0].status, 'Declined')
-  assert.equal(payFromChild(child, {id: 'p3', name: 'x', category: 'Food and drink', amount: 0}, '2026-12-07').child, child)
-  assert.equal(refundToChild(ok.child, {id: 'p4', name: 'Kantin Utama', category: 'Food and drink', amount: 950}, '2026-12-07').balance, 5000)
+  assert.equal(
+    payFromChild(child, {id: 'p3', name: 'x', category: 'Food and drink', amount: 0}, '2026-12-07').child,
+    child
+  )
+  assert.equal(
+    refundToChild(ok.child, {id: 'p4', name: 'Kantin Utama', category: 'Food and drink', amount: 950}, '2026-12-07')
+      .balance,
+    5000
+  )
 })
 
 test('location: inside the radius is on campus, outside is away, with the distance', () => {

@@ -1,9 +1,27 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { tokenFor, payloadFor, checkToken, statusOf, issue, checkIn, sessionWindow, examEligibility, register, secondsLeft , attendanceCode, checkAttendanceCode, borrow, renew, readBookCode, bookCode, pointAverage } from '../src/modules/id/service.js'
-import { books, timetable, checkInWindow } from '../src/modules/id/data.js'
+import {
+  tokenFor,
+  payloadFor,
+  checkToken,
+  statusOf,
+  issue,
+  checkIn,
+  sessionWindow,
+  examEligibility,
+  register,
+  secondsLeft,
+  attendanceCode,
+  checkAttendanceCode,
+  borrow,
+  renew,
+  readBookCode,
+  bookCode,
+  pointAverage
+} from '../src/modules/id/service.js'
+import {books, timetable, checkInWindow} from '../src/modules/id/data.js'
 
-const at = (h, m = 0) => new Date(2026, 11, 7, h, m, 0).getTime()   // 7 Dec 2026, local time
+const at = (h, m = 0) => new Date(2026, 11, 7, h, m, 0).getTime() // 7 Dec 2026, local time
 const active = () => ({...issue(at(7), 'Adam', ''), placedAt: at(7)})
 
 test('token: changes every 30 seconds and is stable inside a window', () => {
@@ -15,7 +33,8 @@ test('token: changes every 30 seconds and is stable inside a window', () => {
 })
 
 test('token: accepts the current and previous window only, rejects other IDs and a lost ID', () => {
-  const c = active(), now = at(9)
+  const c = active(),
+    now = at(9)
   assert.equal(checkToken(c, payloadFor(c, now), now).ok, true)
   assert.equal(checkToken(c, payloadFor(c, now - 30000), now).ok, true)
   assert.equal(checkToken(c, payloadFor(c, now - 90000), now).ok, false)
@@ -34,19 +53,29 @@ test('status: pending for one minute, then active, lost stays lost, expires afte
 })
 
 test('class check-in: inside the window only, once a day', () => {
-  const c = active(), session = timetable[0]   // 08:00, window 15 minutes either side
+  const c = active(),
+    session = timetable[0] // 08:00, window 15 minutes either side
   assert.equal(sessionWindow(session, at(7, 44), checkInWindow).open, false)
   assert.equal(sessionWindow(session, at(7, 45), checkInWindow).open, true)
   assert.equal(sessionWindow(session, at(8, 15), checkInWindow).open, true)
   assert.match(sessionWindow(session, at(8, 16), checkInWindow).reason, /closed at 08:15/)
   assert.equal(checkIn(session, c, [], at(8), checkInWindow).ok, true)
-  assert.match(checkIn(session, c, [{sessionId: session.id, date: '2026-12-07'}], at(8), checkInWindow).reason, /already/)
+  assert.match(
+    checkIn(session, c, [{sessionId: session.id, date: '2026-12-07'}], at(8), checkInWindow).reason,
+    /already/
+  )
   assert.equal(checkIn(session, {...c, status: 'Lost'}, [], at(8), checkInWindow).ok, false)
 })
 
 test('exam pass: unpaid tuition or exam fee blocks it, a hostel fee does not', () => {
   assert.equal(examEligibility([{title: 'Semester 2 tuition', paid: false}]).eligible, false)
-  assert.equal(examEligibility([{title: 'Hostel fee', paid: false}, {title: 'Exam fee', paid: true}]).eligible, true)
+  assert.equal(
+    examEligibility([
+      {title: 'Hostel fee', paid: false},
+      {title: 'Exam fee', paid: true}
+    ]).eligible,
+    true
+  )
   assert.equal(examEligibility(undefined).eligible, true)
 })
 
@@ -79,13 +108,20 @@ test('library: two-week loans, one renewal, nothing new while a book is overdue'
 })
 
 test('results: grade points are weighted by credit hours', () => {
-  assert.equal(pointAverage([['a', 'A', 'A', 3], ['b', 'B', 'B', 1]]), '3.75')
+  assert.equal(
+    pointAverage([
+      ['a', 'A', 'A', 3],
+      ['b', 'B', 'B', 1]
+    ]),
+    '3.75'
+  )
   assert.equal(pointAverage([]), '0.00')
 })
 
 test('a student account opens once the card is confirmed, only with consent, and survives replacement', async () => {
-  const { studentAccountOf, issue } = await import('../src/modules/id/service.js')
-  const placed = new Date('2026-12-01T09:00:00').getTime(), later = placed + 120000
+  const {studentAccountOf, issue} = await import('../src/modules/id/service.js')
+  const placed = new Date('2026-12-01T09:00:00').getTime(),
+    later = placed + 120000
   const card = {...issue(placed, 'Adam', ''), accountConsent: true}
   assert.equal(studentAccountOf({credential: card}, placed), null)
   assert.match(studentAccountOf({credential: card}, later).number, /^0000 0000 \d{4}$/)

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { checkPassword, evaluatePassword, minLength } from '../src/lib/passwordRules.js'
+import {checkPassword, evaluatePassword, minLength} from '../src/lib/passwordRules.js'
 
 const person = {username: 'adam.demo', name: 'Adam Zafran', mobile: '0123456789'}
 
@@ -11,7 +11,16 @@ test('the minimum is 10 characters', () => {
 })
 
 test('common passwords are refused, even with digits or symbols added', () => {
-  for (const word of ['password123456', 'Password1!', 'P@ssw0rd123', 'qwertyuiop12', '1234567890', 'iloveyou2026', 'sayang12345', 'Admin@123456']) {
+  for (const word of [
+    'password123456',
+    'Password1!',
+    'P@ssw0rd123',
+    'qwertyuiop12',
+    '1234567890',
+    'iloveyou2026',
+    'sayang12345',
+    'Admin@123456'
+  ]) {
     assert.equal(checkPassword(word, person).ok, false, word)
   }
 })

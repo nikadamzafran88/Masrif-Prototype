@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { readdirSync } from 'node:fs'
+import {readdirSync} from 'node:fs'
 
 const folder = new URL('../src/i18n/ms/', import.meta.url)
 const files = readdirSync(folder).filter(name => name.endsWith('.js'))
@@ -34,13 +34,13 @@ test('every pattern puts back each captured part', () => {
 test('the agreed banking terms are used the same way everywhere', () => {
   const lookup = new Map(entries.map(entry => [entry.english, entry.malay]))
   const agreed = {
-    'Savings': 'Simpanan',
-    'Statement': 'Penyata',
-    'Balance': 'Baki',
+    Savings: 'Simpanan',
+    Statement: 'Penyata',
+    Balance: 'Baki',
     'Sign in': 'Log masuk',
     'Sign out': 'Log keluar',
-    'Password': 'Kata laluan',
-    'Budget': 'Bajet',
+    Password: 'Kata laluan',
+    Budget: 'Bajet'
   }
   for (const [english, malay] of Object.entries(agreed)) {
     if (lookup.has(english)) assert.equal(lookup.get(english), malay, `"${english}" should be "${malay}"`)

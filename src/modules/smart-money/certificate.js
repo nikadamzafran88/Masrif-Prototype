@@ -1,9 +1,9 @@
-import { PDFDocument, StandardFonts, rgb } from 'pdf-lib'
-import { drawLogo, loadBrandLogo, savePdf, wrap } from '../../lib/receiptPdf'
+import {PDFDocument, StandardFonts, rgb} from 'pdf-lib'
+import {drawLogo, loadBrandLogo, savePdf, wrap} from '../../lib/receiptPdf'
 
-const navy = rgb(.043, .141, .431)
-const ink = rgb(.059, .09, .165)
-const muted = rgb(.278, .333, .412)
+const navy = rgb(0.043, 0.141, 0.431)
+const ink = rgb(0.059, 0.09, 0.165)
+const muted = rgb(0.278, 0.333, 0.412)
 const width = 390
 const height = 520
 const margin = 28
@@ -25,12 +25,20 @@ export async function makeCertificate({name, date, earned}) {
   center('Certificate of completion', height - 130, 22, bold, navy)
   center('This is to recognise', height - 168, 11, regular, muted)
   center(name, height - 204, 24, bold)
-  wrap('for finishing all four learning paths in SKEB Smart Money: budgeting, Islamic banking, halal and haram money, and saving and investing.', regular, 11, width - 2 * margin - 20)
-    .forEach((line, i) => center(line, height - 240 - i * 15, 11, regular, ink))
+  wrap(
+    'for finishing all four learning paths in SKEB Smart Money: budgeting, Islamic banking, halal and haram money, and saving and investing.',
+    regular,
+    11,
+    width - 2 * margin - 20
+  ).forEach((line, i) => center(line, height - 240 - i * 15, 11, regular, ink))
   center('Badges earned: ' + earned, height - 340, 11, bold, navy)
   center('Date: ' + date, height - 362, 11, regular, muted)
-  wrap('Sample certificate for the prototype. It is not an accredited qualification.', regular, 8.5, width - 2 * margin)
-    .forEach((line, i) => center(line, 52 - i * 11, 8.5, regular, muted))
+  wrap(
+    'Sample certificate for the prototype. It is not an accredited qualification.',
+    regular,
+    8.5,
+    width - 2 * margin
+  ).forEach((line, i) => center(line, 52 - i * 11, 8.5, regular, muted))
   return pdf.save()
 }
 

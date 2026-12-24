@@ -1,4 +1,4 @@
-import { money } from './demo.js'
+import {money} from './demo.js'
 /* One place for the rules that decide whether a payment may go ahead. Pure, so it can be tested.
    Every module asks canPay() before it spends, instead of writing its own balance message. Money is in sen. */
 

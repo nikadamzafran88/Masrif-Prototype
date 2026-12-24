@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { causesFor, giftTypes } from '../src/modules/islamic/data.js'
-import { causeById, ledgerOf, storyOf } from '../src/modules/islamic/funds.js'
+import {causesFor, giftTypes} from '../src/modules/islamic/data.js'
+import {causeById, ledgerOf, storyOf} from '../src/modules/islamic/funds.js'
 
 const all = giftTypes.flatMap(type => causesFor(type.id))
 
@@ -26,8 +26,9 @@ test('a gift made on this device becomes an entry in that fund only', () => {
 
 test('every fund has an article', async () => {
   const {articleOf} = await import('../src/modules/islamic/articles.js')
-  for (const type of giftTypes) for (const cause of causesFor(type.id)) {
-    const article = articleOf(cause.id, type.id)
-    assert.ok(article.title && article.paragraphs.length === 3 && article.paragraphs.every(Boolean), cause.id)
-  }
+  for (const type of giftTypes)
+    for (const cause of causesFor(type.id)) {
+      const article = articleOf(cause.id, type.id)
+      assert.ok(article.title && article.paragraphs.length === 3 && article.paragraphs.every(Boolean), cause.id)
+    }
 })

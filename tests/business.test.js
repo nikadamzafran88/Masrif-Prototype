@@ -1,8 +1,15 @@
-import { test } from 'node:test'
+import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import { fromMarket, moveStock, nextAction, shopView } from '../src/modules/business/orders.js'
+import {fromMarket, moveStock, nextAction, shopView} from '../src/modules/business/orders.js'
 
-const entry = {id: 'MKT-1', placedAt: 1, items: [{productId: 's1', name: 'Case', variant: '', qty: 2, price: 100}], total: 200, method: 'Pickup', date: '2026-12-11'}
+const entry = {
+  id: 'MKT-1',
+  placedAt: 1,
+  items: [{productId: 's1', name: 'Case', variant: '', qty: 2, price: 100}],
+  total: 200,
+  method: 'Pickup',
+  date: '2026-12-11'
+}
 
 test('a market order reaches the shop and takes stock', () => {
   const order = fromMarket(entry, '')

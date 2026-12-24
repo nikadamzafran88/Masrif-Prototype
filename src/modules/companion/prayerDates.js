@@ -1,9 +1,23 @@
 /* JAKIM e-Solat writes month names in Malay ("11-Dis-2026"). The app matches days in English. */
 const malay = {Mac: 'Mar', Mei: 'May', Ogos: 'Aug', Ogo: 'Aug', Okt: 'Oct', Dis: 'Dec'}
 
-export const englishDate = value => String(value).replace(/-([A-Za-z]+)-/, (match, month) => '-' + (malay[month] || month) + '-')
+export const englishDate = value =>
+  String(value).replace(/-([A-Za-z]+)-/, (match, month) => '-' + (malay[month] || month) + '-')
 
-const hijriMonths = ['Muharram', 'Safar', 'Rabiulawal', 'Rabiulakhir', 'Jamadilawal', 'Jamadilakhir', 'Rajab', 'Syaaban', 'Ramadan', 'Syawal', 'Zulkaedah', 'Zulhijjah']
+const hijriMonths = [
+  'Muharram',
+  'Safar',
+  'Rabiulawal',
+  'Rabiulakhir',
+  'Jamadilawal',
+  'Jamadilakhir',
+  'Rajab',
+  'Syaaban',
+  'Ramadan',
+  'Syawal',
+  'Zulkaedah',
+  'Zulhijjah'
+]
 
 /* JAKIM gives the Hijri date as "1448-07-01". Anything else returns nothing, so the caller can fall back. */
 export function hijriText(value) {
